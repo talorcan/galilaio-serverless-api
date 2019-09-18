@@ -59,130 +59,6 @@ functions:
           method: GET
           cors: true
           integration: lambda
-  # options
-  getOptions:
-    handler: handler.getOptions
-    events:
-      - http:
-          path: homes/options
-          method: GET
-          cors: true
-          integration: lambda
-  # homes
-  getHomes:
-    handler: handler.getHomes
-    events:
-      - http:
-          path: homes
-          method: GET
-          cors: true
-          integration: lambda
-  getHomeCounts:
-    handler: handler.getHomeCounts
-    events:
-      - http:
-          path: homes/count
-          method: GET
-          cors: true
-          integration: lambda
-  getHomeById:
-    handler: handler.getHomeById
-    events:
-      - http:
-          path: home/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  getHomeByListingId:
-    handler: handler.getHomeByListingId
-    events:
-      - http:
-          path: home/listing/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  getUserHomes:
-    handler: handler.getUserHomes
-    events:
-      - http:
-          path: homes/user/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  createUserHome:
-    handler: handler.createUserHome
-    events:
-      - http:
-          path: homes/user
-          method: POST
-          cors: true
-          integration: lambda
-  deleteUserHome:
-    handler: handler.deleteUserHome
-    events:
-      - http:
-          path: homes/user/{id}
-          method: DELETE
-          cors: true
-          integration: lambda
-  # user
-  getUsers:
-    handler: handler.getUsers
-    events:
-      - http:
-          path: users
-          method: GET
-          cors: true
-          integration: lambda
-  getUserById:
-    handler: handler.getUserById
-    events:
-      - http:
-          path: user/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  createUser:
-    handler: handler.createUser
-    events:
-      - http:
-          path: user
-          method: POST
-          cors: true
-          integration: lambda
-  updateUser:
-    handler: handler.updateUser
-    events:
-      - http:
-          path: user/{id}
-          method: PUT
-          cors: true
-          integration: lambda
-  # integrations
-  searchProperty:
-    handler: handler.searchProperty
-    events:
-      - http:
-          path: integrations/property
-          method: GET
-          cors: true
-          integration: lambda
-  getProperty:
-    handler: handler.getProperty
-    events:
-      - http:
-          path: integrations/property/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  getPropertyEstimates:
-    handler: handler.getPropertyEstimates
-    events:
-      - http:
-          path: integrations/property/{id}/estimate
-          method: GET
-          cors: true
-          integration: lambda
   # caching
   getCache:
     handler: handler.getCache
@@ -198,5 +74,22 @@ functions:
       - http:
           path: cache
           method: POST
+          cors: true
+          integration: lambda
+  # rates
+  getRates:
+    handler: handler.getRates
+    events:
+      - http:
+          path: rates
+          method: GET
+          cors: true
+          integration: lambda
+  importRates:
+    handler: handler.importRates
+    events:
+      - http:
+          path: rates/import
+          method: GET
           cors: true
           integration: lambda
