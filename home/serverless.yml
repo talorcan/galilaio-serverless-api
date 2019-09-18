@@ -1,0 +1,101 @@
+
+service: home
+
+provider:
+  name: aws
+  runtime: nodejs8.10
+  profile: micazza
+  region: ${env:M_AWS_REGION}
+  stage: ${env:STAGE}
+
+plugins:
+  - serverless-webpack
+  - serverless-offline
+  - serverless-dotenv-plugin
+
+custom:
+  webpackIncludeModules: true
+  serverless-offline:
+    port: 4000
+  dotenv:
+    path: .env
+    include:
+      - STAGE
+      - M_AWS_REGION
+      - M_AWS_KEY
+      - M_AWS_SECRET
+      - M_CLOUDFRONT
+      - M_SQS_URL
+      - USER_TABLE
+      - ZILLOW_ID
+      - RETS_API
+
+functions:
+  auth:
+    handler: handler.auth
+  # options
+  getOptions:
+    handler: handler.getOptions
+    events:
+      - http:
+          path: homes/options
+          method: GET
+          cors: true
+          integration: lambda
+  # homes
+  getHomes:
+    handler: handler.getHomes
+    events:
+      - http:
+          path: homes
+          method: GET
+          cors: true
+          integration: lambda
+  getHomeCounts:
+    handler: handler.getHomeCounts
+    events:
+      - http:
+          path: homes/count
+          method: GET
+          cors: true
+          integration: lambda
+  getHomeById:
+    handler: handler.getHomeById
+    events:
+      - http:
+          path: home/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getHomeByListingId:
+    handler: handler.getHomeByListingId
+    events:
+      - http:
+          path: home/listing/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getUserHomes:
+    handler: handler.getUserHomes
+    events:
+      - http:
+          path: homes/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createUserHome:
+    handler: handler.createUserHome
+    events:
+      - http:
+          path: homes/user
+          method: POST
+          cors: true
+          integration: lambda
+  deleteUserHome:
+    handler: handler.deleteUserHome
+    events:
+      - http:
+          path: homes/user/{id}
+          method: DELETE
+          cors: true
+          integration: lambda

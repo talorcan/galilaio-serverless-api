@@ -1,0 +1,60 @@
+
+service: integrations
+
+provider:
+  name: aws
+  runtime: nodejs8.10
+  profile: micazza
+  region: ${env:M_AWS_REGION}
+  stage: ${env:STAGE}
+
+plugins:
+  - serverless-webpack
+  - serverless-offline
+  - serverless-dotenv-plugin
+
+custom:
+  webpackIncludeModules: true
+  serverless-offline:
+    port: 4000
+  dotenv:
+    path: .env
+    include:
+      - STAGE
+      - M_AWS_REGION
+      - M_AWS_KEY
+      - M_AWS_SECRET
+      - M_CLOUDFRONT
+      - M_SQS_URL
+      - USER_TABLE
+      - ZILLOW_ID
+      - RETS_API
+
+functions:
+  auth:
+    handler: handler.auth
+  # integrations
+  searchProperty:
+    handler: handler.searchProperty
+    events:
+      - http:
+          path: integrations/property
+          method: GET
+          cors: true
+          integration: lambda
+  getProperty:
+    handler: handler.getProperty
+    events:
+      - http:
+          path: integrations/property/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getPropertyEstimates:
+    handler: handler.getPropertyEstimates
+    events:
+      - http:
+          path: integrations/property/{id}/estimate
+          method: GET
+          cors: true
+          integration: lambda
