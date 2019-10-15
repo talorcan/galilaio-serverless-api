@@ -1,6 +1,6 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
-import { User, UserProps } from '../entities/user';
+import { User, UserProps, UserMortgage, UserRate } from '../entities/user';
 import UserService from '../services/user';
 
 
@@ -9,16 +9,11 @@ const dynamoDB = new AWS.DynamoDB({
     secretAccessKey: process.env.M_AWS_SECRET
 });
 
+const table = 'GalilaioUser';
+
 export const getUsers = (event, context, callback) => {
 	const params = {
-    TableName: 'micazza-user',
-    AttributesToGet: [
-      UserProps.id, 
-      UserProps.firstName, 
-      UserProps.lastName, 
-      UserProps.email,
-      UserProps.address
-    ]
+    TableName: table
   };
   dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
     if (error) {
@@ -34,21 +29,25 @@ export const getUsers = (event, context, callback) => {
 }
 
 export const getUserById = (event, context, callback) => {
-	const params = {
-    TableName: 'micazza-user',
-    AttributesToGet: [
-      UserProps.id, 
-      UserProps.firstName, 
-      UserProps.lastName, 
-      UserProps.email,
-      UserProps.address
-    ]
+  const userId = event.path.id;
+  if (!userId) {
+    callback('User ID required');
+  }
+
+  const params = {
+    TableName: table,
+    Key: { 'UserId': { S: userId } }
   };
-  dynamoDB.scan(params, (error, result) => {
+
+  dynamoDB.getItem(params, (error, result) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, result);
+      if (result.Item) {
+        callback(null, UserService.getUserEntity(result.Item));
+      } else {
+        callback('No user found', null);
+      }
     }
   });
 }
@@ -58,7 +57,7 @@ export const createUser = (event, context, callback) => {
   const data = event.body;
 
   if (!data) {
-    callback('Status data required', null);
+    callback('User data required', null);
   }
 
   if (!data.firstName) {
@@ -73,20 +72,20 @@ export const createUser = (event, context, callback) => {
     callback('Email required', null);
   }
 
-  if (!data.address) {
-    callback('Address required', null);
-  }
-
   const newId = uuid();
   const params = {
-    TableName: 'micazza-user',
+    TableName: table,
     Item: {
-      'id': { S: newId },
-      'firstName': { S: data.firstName },
-      'lastName': { S: data.lastName },
-      'email': { S: data.email },
-      'address': { S: data.address },
-      'dt': { S: new Date().getTime().toString() }
+      'UserId': { S: newId },
+      'AuthId': { S: (data.authId ? data.authId : 'null') },
+      'FirstName': { S: data.firstName },
+      'LastName': { S: data.lastName },
+      'Email': { S: data.email },
+      'Phone': { S: (data.phone ? data.phone : '0') },
+      'Role': { S: (data.role ? data.role : 'user') },
+      'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
+      'Image': { S: (data.image ? data.image : 'null') },
+      'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
   dynamoDB.putItem(params, (error, res) => {

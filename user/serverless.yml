@@ -1,5 +1,5 @@
 
-service: user
+service: galilaioUser
 
 provider:
   name: aws
@@ -16,7 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4000
+    port: 4003
   dotenv:
     path: .env
     include:
@@ -63,6 +63,73 @@ functions:
     events:
       - http:
           path: user/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  # user mortgage
+  getUserMortgageByUserId:
+    handler: handler.getUserMortgageByUserId
+    events:
+      - http:
+          path: user/mortgage/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createUserMortgage:
+    handler: handler.createUserMortgage
+    events:
+      - http:
+          path: user/mortgage
+          method: POST
+          cors: true
+          integration: lambda
+  # user rate
+  createUserRate:
+    handler: handler.createUserRate
+    events:
+      - http:
+          path: user/rate
+          method: POST
+          cors: true
+          integration: lambda
+  getUserRateById:
+    handler: handler.getUserRateById
+    events:
+      - http:
+          path: user/rate/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  # companies
+  createCompany:
+    handler: handler.createCompany
+    events:
+      - http:
+          path: company
+          method: POST
+          cors: true
+          integration: lambda
+  getCompanies:
+    handler: handler.getCompanies
+    events:
+      - http:
+          path: companies
+          method: GET
+          cors: true
+          integration: lambda
+  getCompanyById:
+    handler: handler.getCompanyById
+    events:
+      - http:
+          path: company/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  updateCompany:
+    handler: handler.updateCompany
+    events:
+      - http:
+          path: company/{id}
           method: PUT
           cors: true
           integration: lambda

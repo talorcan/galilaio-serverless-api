@@ -1,5 +1,5 @@
 
-service: integrations
+service: galilaioIntegrations
 
 provider:
   name: aws
@@ -16,7 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4000
+    port: 4002
   dotenv:
     path: .env
     include:
