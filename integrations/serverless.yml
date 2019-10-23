@@ -21,18 +21,23 @@ custom:
     path: .env
     include:
       - STAGE
-      - M_AWS_REGION
-      - M_AWS_KEY
-      - M_AWS_SECRET
-      - M_CLOUDFRONT
-      - M_SQS_URL
-      - USER_TABLE
       - ZILLOW_ID
-      - RETS_API
+      - TITLE_TOOLBOX_API
+      - TITLE_TOOLBOX_USERNAME
+      - TITLE_TOOLBOX_PASSWORD
 
 functions:
   auth:
     handler: handler.auth
+  # auth
+  authTitleToolBox:
+    handler: handler.authTitleToolBox
+    events:
+      - http:
+          path: titletoolbox/login
+          method: POST
+          cors: true
+          integration: lambda
   # integrations
   searchProperty:
     handler: handler.searchProperty
@@ -55,6 +60,15 @@ functions:
     events:
       - http:
           path: integrations/property/{id}/estimate
+          method: GET
+          cors: true
+          integration: lambda
+  # titletoolbox
+  toolboxSearchAddress:
+    handler: handler.toolboxSearchAddress
+    events:
+      - http:
+          path: integrations/toolbox/property/{id}
           method: GET
           cors: true
           integration: lambda
