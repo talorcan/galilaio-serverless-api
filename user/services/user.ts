@@ -6,8 +6,7 @@ export default class UserService {
     return {
       id: UserService.getString(userDB.UserId),  
       authId: UserService.getString(userDB.AuthId),  
-      firstName: UserService.getString(userDB.FirstName), 
-      lastName: UserService.getString(userDB.LastName.S),
+      name: UserService.getString(userDB.Name), 
       email: UserService.getString(userDB.Email),
       phone: UserService.getString(userDB.Phone),  
       role: UserService.getString(userDB.Role),  
