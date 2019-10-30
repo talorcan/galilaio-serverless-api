@@ -12,20 +12,46 @@ const dynamoDB = new AWS.DynamoDB({
 const table = 'GalilaioUser';
 
 export const getUsers = (event, context, callback) => {
-	const params = {
-    TableName: table
-  };
-  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      let users: Array<User> = [];
-      result.Items.map((user) => {
-        users.push(UserService.getUserEntity(user))
-      })
-      callback(null, users);
-    }
-  });
+
+  if (event.query.email) {
+
+    const paramsImages = {
+      TableName: table,
+      IndexName: 'Email-index',
+      ExpressionAttributeValues: { ":e": { S: event.query.email }}, 
+      KeyConditionExpression: "Email = :e"
+    };
+    dynamoDB.query(paramsImages, (error: any, res: any) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        let users: User[] = [];
+        res.Items.map((user) => {
+          users.push(UserService.getUserEntity(user));
+        });
+        callback(null, users);
+      }
+    });
+
+  } else {
+
+    const params = {
+      TableName: table
+    };
+    dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        let users: User[] = [];
+        result.Items.map((user) => {
+          users.push(UserService.getUserEntity(user))
+        })
+        callback(null, users);
+      }
+    });
+
+  }
+	
 }
 
 export const getUserById = (event, context, callback) => {
@@ -78,8 +104,7 @@ export const createUser = (event, context, callback) => {
     Item: {
       'UserId': { S: newId },
       'AuthId': { S: (data.authId ? data.authId : 'null') },
-      'FirstName': { S: data.firstName },
-      'LastName': { S: data.lastName },
+      'Name': { S: data.name },
       'Email': { S: data.email },
       'Phone': { S: (data.phone ? data.phone : '0') },
       'Role': { S: (data.role ? data.role : 'user') },

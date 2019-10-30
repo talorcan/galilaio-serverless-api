@@ -12,7 +12,7 @@ export default class UserService {
       phone: UserService.getString(userDB.Phone),  
       role: UserService.getString(userDB.Role),  
       externalId: UserService.getString(userDB.ExternalId),  
-      image: UserService.getString(userDB.Image),  
+      image: UserService.getImage(userDB.Image),  
       createdDate: UserService.getNumber(userDB.CreatedDate)
     }
   }
@@ -64,6 +64,10 @@ export default class UserService {
 
   static getString = (value): string => {
     return (value ? value.S : '');
+  }
+
+  static getImage = (value): string => {
+    return (value ? 'https://galilaio-data.s3-us-west-2.amazonaws.com/images/profile/' + value.S : '');
   }
 
 }
