@@ -1,3 +1,4 @@
 export * from './handlers/auth';
 export * from './handlers/zillow';
 export * from './handlers/titletoolbox';
+export * from './handlers/google';

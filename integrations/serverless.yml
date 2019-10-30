@@ -25,6 +25,7 @@ custom:
       - TITLE_TOOLBOX_API
       - TITLE_TOOLBOX_USERNAME
       - TITLE_TOOLBOX_PASSWORD
+      - GOOGLE_MAPS_KEY
 
 functions:
   auth:
@@ -69,6 +70,15 @@ functions:
     events:
       - http:
           path: integrations/toolbox/property/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  # google
+  autocompleteAddress:
+    handler: handler.autocompleteAddress
+    events:
+      - http:
+          path: integrations/address/autocomplete
           method: GET
           cors: true
           integration: lambda
