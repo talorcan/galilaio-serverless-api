@@ -2,15 +2,15 @@ import axios from 'axios';
 
 export const autocompleteAddress = (event, context, callback) => {
 
-    // https://maps.googleapis.com/maps/api/place/autocomplete/json?key=AIzaSyD2ef311rLt_ylXiP6raAeD43ElCvLhkX4&input=1217
-
     const term = event.query.term;
     const token = event.query.token;
+    let baseUrl = `https://maps.googleapis.com/maps/api/place/autocomplete/json?key=${process.env.GOOGLE_MAPS_KEY}&input=${term}&token=${token}`;
 
-    console.log('term', term);
-    console.log(process.env.GOOGLE_MAPS_KEY)
+    if (event.query.lat !== 0 && event.query.long !== 0) {
+        baseUrl = baseUrl + `&location=${event.query.lat},${event.query.long}&strictbounds&radius=40000`;
+    }
 
-    axios.get(`https://maps.googleapis.com/maps/api/place/autocomplete/json?key=${process.env.GOOGLE_MAPS_KEY}&input=${term}&token=${token}`)
+    axios.get(baseUrl)
     .then((res) => {
         
         callback(null, res.data);
