@@ -1,5 +1,6 @@
 import axios from 'axios';
 import * as convert from 'xml-js';
+import { isEmpty } from 'lodash';
 
 const zillowUrl = 'https://www.zillow.com/webservice';
 
@@ -12,7 +13,7 @@ export const searchProperty = (event, context, callback) => {
     callback('Address required', null)
   }
   if (!cityStateZip) {
-    callback('City, state and zip required', null)
+    callback('City, state or zip required', null)
   }
 
   // 2114+Bigelow+Ave
@@ -21,7 +22,24 @@ export const searchProperty = (event, context, callback) => {
   const url = `${zillowUrl}/GetSearchResults.htm?zws-id=${process.env.ZILLOW_ID}&address=${address}&citystatezip=${cityStateZip}&rentzestimate=${estimate}`;
   axios.get(url)
   .then((res) => {
-    callback(null, JSON.parse(convert.xml2json(res.data, {compact: true})));
+    let estimate = 0;
+    const jsonRes = JSON.parse(convert.xml2json(res.data, {compact: true}));
+    const rentEstimate = jsonRes["SearchResults:searchresults"].response.results.result;
+    if (rentEstimate.length > 1) {
+      const amounts = [];
+      for (const esitmateItem of rentEstimate) {
+        if (!isEmpty(esitmateItem.zestimate.amount._text)) {
+          amounts.push(parseInt(esitmateItem.zestimate.amount._text, 10));
+        }
+      }
+      amounts.sort();
+      amounts.reverse();
+      estimate = amounts[0];
+    } else {
+      estimate = parseInt(rentEstimate.zestimate.amount._text, 10);
+    }
+
+    callback(null, {estimate});
   })
   .catch((error) => {
     callback(error, null);
