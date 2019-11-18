@@ -42,6 +42,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  setLog:
+    handler: handler.setLog
+    events:
+      - http:
+          path: core/log
+          method: POST
+          cors: true
+          integration: lambda
   # scheduler
   runScheduler:
     handler: handler.runScheduler

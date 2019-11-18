@@ -62,7 +62,7 @@ export default class UserService {
   }
 
   static getString = (value): string => {
-    return (value ? value.S : '');
+    return (value && value.S !== "null" ? value.S : '');
   }
 
   static getImage = (value): string => {

@@ -1,5 +1,8 @@
 import * as nodemailer from 'nodemailer';
 import * as smtpTransport from 'nodemailer-smtp-transport';
+import * as AWS from 'aws-sdk';
+
+const tableName = 'GalilaioLogs';
 
 export const sendEmail = (event, context, callback) => {
 
@@ -66,3 +69,29 @@ export const sendEmail = (event, context, callback) => {
     }
 
 };
+
+export const setLog = (event, context, callback) => {
+
+    const dynamoDB = new AWS.DynamoDB({
+      accessKeyId: process.env.M_AWS_KEY,
+      secretAccessKey: process.env.M_AWS_SECRET
+    });
+    
+    const params: any = {
+      TableName: tableName,
+      Item: {
+        'Id': { S: event.body.id },
+        'CreatedDate': { N: new Date().getTime().toString() },
+        'Body': { S: JSON.stringify(event.body.data) }
+      }
+    };
+    
+    dynamoDB.putItem(params, (error, res) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        callback(null, { id: event.body.id });
+      }
+    });
+  
+  }

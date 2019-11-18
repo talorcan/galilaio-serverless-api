@@ -86,23 +86,18 @@ export const createUser = (event, context, callback) => {
     callback('User data required', null);
   }
 
-  if (!data.firstName) {
-    callback('First name required', null);
-  }
-
-  if (!data.lastName) {
-    callback('Last name required', null);
+  if (!data.name) {
+    callback('Name required', null);
   }
 
   if (!data.email) {
     callback('Email required', null);
   }
-
-  const newId = uuid();
+  const id = (data.userId ? data.userId : uuid());
   const params = {
     TableName: table,
     Item: {
-      'UserId': { S: newId },
+      'UserId': { S: id },
       'AuthId': { S: (data.authId ? data.authId : 'null') },
       'Name': { S: data.name },
       'Email': { S: data.email },
@@ -117,7 +112,7 @@ export const createUser = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, { id: newId });
+      callback(null, { id: id });
     }
   });
 }

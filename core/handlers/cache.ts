@@ -1,6 +1,8 @@
 import * as AWS from 'aws-sdk';
 import { isEmpty } from 'lodash';
 
+const tableName = 'GalilaioCache';
+
 export const getCache = (event, context, callback) => {
   
   const id = event.path.id;
@@ -14,7 +16,7 @@ export const getCache = (event, context, callback) => {
   });
 
   const params = { 
-    TableName: 'MicazzaCache',
+    TableName: tableName,
     Key: { 'Id': { S: id } }
   };
   
@@ -39,9 +41,9 @@ export const setCache = (event, context, callback) => {
     accessKeyId: process.env.M_AWS_KEY,
     secretAccessKey: process.env.M_AWS_SECRET
   });
-
+  
   const params: any = {
-    TableName: 'MicazzaCache',
+    TableName: tableName,
     Item: {
       'Id': { S: event.body.id },
       'CreatedDate': { N: new Date().getTime().toString() },

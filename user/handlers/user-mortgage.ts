@@ -51,24 +51,12 @@ export const createUserMortgage = (event, context, callback) => {
       callback('User required', null);
     }
 
-    if (!data.address || !data.city || !data.state || !data.zipCode) {
+    if (!data.address || !data.city || !data.state) {
       callback('Address required', null);
     }
 
     if (!data.loanBalance) {
       callback('Loan balance required', null);
-    }
-
-    if (!data.interestRate) {
-      callback('Interest rate required', null);
-    }
-
-    if (!data.mortgageInsurance) {
-      callback('Mortgage insurance required', null);
-    }
-
-    if (!data.escrow) {
-      callback('Escrow required', null);
     }
 
     const newId = uuid();
@@ -82,6 +70,7 @@ export const createUserMortgage = (event, context, callback) => {
         'City': { S: data.city },
         'State': { S: data.state },
         'ZipCode': { S: data.zipCode },
+        'OriginalLoanBalance': { N: data.originalLoanBalance.toString() },
         'LoanBalance': { N: data.loanBalance.toString() },
         'InterestRate': { N: data.interestRate.toString() },
         'MortgageInsurance': { N: data.mortgageInsurance.toString() },
