@@ -101,3 +101,28 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  # address
+  getAddress:
+    handler: handler.getAddress
+    events:
+      - http:
+          path: address/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  setAddress:
+    handler: handler.setAddress
+    events:
+      - http:
+          path: address
+          method: POST
+          cors: true
+          integration: lambda
+  updateAddress:
+    handler: handler.updateAddress
+    events:
+      - http:
+          path: address/{id}
+          method: PUT
+          cors: true
+          integration: lambda

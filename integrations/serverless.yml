@@ -82,3 +82,11 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  placeAddress:
+    handler: handler.placeAddress
+    events:
+      - http:
+          path: integrations/address/places
+          method: GET
+          cors: true
+          integration: lambda

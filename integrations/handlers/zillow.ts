@@ -7,19 +7,19 @@ const zillowUrl = 'https://www.zillow.com/webservice';
 export const searchProperty = (event, context, callback) => {
   // https://www.zillow.com/howto/api/GetSearchResults.htm
   const address = event.query.address;
-  const cityStateZip = event.query.citystatezip;
   const estimate = event.query.estimate || false;
+
   if (!address) {
     callback('Address required', null)
   }
-  if (!cityStateZip) {
-    callback('City, state or zip required', null)
-  }
+
+  const addressParts = address.split(',');
+  const cityStateZip = `${addressParts[1].trim()} ${addressParts[2].trim()} ${(addressParts[3] ? addressParts[3].trim() : '')}`;
 
   // 2114+Bigelow+Ave
   // Seattle%2C+WA
 
-  const url = `${zillowUrl}/GetSearchResults.htm?zws-id=${process.env.ZILLOW_ID}&address=${address}&citystatezip=${cityStateZip}&rentzestimate=${estimate}`;
+  const url = `${zillowUrl}/GetSearchResults.htm?zws-id=${process.env.ZILLOW_ID}&address=${addressParts[0]}&citystatezip=${cityStateZip}&rentzestimate=${estimate}`;
   axios.get(url)
   .then((res) => {
     let estimate = 0;

@@ -51,7 +51,7 @@ export const createUserMortgage = (event, context, callback) => {
       callback('User required', null);
     }
 
-    if (!data.address || !data.city || !data.state) {
+    if ((!data.address || !data.city || !data.state) && !data.AddressId) {
       callback('Address required', null);
     }
 
