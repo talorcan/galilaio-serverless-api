@@ -34,6 +34,80 @@ custom:
 functions:
   auth:
     handler: handler.auth
+  # numbers
+  getNumbers:
+    handler: handler.getNumbers
+    events:
+      - http:
+          path: numbers
+          method: GET
+          cors: true
+          integration: lambda
+  getAvailableNumbers:
+    handler: handler.getAvailableNumbers
+    events:
+      - http:
+          path: numbers/available
+          method: GET
+          cors: true
+          integration: lambda
+  createNumber:
+    handler: handler.createNumber
+    events:
+      - http:
+          path: number
+          method: POST
+          cors: true
+          integration: lambda
+  deleteNumber:
+    handler: handler.deleteNumber
+    events:
+      - http:
+          path: number/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
+  # message group
+  getMessageGroups:
+    handler: handler.getMessageGroups
+    events:
+      - http:
+          path: message/groups
+          method: GET
+          cors: true
+          integration: lambda
+  getMessageGroupById:
+    handler: handler.getMessageGroupById
+    events:
+      - http:
+          path: message/group/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createMessageGroup:
+    handler: handler.createMessageGroup
+    events:
+      - http:
+          path: message/group
+          method: POST
+          cors: true
+          integration: lambda
+  updateMessageGroup:
+    handler: handler.updateMessageGroup
+    events:
+      - http:
+          path: message/group/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteMessageGroup:
+    handler: handler.deleteMessageGroup
+    events:
+      - http:
+          path: message/group/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
   # messages
   sendMessage:
     handler: handler.sendMessage

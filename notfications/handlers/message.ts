@@ -54,8 +54,6 @@ export const getMessageById = (event, context, callback) => {
     }).catch((error) => {
         callback(error, null);
     });
-
-
     
 }
 

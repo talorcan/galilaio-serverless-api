@@ -4,15 +4,16 @@ export interface MessageGroup {
     phone: string;
     status: string;
     fubId: number;
+    count: number;
     createdDate: number;
 }
 
 export interface Message {
     id: string;
-    messageGroupId: string;
-    messageSid: string;
-    from: string;
-    to: string;
+    groupId: string;
+    messageId: string;
+    fromPhone: string;
+    toPhone: string;
     message: string;
     createdDate: number;
 }

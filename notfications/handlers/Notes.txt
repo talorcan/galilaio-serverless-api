@@ -1,0 +1,21 @@
+
+
+Build Queue of active messages
+- search queue
+
+Get message body list
+
+Send message
+    - Create the parent group ( id, phone, status, fubId, createdAt ) 
+    - Store message in messages ( id, messageId, message, fromPhone, toPhone, createdAt )
+
+User responds
+    - Hits webhook
+    - Finds parent by phone id
+    - Pings FUB
+    - Adds Message response to DB
+    - Update parent status if the response is 'STOP'
+
+
+Click on group in queue
+    - Get all messages and sortby created date
