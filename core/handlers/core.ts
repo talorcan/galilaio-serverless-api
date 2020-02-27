@@ -1,8 +1,21 @@
 import * as nodemailer from 'nodemailer';
 import * as smtpTransport from 'nodemailer-smtp-transport';
 import * as AWS from 'aws-sdk';
+import axios from 'axios';
+import { isEmpty } from 'lodash';
+import LogService from '../services/log';
+import { Log } from '../entities/log';
+
+// services
+import TokenService from '../services/token';
 
 const tableName = 'GalilaioLogs';
+const tableNameCache = 'GalilaioCache';
+
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
 
 export const sendEmail = (event, context, callback) => {
 
@@ -70,6 +83,27 @@ export const sendEmail = (event, context, callback) => {
 
 };
 
+export const getLogs = (event, context, callback) => {
+
+  const params = { 
+    TableName: tableName
+  };
+  
+  dynamoDB.scan(params, (error, res) => {  
+    if (error) {
+      callback(error, null);
+    } else {
+      let logs: Log[] = [];
+      res.Items.map((log) => {
+        logs.push(LogService.convertToEntity(log));
+      });
+      callback(null, logs);
+    }
+  });
+
+}
+
+
 export const setLog = (event, context, callback) => {
 
     const dynamoDB = new AWS.DynamoDB({
@@ -95,3 +129,25 @@ export const setLog = (event, context, callback) => {
     });
   
   }
+
+export const getToken = (event, context, callback) => {
+
+  const type = event.path.id;
+
+  console.log('type', type);
+
+  if (type === 'message') {
+
+    TokenService.getMessageToken().then((res) => {
+      callback(null, res);
+    }).catch((error) => {
+      callback(error, null);
+    });
+
+  }
+
+}
+
+export const refreshToken = (event, context, callback) => {
+  
+}

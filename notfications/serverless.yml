@@ -1,0 +1,77 @@
+
+service: galilaioNotifications
+
+provider:
+  name: aws
+  runtime: nodejs8.10
+  profile: micazza
+  region: ${env:M_AWS_REGION}
+  stage: ${env:STAGE}
+
+plugins:
+  - serverless-webpack
+  - serverless-offline
+  - serverless-dotenv-plugin
+
+custom:
+  webpackIncludeModules: true
+  serverless-offline:
+    port: 4000
+  dotenv:
+    path: .env
+    include:
+      - STAGE
+      - M_AWS_REGION
+      - M_AWS_KEY
+      - M_AWS_SECRET
+      - M_CLOUDFRONT
+      - M_SQS_URL
+      - YTEL_USERNAME
+      - YTEL_PASSWORD
+      - YTEL_API_USERNAME
+      - YTEL_API_PASSWORD
+
+functions:
+  auth:
+    handler: handler.auth
+  # messages
+  sendMessage:
+    handler: handler.sendMessage
+    events:
+      - http:
+          path: message
+          method: GET
+          cors: true
+          integration: lambda
+  getMessages:
+    handler: handler.getMessages
+    events:
+      - http:
+          path: messages
+          method: GET
+          cors: true
+          integration: lambda
+  getIncomingMessages:
+    handler: handler.getIncomingMessages
+    events:
+      - http:
+          path: messages/incoming
+          method: GET
+          cors: true
+          integration: lambda
+  hookIncomingMessage:
+    handler: handler.hookIncomingMessage
+    events:
+      - http:
+          path: message/incoming
+          method: POST
+          cors: true
+          integration: lambda 
+  getMessageById:
+    handler: handler.getMessageById
+    events:
+      - http:
+          path: message/{id}
+          method: GET
+          cors: true
+          integration: lambda

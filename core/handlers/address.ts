@@ -1,5 +1,7 @@
 import * as AWS from 'aws-sdk';
 import { isEmpty } from 'lodash';
+import { Address } from '../entities/address';
+import AddressService from '../services/address';
 
 const tableName = 'GalilaioAddress';
 
@@ -7,6 +9,26 @@ const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
   secretAccessKey: process.env.M_AWS_SECRET
 });
+
+export const getAllAddresses = (event, context, callback) => {
+  
+  const params = { 
+    TableName: tableName
+  };
+  
+  dynamoDB.scan(params, (error, res) => {  
+    if (error) {
+      callback(error, null);
+    } else {
+      let addresses: Address[] = [];
+      res.Items.map((address) => {
+        addresses.push(AddressService.convertToEntity(address));
+      });
+      callback(null, addresses);
+    }
+  });
+
+}
 
 export const getAddress = (event, context, callback) => {
   
@@ -78,7 +100,7 @@ export const updateAddress = (event, context, callback) => {
     Key:{
       "Id": { S: id }
     },
-    UpdateExpression: "set Estimate = :e, LoanBalance = :b, Address = :a, UpdatedAt = :u",
+    UpdateExpression: "set Estimate = :e, LoanBalance = :b, Address = :a, UpdatedDate = :u",
     ExpressionAttributeValues:{
         ":e" : { N: event.body.estimate.toString() },
         ":b" : { N: event.body.loanBalance.toString() },

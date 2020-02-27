@@ -133,3 +133,52 @@ functions:
           method: PUT
           cors: true
           integration: lambda
+  # contact
+  createContact:
+    handler: handler.createContact
+    events:
+      - http:
+          path: contact
+          method: POST
+          cors: true
+          integration: lambda
+  getContacts:
+    handler: handler.getContacts
+    events:
+      - http:
+          path: contacts
+          method: GET
+          cors: true
+          integration: lambda
+  getContactById:
+    handler: handler.getContactById
+    events:
+      - http:
+          path: contact/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  updateContact:
+    handler: handler.updateContact
+    events:
+      - http:
+          path: contact/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteContact:
+    handler: handler.deleteContact
+    events:
+      - http:
+          path: contact/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
+  importContacts:
+    handler: handler.importContacts
+    events:
+      - http:
+          path: contact/import
+          method: GET
+          cors: true
+          integration: lambda

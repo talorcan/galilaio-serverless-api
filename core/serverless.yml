@@ -42,12 +42,28 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  getLogs:
+    handler: handler.getLogs
+    events:
+      - http:
+          path: core/logs
+          method: GET
+          cors: true
+          integration: lambda
   setLog:
     handler: handler.setLog
     events:
       - http:
           path: core/log
           method: POST
+          cors: true
+          integration: lambda
+  getToken:
+    handler: handler.getToken
+    events:
+      - http:
+          path: core/token/{id}
+          method: GET
           cors: true
           integration: lambda
   # scheduler
@@ -102,6 +118,14 @@ functions:
           cors: true
           integration: lambda
   # address
+  getAllAddresses:
+    handler: handler.getAllAddresses
+    events:
+      - http:
+          path: addresses
+          method: GET
+          cors: true
+          integration: lambda
   getAddress:
     handler: handler.getAddress
     events:
