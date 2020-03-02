@@ -24,3 +24,11 @@ export interface MessageNote {
     note: string;
     createdDate: number;
 }
+
+export interface MessageTemplate {
+    id: string;
+    name: string;
+    description: string;
+    rate: number;
+    createdDate: number;
+}

@@ -19,3 +19,16 @@ User responds
 
 Click on group in queue
     - Get all messages and sortby created date
+
+
+New APIS'
+- Company
+- Team
+- Campaign
+- Contacts
+
+
+Campaign
+- id, name, type, collaborator, status
+CampaignStats
+- id, campignId

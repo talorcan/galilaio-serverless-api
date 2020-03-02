@@ -16,7 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4000
+    port: 4003
   dotenv:
     path: .env
     include:
@@ -147,5 +147,46 @@ functions:
       - http:
           path: message/{id}
           method: GET
+          cors: true
+          integration: lambda
+  # message template
+  getMessageTemplates:
+    handler: handler.getMessageTemplates
+    events:
+      - http:
+          path: message/templates
+          method: GET
+          cors: true
+          integration: lambda
+  getMessageTemplateById:
+    handler: handler.getMessageTemplateById
+    events:
+      - http:
+          path: message/template/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createMessageTemplate:
+    handler: handler.createMessageTemplate
+    events:
+      - http:
+          path: message/template
+          method: POST
+          cors: true
+          integration: lambda
+  updateMessageTemplate:
+    handler: handler.updateMessageTemplate
+    events:
+      - http:
+          path: message/template
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteMessageTemplate:
+    handler: handler.deleteMessageTemplate
+    events:
+      - http:
+          path: message/template/{id}
+          method: DELETE
           cors: true
           integration: lambda

@@ -1,6 +1,6 @@
 import * as AWS from 'aws-sdk';
 // models
-import { MessageGroup, Message } from '../entities/message';
+import { MessageGroup, Message, MessageTemplate } from '../entities/message';
 
 
 const tableMessageGroup = 'GalilaioMessageGroup';
@@ -32,6 +32,16 @@ export default class MessageService {
             message: MessageService.getString(messageDB.Message),
             fromPhone: MessageService.getString(messageDB.FromPhone),
             toPhone: MessageService.getString(messageDB.ToPhone),
+            createdDate: MessageService.getNumber(messageDB.CreatedDate)
+        }
+    }
+
+    static getMessageTemplateEntity = (messageDB: any): MessageTemplate => {
+        return {
+            id: MessageService.getString(messageDB.Id),
+            name: MessageService.getString(messageDB.Name),
+            description: MessageService.getString(messageDB.Description),
+            rate: MessageService.getNumber(messageDB.Rate),
             createdDate: MessageService.getNumber(messageDB.CreatedDate)
         }
     }

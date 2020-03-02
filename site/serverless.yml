@@ -1,0 +1,85 @@
+
+service: galilaioSite
+
+provider:
+  name: aws
+  runtime: nodejs8.10
+  profile: micazza
+  region: ${env:M_AWS_REGION}
+  stage: ${env:STAGE}
+
+plugins:
+  - serverless-webpack
+  - serverless-offline
+  - serverless-dotenv-plugin
+
+custom:
+  webpackIncludeModules: true
+  serverless-offline:
+    port: 4004
+  dotenv:
+    path: .env
+    include:
+      - STAGE
+      - M_AWS_REGION
+      - M_AWS_KEY
+      - M_AWS_SECRET
+      - M_CLOUDFRONT
+      - M_SQS_URL
+      - USER_TABLE
+      - ZILLOW_ID
+      - RETS_API
+
+functions:
+  auth:
+    handler: handler.auth
+  # companies
+  createCompany:
+    handler: handler.createCompany
+    events:
+      - http:
+          path: company
+          method: POST
+          cors: true
+          integration: lambda
+  getCompanies:
+    handler: handler.getCompanies
+    events:
+      - http:
+          path: companies
+          method: GET
+          cors: true
+          integration: lambda
+  getCompanyById:
+    handler: handler.getCompanyById
+    events:
+      - http:
+          path: company/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  updateCompany:
+    handler: handler.updateCompany
+    events:
+      - http:
+          path: company/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteCompany:
+    handler: handler.updateCompany
+    events:
+      - http:
+          path: company/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
+  # campaigns
+  getCampaigns:
+    handler: handler.getCampaigns
+    events:
+      - http:
+          path: campaigns
+          method: GET
+          cors: true
+          integration: lambda

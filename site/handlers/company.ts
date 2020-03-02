@@ -1,7 +1,7 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
-import { Company } from '../entities/user';
-import UserService from '../services/user';
+import { Company } from '../entities/company';
+import CompanyService from '../services/company';
 
 const table = 'GalilaioCompany';
 
@@ -71,7 +71,7 @@ export const getCompanies = (event, context, callback) => {
     } else {
       let companies: Company[] = [];
       result.Items.map((company) => {
-        companies.push(UserService.getCompanyEntity(company))
+        companies.push(CompanyService.getCompanyEntity(company))
       })
       callback(null, companies);
     }
@@ -100,4 +100,8 @@ export const getCompanyById = (event, context, callback) => {
 
 export const updateCompany = (event, context, callback) => {
     callback(null, 'Update Not Implemented');
+}
+
+export const deleteCompany = (event, context, callback) => {
+  callback(null, 'Update Not Implemented');
 }

@@ -16,7 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4003
+    port: 4005
   dotenv:
     path: .env
     include:
@@ -98,39 +98,6 @@ functions:
       - http:
           path: user/rate/{id}
           method: GET
-          cors: true
-          integration: lambda
-  # companies
-  createCompany:
-    handler: handler.createCompany
-    events:
-      - http:
-          path: company
-          method: POST
-          cors: true
-          integration: lambda
-  getCompanies:
-    handler: handler.getCompanies
-    events:
-      - http:
-          path: companies
-          method: GET
-          cors: true
-          integration: lambda
-  getCompanyById:
-    handler: handler.getCompanyById
-    events:
-      - http:
-          path: company/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  updateCompany:
-    handler: handler.updateCompany
-    events:
-      - http:
-          path: company/{id}
-          method: PUT
           cors: true
           integration: lambda
   # contact
