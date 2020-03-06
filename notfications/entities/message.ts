@@ -14,7 +14,7 @@ export interface MessageGroup {
   contactId: string;
   toPhoneNumber: string;
   fromPhoneNumber: string;
-  status: string; // new, clicked, stop, timeout
+  groupStatus: string; // new, clicked, stop, timeout
   count: number;
   createdDate: number;
 }

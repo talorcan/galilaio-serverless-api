@@ -73,7 +73,7 @@ export const createMessageGroup = (event, context, callback) => {
       'ContactId': { S: data.contactId },
       'ToPhoneNumber': { S: data.toPhoneNumber },
       'FromPhoneNumber': { S: data.fromPhoneNumber },
-      'Status': { S: data.status ? data.status : 'new' },
+      'GroupStatus': { S: data.status ? data.groupStatus : 'new' },
       'Count': { N: (data.count ? data.count.toString() : '0') },
       'CreatedDate': { N: new Date().getTime().toString() }
     }

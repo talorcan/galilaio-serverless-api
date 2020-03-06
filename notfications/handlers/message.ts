@@ -1,6 +1,7 @@
 import axios from 'axios';
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
+import { isEmpty } from 'lodash';
 
 //entities
 import { Message, MessageBody } from '../entities/message';
@@ -162,9 +163,12 @@ export const hookIncomingMessage = (event, context, callback) => {
 
   // get message group by fromPhoneNumber
   const replyBody = event.body;
-  if (!replyBody) {
-    return;
+  console.log('replyBody', replyBody);
+  if (isEmpty(replyBody)) {
+    callback('No POST body');
   }
+
+  console.log('replyBody.From', replyBody.From);
 
   MessageService.getMessageGroupByPhoneIndex(replyBody.From).then((groupRes) => {
 
@@ -177,22 +181,25 @@ export const hookIncomingMessage = (event, context, callback) => {
       messageId: replyBody.MessageSid
     }
     MessageService.createMessage(messageBody).then(() => {
-      
+
       // update message group status
       const newStatus = MessageService.parseResponseStatus(replyBody.Text);
       MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
-        // no reponse needed, this is a webhook
+        callback(null, true);
       }).catch((error) => {
         MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+        callback('webhook error', null);
       });
 
     }).catch((error) => {
       MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+      callback('webhook error', null);
     });
 
   }).catch((error) => {
     // log
     MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+    callback('webhook error', null);
   });
 
 }

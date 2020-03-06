@@ -26,7 +26,7 @@ export default class MessageService {
       contactId: MessageService.getString(db.ContactId),
       toPhoneNumber: MessageService.getString(db.ToPhoneNumber),
       fromPhoneNumber: MessageService.getString(db.FromPhoneNumber),
-      status: MessageService.getString(db.Status),
+      groupStatus: MessageService.getString(db.GroupStatus),
       count: MessageService.getNumber(db.Count),
       createdDate: MessageService.getNumber(db.CreatedDate)
     }
@@ -104,7 +104,7 @@ export default class MessageService {
         Key:{
           "Id": { S: groupId }
         },
-        UpdateExpression: "set Status = :s",
+        UpdateExpression: "set GroupStatus = :s",
         ExpressionAttributeValues:{
             ":s" : { S: MessageGroupStatus[status] }
         },
@@ -128,7 +128,7 @@ export default class MessageService {
     return new Promise((resolve, reject) => {
 
       const paramsImages = {
-        TableName: tableMessage,
+        TableName: tableMessageGroup,
         IndexName: 'ToPhoneNumber-index',
         ExpressionAttributeValues: { ":p": { S: toPhoneNumber } },
         KeyConditionExpression: "ToPhoneNumber = :p"
@@ -137,7 +137,7 @@ export default class MessageService {
         if (error) {
           reject(error);
         } else {
-          resolve(MessageService.getMessageGroupEntity(res.Item));
+          resolve(MessageService.getMessageGroupEntity(res.Items[0]));
         }
       });
 
