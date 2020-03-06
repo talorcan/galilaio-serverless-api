@@ -3,7 +3,7 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 
 //entities
-import { Message } from '../entities/message';
+import { Message, MessageBody } from '../entities/message';
 // services
 import TokenService from '../services/token';
 import MessageService from '../services/message';
@@ -147,7 +147,6 @@ export const hookIncomingMessage = (event, context, callback) => {
 
   // get body
   const data = event.body;
-
   /*
       To: +19793302841
       Price: 0.0075
@@ -161,12 +160,40 @@ export const hookIncomingMessage = (event, context, callback) => {
       Status: succes
   */
 
-  // get message group by fromPhone
+  // get message group by fromPhoneNumber
+  const replyBody = event.body;
+  if (!replyBody) {
+    return;
+  }
 
-  // add message
+  MessageService.getMessageGroupByPhoneIndex(replyBody.From).then((groupRes) => {
 
-  // log message
-  MessageService.logger(`Message-Response`, { body: event.body });
+    // add message to group
+    const messageBody: MessageBody = {
+      groupId: groupRes.id,
+      toPhoneNumber: replyBody.To,
+      fromPhoneNumber: replyBody.From,
+      message: replyBody.Text,
+      messageId: replyBody.MessageSid
+    }
+    MessageService.createMessage(messageBody).then(() => {
+      
+      // update message group status
+      const newStatus = MessageService.parseResponseStatus(replyBody.Text);
+      MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
+        // no reponse needed, this is a webhook
+      }).catch((error) => {
+        MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+      });
+
+    }).catch((error) => {
+      MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+    });
+
+  }).catch((error) => {
+    // log
+    MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+  });
 
 }
 

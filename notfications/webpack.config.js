@@ -1,7 +1,6 @@
 const path = require('path');
 const nodeExternals = require('webpack-node-externals');
 const slsw = require('serverless-webpack');
-const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 module.exports = {
   entry: slsw.lib.entries,
@@ -35,10 +34,5 @@ module.exports = {
         ],
       }
     ]
-  },
-  plugins: [
-    new CopyWebpackPlugin([
-      { from: './data/flat_file_test.csv', to: 'data/flat_file_test.csv' }
-    ])
-  ]
+  }
 };
