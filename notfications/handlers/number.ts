@@ -1,5 +1,6 @@
 import axios from 'axios';
-
+// entities
+import { Number, YtelNumber } from '../entities/number';
 
 import TokenService from '../services/token';
 
@@ -31,8 +32,8 @@ export const getAvailableNumbers = (event, context, callback) => {
     };
 
     axios.post('https://api.ytel.com/api/v3/incomingphone/availablenumber.json', {
-        Numbertype1: '', //required
-        areacode: '', //required
+        Numbertype1: 'SMS', //required
+        areacode: '916', //required
         pagesize: ''
     }, config).then((res) => {
         callback(null, res.data);
@@ -40,6 +41,41 @@ export const getAvailableNumbers = (event, context, callback) => {
         callback(error, null);
     });
 
+}
+
+export const getRandomNumber = (event, context, callback) => {
+    const config = { 
+        auth: TokenService.getMessageBasicAuth() 
+    };
+
+    axios.post('https://api.ytel.com/api/v3/incomingphone/listnumber.json', {
+        Page: '',
+        PageSize: '',
+        NumberType: '',
+        FriendlyName: ''
+    }, config).then((res) => {
+
+        if (!res.data.Message360) {
+            return callback(null, []);
+        }
+
+        const availableNumbers = res.data.Message360.Phones.Phone;
+        const randomNumber: YtelNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+        const number: Number = {
+            dateCreated: randomNumber.DateCreated,
+            dateofRenewal: randomNumber.DateofRenewal,
+            friendlyName: randomNumber.FriendlyName,
+            phoneNumber: randomNumber.FriendlyName,
+            phoneSid: randomNumber.PhoneSid,
+            region: randomNumber.Region
+        }
+        //
+        // TODO: make sure the number is not about to expire and has a callback url
+        //
+        callback(null, number);
+    }).catch((error) => {
+        callback(error, null);
+    });
 }
 
 
@@ -57,7 +93,6 @@ export const createNumber = (event, context, callback) => {
     }).catch((error) => {
         callback(error, null);
     });
-
 
 }
 

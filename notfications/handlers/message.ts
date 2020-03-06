@@ -1,126 +1,250 @@
 import axios from 'axios';
+import * as AWS from 'aws-sdk';
+import { v1 as uuid } from 'uuid';
 
-/*
+//entities
+import { Message } from '../entities/message';
+// services
+import TokenService from '../services/token';
+import MessageService from '../services/message';
 
-ytel
-all POST
-
-- d8d01ad0-58ea-11ea-ab46-072231336c4d
-
-*/
-
-const tableMessageGroup = 'GalilaioMessageGroup';
 const tableMessages = 'GalilaioMessage';
 
-import TokenService from '../services/token';
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
 
+//
+//
+// Message integration endpoints
+//
+//
 export const sendMessage = (event, context, callback) => {
-    // https://api.ytel.com/api/v3/sms/sendsms.json
+  // https://api.ytel.com/api/v3/sms/sendsms.json
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
-    };
+  const data = event.body;
 
-    axios.post('https://api.ytel.com/api/v3/sms/sendsms.json', {
-        From: '+19259623762',
-        To: '+17609852619',
-        Body: 'Test Message'
-    }, config).then((res) => {
-        callback(null, res.data);
-    }).catch((error) => {
-        callback(error, null);
-    });
+  if (!data) {
+    callback('Message data required', null);
+  }
+  if (!data.toPhoneNumber) {
+    callback('To phone number required', null);
+  }
+  if (!data.fromPhoneNumber) {
+    callback('From phone number required', null);
+  }
+  if (!data.message) {
+    callback('Message required', null);
+  }
+  if (!data.user) {
+    callback('Auth user required', null);
+  }
 
-}
+  const config = {
+    auth: TokenService.getMessageBasicAuth()
+  };
 
-export const getMessageById = (event, context, callback) => {
-    // https://api.ytel.com/api/v3/sms/viewsms.json
-    // details
-    // https://api.ytel.com/api/v3/sms/viewdetailsms.json
+  const messageData = {
+    From: data.fromPhoneNumber,
+    To: data.toPhoneNumber,
+    Body: data.message
+  };
 
-    const messageId = event.path.id;
-    if (!messageId) {
-        callback('Message ID Required');
+  axios.post('https://api.ytel.com/api/v3/sms/sendsms.json', messageData, config).then((res) => {
+    
+  if (!res.data.Message360) {
+      callback('Failed sending message', null);
     }
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const messageRes = res.data.Message360.Message;
+    const messageReturn = {
+      id: messageRes.MessageSid,
+      fromPhoneNumber: messageRes.From,
+      toPhoneNumber: messageRes.To,
+      dateSent: messageRes.DateSent,
+      status: messageRes.Status
     };
 
-    axios.post('https://api.ytel.com/api/v3/sms/viewsms.json', {
-        MessageSid: messageId
-    }, config).then((res) => {
-        callback(null, res.data);
-    }).catch((error) => {
-        callback(error, null);
-    });
-    
-}
+    // log message
+    MessageService.logger(`Message-Sent-${messageRes.MessageSid}`, { message: messageReturn, user: data.user});
 
-export const getMessages = (event, context, callback) => {
-    //https://api.ytel.com/api/v3/sms/listsms.json
-
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
-    };
-
-    axios.post('https://api.ytel.com/api/v3/sms/listsms.json', {
-        Page: '',
-        PageSize: '',
-        From: '',
-        To: '',
-        DateSent: ''
-    }, config).then((res) => {
-        callback(null, res.data);
-    }).catch((error) => {
-        callback(error, null);
-    });
+    callback(null, messageReturn);
+  }).catch((error) => {
+    callback(error, null);
+  });
 
 }
 
-export const getIncomingMessages = (event, context, callback) => {
-    // https://api.ytel.com/api/v3/sms/getinboundsms.json
+export const getMessageByIdIntegration = (event, context, callback) => {
+  // https://api.ytel.com/api/v3/sms/viewsms.json
+  // details
+  // https://api.ytel.com/api/v3/sms/viewdetailsms.json
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
-    };
+  const messageId = event.path.id;
+  if (!messageId) {
+    callback('Message ID Required');
+  }
 
-    axios.post('https://api.ytel.com/api/v3/sms/getinboundsms.json', {
-        Page: '',
-        PageSize: '',
-        From: '',
-        To: '',
-        DateSent: ''
-    }, config).then((res) => {
-        callback(null, res.data);
-    }).catch((error) => {
-        callback(error, null);
-    });
+  const config = {
+    auth: TokenService.getMessageBasicAuth()
+  };
+
+  axios.post('https://api.ytel.com/api/v3/sms/viewsms.json', {
+    MessageSid: messageId
+  }, config).then((res) => {
+    callback(null, res.data);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
+export const getMessagesIntegration = (event, context, callback) => {
+  //https://api.ytel.com/api/v3/sms/listsms.json
+
+  const config = {
+    auth: TokenService.getMessageBasicAuth()
+  };
+
+  axios.post('https://api.ytel.com/api/v3/sms/listsms.json', {
+    Page: '',
+    PageSize: '',
+    From: '',
+    To: '',
+    DateSent: ''
+  }, config).then((res) => {
+    callback(null, res.data);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
+export const getIncomingMessagesIntegration = (event, context, callback) => {
+  // https://api.ytel.com/api/v3/sms/getinboundsms.json
+
+  const config = {
+    auth: TokenService.getMessageBasicAuth()
+  };
+
+  axios.post('https://api.ytel.com/api/v3/sms/getinboundsms.json', {
+    Page: '',
+    PageSize: '',
+    From: '',
+    To: '',
+    DateSent: ''
+  }, config).then((res) => {
+    callback(null, res.data);
+  }).catch((error) => {
+    callback(error, null);
+  });
 
 }
 
 
 export const hookIncomingMessage = (event, context, callback) => {
 
-    // get body
-    const data = event.body;
+  // get body
+  const data = event.body;
 
-    /*
-        To: +19793302841
-        Price: 0.0075
-        Time: 2018-08-28 21:23:32
-        Method: POST
-        DateSent: 2018-08-28 21:23:32
-        MessageSid: 9d3ed970-a08-11e8-9936-413fe38766e4
-        From: +19498423767
-        Text: Testing Inbound
-        Action: <http://requestbin.com/1nlbm2h1>
-        Status: succes
-    */
+  /*
+      To: +19793302841
+      Price: 0.0075
+      Time: 2018-08-28 21:23:32
+      Method: POST
+      DateSent: 2018-08-28 21:23:32
+      MessageSid: 9d3ed970-a08-11e8-9936-413fe38766e4
+      From: +19498423767
+      Text: Testing Inbound
+      Action: <http://requestbin.com/1nlbm2h1>
+      Status: succes
+  */
 
-    // get body
+  // get message group by fromPhone
 
+  // add message
 
+  // log message
+  MessageService.logger(`Message-Response`, { body: event.body });
 
+}
+
+//
+//
+// Message DB integration endpoints
+//
+//
+export const getMessages = (event, context, callback) => {
+
+  const params = {
+    TableName: tableMessages
+  };
+  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let messages: Message[] = [];
+      result.Items.map((m) => {
+        messages.push(MessageService.getMessageEntity(m))
+      })
+      callback(null, messages);
+    }
+  });
+
+}
+
+export const getMessageById = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Message ID required', null);
+  }
+
+  const params = {
+    TableName: tableMessages,
+    Key: { 'Id': { S: id } }
+  };
+
+  dynamoDB.getItem(params, (error, res) => {
+
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, MessageService.getMessageEntity(res.Item));
+    }
+
+  });
+
+}
+
+export const createMessage = (event, context, callback) => {
+
+  const data = event.body;
+
+  if (!data) {
+    callback('Message data required', null);
+  }
+
+  const id = uuid();
+  const params = {
+    TableName: tableMessages,
+    Item: {
+      'Id': { S: id },
+      'GroupId': { S: data.groupId },
+      'MessageId': { S: data.messageId },
+      'FromPhoneNumber': { S: data.fromPhoneNumber },
+      'ToPhoneNumber': { S: data.toPhoneNumber },
+      'Message': { S: data.message },
+      'CreatedDate': { N: new Date().getTime().toString() }
+    }
+  };
+  dynamoDB.putItem(params, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, { id: id });
+    }
+  });
 
 }

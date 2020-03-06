@@ -46,20 +46,45 @@ export const getMessageTemplateById = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, res.Item);
+      callback(null, MessageService.getMessageTemplateEntity(res.Item));
     }
   });
 
 }
 
 export const createMessageTemplate = (event, context, callback) => {
+  
+  const data = event.body;
+
+  if (!data) {
+      callback('Template data required', null);
+  }
+
+  const id = uuid();
+  const params = {
+      TableName: tableMessageTemplate,
+      Item: {
+          'Id': { S: id },
+          'Name': { S: data.name },
+          'Description': { S: data.description },
+          'Rate': { S: (data.rate ? data.rate : '0') },
+          'CreatedDate': { N: new Date().getTime().toString() }
+      }
+  };
+  dynamoDB.putItem(params, (error, res) => {
+      if (error) {
+          callback(error, null);
+      } else {
+          callback(null, { id: id });
+      }
+  });
 
 }
 
 export const updateMessageTemplate = (event, context, callback) => {
-
+  callback(null, 'not implemented');
 }
 
 export const deleteMessageTemplate = (event, context, callback) => {
-
+  callback(null, 'not implemented');
 }

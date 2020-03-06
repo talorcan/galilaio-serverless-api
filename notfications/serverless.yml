@@ -51,6 +51,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getRandomNumber:
+    handler: handler.getRandomNumber
+    events:
+      - http:
+          path: number/random
+          method: GET
+          cors: true
+          integration: lambda
   createNumber:
     handler: handler.createNumber
     events:
@@ -84,6 +92,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getMessageGroupMessages:
+    handler: handler.getMessageGroupMessages
+    events:
+      - http:
+          path: message/group/messages
+          method: GET
+          cors: true
+          integration: lambda
   createMessageGroup:
     handler: handler.createMessageGroup
     events:
@@ -108,28 +124,36 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
-  # messages
+  # message integration
   sendMessage:
     handler: handler.sendMessage
     events:
       - http:
-          path: message
+          path: message/send
+          method: POST
+          cors: true
+          integration: lambda
+  getMessagesIntegration:
+    handler: handler.getMessagesIntegration
+    events:
+      - http:
+          path: messages/integration
           method: GET
           cors: true
           integration: lambda
-  getMessages:
-    handler: handler.getMessages
+  getMessageByIdIntegration:
+    handler: handler.getMessageByIdIntegration
     events:
       - http:
-          path: messages
+          path: message/integration/{id}
           method: GET
           cors: true
           integration: lambda
-  getIncomingMessages:
-    handler: handler.getIncomingMessages
+  getIncomingMessagesIntegration:
+    handler: handler.getIncomingMessagesIntegration
     events:
       - http:
-          path: messages/incoming
+          path: messages/integration/incoming
           method: GET
           cors: true
           integration: lambda
@@ -141,12 +165,29 @@ functions:
           method: POST
           cors: true
           integration: lambda 
+  # messages
+  getMessages:
+    handler: handler.getMessages
+    events:
+      - http:
+          path: messages
+          method: GET
+          cors: true
+          integration: lambda
   getMessageById:
     handler: handler.getMessageById
     events:
       - http:
           path: message/{id}
           method: GET
+          cors: true
+          integration: lambda
+  createMessage:
+    handler: handler.createMessage
+    events:
+      - http:
+          path: message
+          method: POST
           cors: true
           integration: lambda
   # message template

@@ -2,87 +2,96 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 // services
 import MessageService from '../services/message';
-import { stringify } from 'querystring';
+// entities
+import { MessageGroup } from '../entities/message';
 
 const tableMessageGroup = 'GalilaioMessageGroup';
 
 const dynamoDB = new AWS.DynamoDB({
-    accessKeyId: process.env.M_AWS_KEY,
-    secretAccessKey: process.env.M_AWS_SECRET
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
 });
-
 
 export const getMessageGroups = (event, context, callback) => {
 
-
+  const params = {
+    TableName: tableMessageGroup
+  };
+  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let messageGroups: MessageGroup[] = [];
+      result.Items.map((m) => {
+        messageGroups.push(MessageService.getMessageGroupEntity(m))
+      })
+      callback(null, messageGroups);
+    }
+  });
 
 }
 
 export const getMessageGroupById = (event, context, callback) => {
 
-    const groupId = event.path.id;
-    if (!groupId) {
-        callback('Group ID required', null);
-    }
+  const groupId = event.path.id;
+  if (!groupId) {
+    callback('Group ID required', null);
+  }
 
-    MessageService.getMessageGroup(groupId).then((res) => {
-        callback(null, res);
-    }).catch((error) => {
-        callback(error, null);
-    });
+  MessageService.getMessageGroup(groupId).then((res) => {
+    callback(null, res);
+  }).catch((error) => {
+    callback(error, null);
+  });
 
 }
 
 export const createMessageGroup = (event, context, callback) => {
 
-    callback(null, null);
+  const data = event.body;
 
-    const data = event.body;
+  if (!data) {
+    callback('Group data required', null);
+  }
+  /*
+  id: string;
+  campaignId: string;
+  contactId: string;
+  toPhone: string;
+  fromPhone: string;
+  status: string;
+  count: number;
+  createdDate: number;
+  */
 
-    if (!data) {
-        callback('Group data required', null);
-    }   
-    /*
-    id: string;
-    toPhone: string;
-    fromPhone: string;
-    status: string;
-    fubId: number;
-    count: number;
-    createdDate: number;
-    */
-
-    const id = (data.userId ? data.userId : uuid());
-    const params = {
-        TableName: tableMessageGroup,
-        Item: {
-            'Id': { S: id },
-            'ToPhone': { S: data.toPhone },
-            'FromPhone': { S: data.fromPhone },
-            'Status': { S: data.status ? data.status : 'new' },
-            'FubId': { N: (data.fubId ? data.fubId : '0') },
-            'Count': { N: (data.count ? data.count : '0') },
-            'CreatedDate': { N: new Date().getTime().toString() }
-        }
-    };
-    dynamoDB.putItem(params, (error, res) => {
-        if (error) {
-            callback(error, null);
-        } else {
-            callback(null, { id: id });
-        }
-    });
+  const id = uuid();
+  const params = {
+    TableName: tableMessageGroup,
+    Item: {
+      'Id': { S: id },
+      'CampaignId': { S: data.campaignId },
+      'ContactId': { S: data.contactId },
+      'ToPhoneNumber': { S: data.toPhoneNumber },
+      'FromPhoneNumber': { S: data.fromPhoneNumber },
+      'Status': { S: data.status ? data.status : 'new' },
+      'Count': { N: (data.count ? data.count.toString() : '0') },
+      'CreatedDate': { N: new Date().getTime().toString() }
+    }
+  };
+  dynamoDB.putItem(params, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, { id: id });
+    }
+  });
 
 }
 
 export const updateMessageGroup = (event, context, callback) => {
-
-    callback(null, null);
-
+  callback(null, 'not implemented');
 }
 
 export const deleteMessageGroup = (event, context, callback) => {
-
-    callback(null, null);
-
+  callback(null, 'not implemented');
 }

@@ -1,9 +1,11 @@
 
 export interface MessageGroup {
     id: string;
-    phone: string;
+    campaignId: string;
+    contactId: string;
+    toPhoneNumber: string;
+    fromPhoneNumber: string;
     status: string;
-    fubId: number;
     count: number;
     createdDate: number;
 }
@@ -12,11 +14,11 @@ export interface Message {
     id: string;
     groupId: string;
     messageId: string;
-    fromPhone: string;
-    toPhone: string;
+    fromPhoneNumber: string;
+    toPhoneNumber: string;
     message: string;
     createdDate: number;
-}
+  }
 
 export interface MessageNote {
     id: string;
