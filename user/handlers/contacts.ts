@@ -198,9 +198,9 @@ export const importContacts = (event, context, callback) => {
     }
 
     const params = {
-        RequestItems: {
-          'GalilaioContact' : split_arrays[0]
-        }
+      RequestItems: {
+        'GalilaioContact' : split_arrays[0]
+      }
     }
     //console.log('params', split_arrays[0][0]);
     // callback(null, split_arrays[0][0]);

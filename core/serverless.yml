@@ -3,7 +3,7 @@ service: galilaioCore
 
 provider:
   name: aws
-  runtime: nodejs8.10
+  runtime: nodejs12.x
   profile: micazza
   region: ${env:M_AWS_REGION}
   stage: ${env:STAGE}

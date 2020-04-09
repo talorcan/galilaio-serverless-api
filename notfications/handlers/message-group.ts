@@ -46,6 +46,21 @@ export const getMessageGroupById = (event, context, callback) => {
 
 }
 
+export const getMessageGroupByContactId = (event, context, callback) => {
+
+  const contactId = event.path.id;
+  if (!contactId) {
+    callback('Contact ID required', null);
+  }
+
+  MessageService.getMessageGroupByContactId(contactId).then((res) => {
+    callback(null, res);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
 export const createMessageGroup = (event, context, callback) => {
 
   const data = event.body;
@@ -63,6 +78,8 @@ export const createMessageGroup = (event, context, callback) => {
   count: number;
   createdDate: number;
   */
+ 
+  console.log('data', data);
 
   const id = uuid();
   const params = {
@@ -73,11 +90,12 @@ export const createMessageGroup = (event, context, callback) => {
       'ContactId': { S: data.contactId },
       'ToPhoneNumber': { S: data.toPhoneNumber },
       'FromPhoneNumber': { S: data.fromPhoneNumber },
-      'GroupStatus': { S: data.status ? data.groupStatus : 'new' },
+      'GroupStatus': { S: data.status ? data.status : 'new' },
       'Count': { N: (data.count ? data.count.toString() : '0') },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
+  console.log('params', params);
   dynamoDB.putItem(params, (error, res) => {
     if (error) {
       callback(error, null);
@@ -93,5 +111,13 @@ export const updateMessageGroup = (event, context, callback) => {
 }
 
 export const deleteMessageGroup = (event, context, callback) => {
+  callback(null, 'not implemented');
+}
+
+export const getMessageGroupNotes = (event, context, callback) => {
+  callback(null, 'not implemented');
+}
+
+export const createMessageGroupNote = (event, context, callback) => {
   callback(null, 'not implemented');
 }

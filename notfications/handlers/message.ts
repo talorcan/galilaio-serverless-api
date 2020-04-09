@@ -53,8 +53,8 @@ export const sendMessage = (event, context, callback) => {
   };
 
   axios.post('https://api.ytel.com/api/v3/sms/sendsms.json', messageData, config).then((res) => {
-    
-  if (!res.data.Message360) {
+  
+    if (!res.data.Message360 || !res.data.Message360.ResponseStatus) {
       callback('Failed sending message', null);
     }
 
@@ -170,7 +170,7 @@ export const hookIncomingMessage = (event, context, callback) => {
 
   console.log('replyBody.From', replyBody.From);
 
-  MessageService.getMessageGroupByPhoneIndex(replyBody.From).then((groupRes) => {
+  MessageService.getMessageGroupByPhone(replyBody.From).then((groupRes) => {
 
     // add message to group
     const messageBody: MessageBody = {
@@ -250,6 +250,32 @@ export const getMessageById = (event, context, callback) => {
 
   });
 
+}
+
+export const getMessagesByGroupdId = (event, context, callback) => {
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('Group ID required', null);
+  }
+
+  const paramsImages = {
+    TableName: tableMessages,
+    IndexName: 'GroupId-index',
+    ExpressionAttributeValues: { ":g": { S: id } },
+    KeyConditionExpression: "GroupId = :g"
+  };
+  dynamoDB.query(paramsImages, (error: any, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let messages: Message[] = [];
+      result.Items.map((m) => {
+        messages.push(MessageService.getMessageEntity(m))
+      })
+      callback(null, messages);
+    }
+  });
 }
 
 export const createMessage = (event, context, callback) => {

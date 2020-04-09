@@ -70,7 +70,7 @@ export const getCompanies = (event, context, callback) => {
       callback(error, null);
     } else {
       let companies: Company[] = [];
-      result.Items.map((company) => {
+      result.Items.forEach((company) => {
         companies.push(CompanyService.getCompanyEntity(company))
       })
       callback(null, companies);

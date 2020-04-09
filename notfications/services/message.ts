@@ -123,7 +123,7 @@ export default class MessageService {
 
   }
 
-  static getMessageGroupByPhoneIndex = (toPhoneNumber: string): Promise<MessageGroup> => {
+  static getMessageGroupByPhone = (toPhoneNumber: string): Promise<MessageGroup> => {
 
     return new Promise((resolve, reject) => {
 
@@ -136,6 +136,28 @@ export default class MessageService {
       dynamoDB.query(paramsImages, (error: any, res: any) => {
         if (error) {
           reject(error);
+        } else {
+          resolve(MessageService.getMessageGroupEntity(res.Items[0]));
+        }
+      });
+
+    });
+
+  }
+
+  static getMessageGroupByContactId = (contactId: string): Promise<MessageGroup> => {
+
+    return new Promise((resolve, reject) => {
+
+      const paramsImages = {
+        TableName: tableMessageGroup,
+        IndexName: 'ContactId-index',
+        ExpressionAttributeValues: { ":c": { S: contactId } },
+        KeyConditionExpression: "ContactId = :c"
+      };
+      dynamoDB.query(paramsImages, (error: any, res: any) => {
+        if (error || !res.Items.length) {
+          reject('Error getting message group');
         } else {
           resolve(MessageService.getMessageGroupEntity(res.Items[0]));
         }

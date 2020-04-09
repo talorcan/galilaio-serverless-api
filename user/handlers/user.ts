@@ -43,7 +43,7 @@ export const getUsers = (event, context, callback) => {
         callback(error, null);
       } else {
         let users: User[] = [];
-        result.Items.map((user) => {
+        result.Items.forEach((user) => {
           users.push(UserService.getUserEntity(user))
         })
         callback(null, users);

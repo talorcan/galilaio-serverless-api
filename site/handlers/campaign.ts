@@ -6,6 +6,7 @@ import { Campaign } from '../entities/campaign';
 import CampaignService from '../services/campaign';
 
 const tableCampaign = 'GalilaioCampaign';
+
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
   secretAccessKey: process.env.M_AWS_SECRET
@@ -20,7 +21,7 @@ export const getCampaigns = (event, context, callback) => {
       callback(error, null);
     } else {
       let campaigns: Campaign[] = [];
-      result.Items.map((c) => {
+      result.Items.forEach((c) => {
         campaigns.push(CampaignService.getCampaignEntity(c))
       })
       callback(null, campaigns);
@@ -29,7 +30,7 @@ export const getCampaigns = (event, context, callback) => {
 }
 
 export const getCampaignById = (event, context, callback) => {
-  
+
   const id = event.path.id;
   if (!id) {
     callback('Campaign ID required');
@@ -51,7 +52,7 @@ export const getCampaignById = (event, context, callback) => {
 }
 
 export const createCampaign = (event, context, callback) => {
-  
+
   const data = event.body;
 
   const newId = uuid();

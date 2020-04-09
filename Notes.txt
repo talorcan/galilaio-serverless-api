@@ -6,7 +6,7 @@ Build Queue of active messages
 Get message body list
 
 Send message
-    - Create the parent group ( id, phone, status, fubId, createdAt ) 
+    - Create the parent group ( id, campaignId, contactId, phone, status, fubId, createdAt ) 
     - Store message in messages ( id, messageId, message, fromPhone, toPhone, createdAt )
 
 User responds
@@ -32,3 +32,24 @@ Campaign
 - id, name, type, collaborator, status
 CampaignStats
 - id, campignId
+API's
+/campaigns - all campaigns
+/campaign/{id}
+/campaign/{id}
+
+Campaign Contacts
+- drop contact csv
+- map columns
+- split into chunks of 25
+- send chunks to import queue
+- store import in db to track progress
+
+import
+- Id 
+- ImportId (lookup reference like CampaignId)
+- Complete
+- Total
+- ChunkSize
+- Table - DynamoDb table
+- CreatedDate
+

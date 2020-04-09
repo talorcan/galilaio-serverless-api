@@ -3,13 +3,14 @@ service: galilaioSite
 
 provider:
   name: aws
-  runtime: nodejs8.10
+  runtime: nodejs12.x
   profile: micazza
   region: ${env:M_AWS_REGION}
   stage: ${env:STAGE}
 
 plugins:
   - serverless-webpack
+  - serverless-offline-sqs
   - serverless-offline
   - serverless-dotenv-plugin
 
@@ -17,6 +18,10 @@ custom:
   webpackIncludeModules: true
   serverless-offline:
     port: 4004
+  serverless-offline-sqs:
+    region: ${env:M_AWS_REGION}
+    accessKeyId: ${env:M_AWS_KEY}
+    secretAccessKey: ${env:M_AWS_SECRET}
   dotenv:
     path: .env
     include:
@@ -33,6 +38,60 @@ custom:
 functions:
   auth:
     handler: handler.auth
+  # sqs
+  importContacts:
+     handler: handler.importContacts
+     events:
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
+  # team
+  getTeams:
+    handler: handler.getTeams
+    events:
+      - http:
+          path: team
+          method: GET
+          cors: true
+          integration: lambda
+  getTeamById:
+    handler: handler.getTeamById
+    events:
+      - http:
+          path: team/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createTeam:
+    handler: handler.createTeam
+    events:
+      - http:
+          path: team
+          method: POST
+          cors: true
+          integration: lambda
+  createTeamUser:
+    handler: handler.createTeamUser
+    events:
+      - http:
+          path: team/user
+          method: POST
+          cors: true
+          integration: lambda
+  getTeamUsersByUserId:
+    handler: handler.getTeamUsersByUserId
+    events:
+      - http:
+          path: team/users/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getTeamsByUserId:
+    handler: handler.getTeamsByUserId
+    events:
+      - http:
+          path: teams/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
   # companies
   createCompany:
     handler: handler.createCompany
@@ -81,5 +140,46 @@ functions:
       - http:
           path: campaigns
           method: GET
+          cors: true
+          integration: lambda
+  getCampaignById:
+    handler: handler.getCampaignById
+    events:
+      - http:
+          path: campaign/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  # campaigns contacts
+  getCampaignContacts:
+    handler: handler.getCampaignContacts
+    events:
+      - http:
+          path: campaign/{id}/contacts
+          method: GET
+          cors: true
+          integration: lambda
+  updateCampaignContact:
+    handler: handler.updateCampaignContact
+    events:
+      - http:
+          path: campaign/contact/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  parseCampaignContacts:
+    handler: handler.parseCampaignContacts
+    events:
+      - http:
+          path: campaign/contacts/parse
+          method: POST
+          cors: true
+          integration: lambda
+  importCampaignContacts:
+    handler: handler.importCampaignContacts
+    events:
+      - http:
+          path: campaign/contacts/import
+          method: POST
           cors: true
           integration: lambda

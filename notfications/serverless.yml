@@ -92,11 +92,11 @@ functions:
           method: GET
           cors: true
           integration: lambda
-  getMessageGroupMessages:
-    handler: handler.getMessageGroupMessages
+  getMessageGroupByContactId:
+    handler: handler.getMessageGroupByContactId
     events:
       - http:
-          path: message/group/messages
+          path: message/group/contact/{id}
           method: GET
           cors: true
           integration: lambda
@@ -122,6 +122,22 @@ functions:
       - http:
           path: message/group/{id}
           method: DELETE
+          cors: true
+          integration: lambda
+  getMessageGroupNotes:
+    handler: handler.getMessageGroupNotes
+    events:
+      - http:
+          path: message/group/{id}/notes
+          method: GET
+          cors: true
+          integration: lambda
+  createMessageGroupNote:
+    handler: handler.createMessageGroupNote
+    events:
+      - http:
+          path: message/group/{id}/note
+          method: POST
           cors: true
           integration: lambda
   # message integration
@@ -179,6 +195,14 @@ functions:
     events:
       - http:
           path: message/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getMessagesByGroupdId:
+    handler: handler.getMessagesByGroupdId
+    events:
+      - http:
+          path: messages/group/{id}
           method: GET
           cors: true
           integration: lambda
