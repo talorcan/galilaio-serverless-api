@@ -1,5 +1,7 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
+// services
+import UtilsService from './utils';
 // models
 import { MessageGroup, Message, MessageTemplate, MessageBody, MessageGroupStatus } from '../entities/message';
 
@@ -21,36 +23,36 @@ export default class MessageService {
 
   static getMessageGroupEntity = (db: any): MessageGroup => {
     return {
-      id: MessageService.getString(db.Id),
-      campaignId: MessageService.getString(db.CampaignId),
-      contactId: MessageService.getString(db.ContactId),
-      toPhoneNumber: MessageService.getString(db.ToPhoneNumber),
-      fromPhoneNumber: MessageService.getString(db.FromPhoneNumber),
-      groupStatus: MessageService.getString(db.GroupStatus),
-      count: MessageService.getNumber(db.Count),
-      createdDate: MessageService.getNumber(db.CreatedDate)
+      id: UtilsService.getString(db.Id),
+      campaignId: UtilsService.getString(db.CampaignId),
+      contactId: UtilsService.getString(db.ContactId),
+      toPhoneNumber: UtilsService.getString(db.ToPhoneNumber),
+      fromPhoneNumber: UtilsService.getString(db.FromPhoneNumber),
+      groupStatus: UtilsService.getString(db.GroupStatus),
+      count: UtilsService.getNumber(db.Count),
+      createdDate: UtilsService.getNumber(db.CreatedDate)
     }
   }
 
   static getMessageEntity = (messageDB: any): Message => {
     return {
-      id: MessageService.getString(messageDB.Id),
-      groupId: MessageService.getString(messageDB.GroupId),
-      messageId: MessageService.getString(messageDB.MessageId),
-      message: MessageService.getString(messageDB.Message),
-      fromPhoneNumber: MessageService.getString(messageDB.FromPhoneNumber),
-      toPhoneNumber: MessageService.getString(messageDB.ToPhoneNumber),
-      createdDate: MessageService.getNumber(messageDB.CreatedDate)
+      id: UtilsService.getString(messageDB.Id),
+      groupId: UtilsService.getString(messageDB.GroupId),
+      messageId: UtilsService.getString(messageDB.MessageId),
+      message: UtilsService.getString(messageDB.Message),
+      fromPhoneNumber: UtilsService.getString(messageDB.FromPhoneNumber),
+      toPhoneNumber: UtilsService.getString(messageDB.ToPhoneNumber),
+      createdDate: UtilsService.getNumber(messageDB.CreatedDate)
     }
   }
 
   static getMessageTemplateEntity = (messageDB: any): MessageTemplate => {
     return {
-      id: MessageService.getString(messageDB.Id),
-      name: MessageService.getString(messageDB.Name),
-      description: MessageService.getString(messageDB.Description),
-      rate: MessageService.getNumber(messageDB.Rate),
-      createdDate: MessageService.getNumber(messageDB.CreatedDate)
+      id: UtilsService.getString(messageDB.Id),
+      name: UtilsService.getString(messageDB.Name),
+      description: UtilsService.getString(messageDB.Description),
+      rate: UtilsService.getNumber(messageDB.Rate),
+      createdDate: UtilsService.getNumber(messageDB.CreatedDate)
     }
   }
 
@@ -232,14 +234,6 @@ export default class MessageService {
 
     });
 
-  }
-
-  static getNumber = (value): number => {
-    return (value ? parseFloat(value.N) : 0);
-  }
-
-  static getString = (value): string => {
-    return (value && value.S !== "null" ? value.S : '');
   }
 
   static logger = (id, body): Promise<any> => {

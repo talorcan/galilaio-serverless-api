@@ -21,6 +21,7 @@ custom:
     path: .env
     include:
       - STAGE
+      - EXTERNAL_URL
       - M_AWS_REGION
       - M_AWS_KEY
       - M_AWS_SECRET
@@ -30,6 +31,7 @@ custom:
       - YTEL_PASSWORD
       - YTEL_API_USERNAME
       - YTEL_API_PASSWORD
+      - REBRANDLY_KEY
 
 functions:
   auth:
@@ -253,5 +255,30 @@ functions:
       - http:
           path: message/template/{id}
           method: DELETE
+          cors: true
+          integration: lambda
+  # short links
+  createShortLink:
+    handler: handler.createShortLink
+    events:
+      - http:
+          path: shortlink
+          method: POST
+          cors: true
+          integration: lambda
+  getShortLinks:
+    handler: handler.getShortLinks
+    events:
+      - http:
+          path: shortlinks
+          method: GET
+          cors: true
+          integration: lambda
+  getShortLinkById:
+    handler: handler.getShortLinkById
+    events:
+      - http:
+          path: shortlink/{id}
+          method: GET
           cors: true
           integration: lambda
