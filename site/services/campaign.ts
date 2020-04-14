@@ -1,51 +1,116 @@
 import * as async from 'async';
 import * as AWS from 'aws-sdk';
+import axios from 'axios';
+import { findIndex } from 'lodash';
 // entities
-import { Campaign, CampaignContact } from '../entities/campaign';
+import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus } from '../entities/campaign';
 
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
 
+const tableCampaign = 'GalilaioCampaign';
 
-export default class CompanyService {
+export default class CampaignService {
 
   static getCampaignEntity = (db: any): Campaign => {
     return {
-      id: CompanyService.getString(db.Id),    
-      name: CompanyService.getString(db.Name),
-      type: CompanyService.getString(db.Type),
-      collaboratorType: CompanyService.getString(db.CollaboratorType),
-      collaboratorId: CompanyService.getString(db.CollaboratorId), 
-      status: CompanyService.getString(db.Status),
-      templateId: CompanyService.getString(db.TemplateId),
-      startDate: CompanyService.getString(db.StartDate),
-      endDate: CompanyService.getString(db.EndDate),
-      sent: CompanyService.getNumber(db.Sent),
-      total: CompanyService.getNumber(db.Total),
-      createdDate: CompanyService.getNumber(db.CreatedDate)
+      id: CampaignService.getString(db.Id),    
+      name: CampaignService.getString(db.Name),
+      type: CampaignService.getString(db.Type),
+      collaboratorType: CampaignService.getString(db.CollaboratorType),
+      collaboratorId: CampaignService.getString(db.CollaboratorId), 
+      status: CampaignService.getString(db.Status),
+      templateId: CampaignService.getString(db.TemplateId),
+      startDate: CampaignService.getString(db.StartDate),
+      endDate: CampaignService.getString(db.EndDate),
+      daysOfWeek: CampaignService.getString(db.DaysOfWeek),
+      messagesPerDay: CampaignService.getNumber(db.MessagesPerDay),
+      createdDate: CampaignService.getNumber(db.CreatedDate),
+      totalContacts: CampaignService.getNumber(db.TotalContacts),
+      totalSent: CampaignService.getNumber(db.TotalSent),
+      totalDoNotCall: CampaignService.getNumber(db.TotalDoNotCall),
+      totalClicks: CampaignService.getNumber(db.TotalClicks),
+      totalOptOuts: CampaignService.getNumber(db.TotalOptOuts),
+      totalNonResponsive: CampaignService.getNumber(db.TotalNonResponsive)
     }
   }
 
   static getCampaignContactEntity = (db: any): CampaignContact => {
     return {
-      id: CompanyService.getString(db.Id),    
-      campaignId: CompanyService.getString(db.CampaignId),
-      fubId: CompanyService.getNumber(db.FubId), 
-      firstName: CompanyService.getString(db.FirstName),
-      middleName: CompanyService.getString(db.MiddleName), 
-      lastName: CompanyService.getString(db.LastName),
-      phoneNumber: CompanyService.getString(db.PhoneNumber),
-      email: CompanyService.getString(db.Email),
-      address: CompanyService.getString(db.Address),
-      city: CompanyService.getString(db.Address),
-      state: CompanyService.getString(db.Address),
-      zip: CompanyService.getString(db.Address),
-      agent: CompanyService.getString(db.Agent),
-      lender: CompanyService.getString(db.Lender),
-      loanAmount: CompanyService.getNumber(db.LoanAmount),
-      loanType: CompanyService.getString(db.LoanType),
-      homeValue: CompanyService.getNumber(db.HomeValue),
-      status: CompanyService.getString(db.Status),
-      createdDate: CompanyService.getNumber(db.CreatedDate)
+      id: CampaignService.getString(db.Id),    
+      campaignId: CampaignService.getString(db.CampaignId),
+      fubId: CampaignService.getNumber(db.FubId), 
+      firstName: CampaignService.getString(db.FirstName),
+      middleName: CampaignService.getString(db.MiddleName), 
+      lastName: CampaignService.getString(db.LastName),
+      phoneNumber: CampaignService.getString(db.PhoneNumber),
+      email: CampaignService.getString(db.Email),
+      address: CampaignService.getString(db.Address),
+      city: CampaignService.getString(db.Address),
+      state: CampaignService.getString(db.Address),
+      zip: CampaignService.getString(db.Address),
+      agent: CampaignService.getString(db.Agent),
+      lender: CampaignService.getString(db.Lender),
+      loanAmount: CampaignService.getNumber(db.LoanAmount),
+      loanType: CampaignService.getString(db.LoanType),
+      homeValue: CampaignService.getNumber(db.HomeValue),
+      status: CampaignService.getString(db.Status),
+      createdDate: CampaignService.getNumber(db.CreatedDate)
     }
+  }
+
+  static getCampaignById = (campaignId: string): Promise<Campaign> => {
+
+    return new Promise((resolve, reject) => {
+
+      const params = {
+        TableName: tableCampaign,
+        Key: { 'Id': { S: campaignId } }
+      };
+    
+      dynamoDB.getItem(params, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(CampaignService.getCampaignEntity(result.Item));
+        }
+      });
+
+    });
+
+  }
+
+  static updateCampaign = (campaign: Campaign) => {
+
+    return new Promise((resolve, reject) => {
+
+      const paramsUpdate = {
+        TableName: tableCampaign,
+        Key:{
+          "Id": { S: campaign.id }
+        },
+        UpdateExpression: "set Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc",
+        ExpressionAttributeValues:{
+            ":s" : { S: campaign.status },
+            ":tc" : { N: campaign.totalContacts.toString() },
+            ":ts" : { N: campaign.totalSent.toString() },
+            ":tdnc" : { N: campaign.totalDoNotCall.toString() }
+        },
+        ReturnValues:"UPDATED_NEW"
+      }
+
+      dynamoDB.updateItem(paramsUpdate, (error, res) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(res);
+        }
+      });
+    
+    });
+
   }
 
   static parseContactInport = (cols: any, output: any) => {
@@ -53,10 +118,11 @@ export default class CompanyService {
     for (let i = 0; i<output.length; i++) {
       const row = output[i];
 
-      const result = {};
+      const result: any = {};
       for (const col of cols) {
         result[col.name] = row[col.index].trim();
       }
+      result.status = 'new';
       res.push(result)
     }
     return res;
@@ -80,7 +146,7 @@ export default class CompanyService {
 
         const params = {
           MessageBody: JSON.stringify(data),
-          QueueUrl: process.env.M_SQS_URL,
+          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact-import`,
           DelaySeconds: 0,
           MessageAttributes: {
             msgStr : {
@@ -110,6 +176,47 @@ export default class CompanyService {
 
   }
 
+  static scrubNumbers = (contacts): Promise<{error: any, contacts: CampaignContact[], totalDoNotCall: number}> => { 
+    // https://www.dncscrub.com/app/main/rpc/scrub?loginId=$APIKEY&phoneList=$PHONENUMBER&version=$APIOUTPUTVERSION
+
+    return new Promise((resolve, reject) => {
+
+      let phoneNumbers = '';
+      // build list
+      contacts.map((contact) => {
+        phoneNumbers += `${contact.phoneNumber},`;
+      });
+
+      axios.post(`https://www.dncscrub.com/app/main/rpc/scrub?loginId=${process.env.DNC_KEY}&phoneList=${phoneNumbers}&version=5&output=json`).then((res) => {
+
+        // check for do not call status
+        let totalDoNotCall = 0;
+        res.data.forEach((number: PhoneScrubResponse) => {
+          const contactIndex = findIndex(contacts, { phoneNumber: number.Phone });
+          if (number.ResultCode === 'D') {
+            totalDoNotCall++;
+            contacts[contactIndex].status = CampaignContactStatus[CampaignContactStatus.doNotCall];
+          }
+        });
+
+        resolve({
+          error: null,
+          contacts,
+          totalDoNotCall
+        });
+
+      }).catch((error) => {
+        reject({
+          error,
+          contacts,
+          totalDoNotCall: 0
+        }); 
+      });
+
+    });
+
+  }
+
   static getNumber = (value): number => {
     return (value ? parseFloat(value.N) : 0);
   }
@@ -119,3 +226,22 @@ export default class CompanyService {
   }
 
 }
+
+/*
+
+X = Industry eXemption applied to an otherwise Do Not Call number – number can be called 
+C = Clean, number can be called O = ebr Override was applied to an otherwise Do Not Call number (including an explicit EBR overriding a number in Project DNC) – number can be called 
+E = Ebr – currently valid, not on a Do Not Call list – number can be called R = expiRed ebr - number used to be a valid EBR, not on a Do Not Call list – number can be called (this ResultCode will be available in the near future)
+W = US Wireless number – number is not in any DNC database (or it is but has been overridden by an industry exemption) but it cannot be called from a predictive dialer. (Note: in version 1, WY, NJ, TX, LA and AZ wireless numbers are always reported as D as long as you choose to scrub against Wireless as these states don’t allow any wireless telemarketing calls regardless of Aggressive vs. Conservative settings in Scrub Options.) 
+G = Valid EBR and US Wireless Number or VoIP Number, not on any DNC database (version 2+) – still cannot be called from a predictive dialer as EBRs do not constitute an exemption to those rules.
+H = US Wireless Number or VoIP Number that is also a Valid EBR overriding an otherwise DNC number (version 2+) – still cannot be called from a predictive dialer as EBRs do not constitute an exemption to those rules.
+L = Wireless number in a US state that does not allow telemarketing to wireless numbers even if manually dialed (see W for more details); not on any DNC list; not an EBR. (version 2+)
+F = Valid EBR and Wireless number in a US state that does not allow telemarketing to wireless numbers even if manually dialed (see W for more details); not on any DNC list. (version 2+)
+V = Valid EBR overriding otherwise DNC number that is also a Wireless number in a US state that does not allow telemarketing to wireless numbers even if manually dialed (These states are WY, NJ, TX, LA, and AZ.) (version 2+)
+I = Invalid (area code not active or reserved/special use phone number pattern (i.e. 555-5555))
+ M = Malformed (number is not 10 digits, etc.) – this actually never shows up in scrub results from the DNC Compliance Network™ Enterprise Edition – instead an error response will be returned B = Blocked (number is in an area code not covered by the National Subscription on this project or is in a configured no-call area code or no exemption was available in a pre-recorded call campaign) 
+ P = Project DNC or DNF database match (No further checks are performed. The choice to scrub against DNC vs. DNF (Do Not Fax) needs to be made previously at the Campaign level.) 
+ D = Do not call database match; Reason field provides additional details.
+Y = VoIP number not in any DNC databases (or it has been overridden by an industry exemption). Note: This result code will only be returned if version=3 and the project has
+
+*/

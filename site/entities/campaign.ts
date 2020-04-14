@@ -20,9 +20,15 @@ export interface Campaign {
   templateId: string;
   startDate: string;
   endDate: string;
-  sent: number;
-  total: number;
+  daysOfWeek: string;
+  messagesPerDay: number;
   createdDate: number;
+  totalContacts: number;
+  totalSent: number;
+  totalDoNotCall: number;
+  totalClicks: number;
+  totalOptOuts: number;
+  totalNonResponsive: number;
 }
 
 export enum CampaignContactStatus {
@@ -30,7 +36,8 @@ export enum CampaignContactStatus {
   active,
   clickThrough,
   optOut,
-  nonResponsizve
+  nonResponsizve,
+  doNotCall
 }
 
 export interface CampaignContact {
@@ -53,4 +60,24 @@ export interface CampaignContact {
   homeValue: number;
   status: string;
   createdDate: number;
+}
+
+export interface PhoneScrubResponse {
+  Phone: string;
+  ResultCode: string;
+  Reserved: string;
+  Reason: string;
+  RegionAbbrev: string;
+  Country: string;
+  Locale: string;
+  CarrierInfo: string;
+  NewReassignedAreaCode: string;
+  TZCode: string;
+  CallingWindow: string;
+  UTCOffset: string;
+  DoNotCallToday: string;
+  CallingTimeRestrictions: string;
+  EBRType: string;
+  IsWirelessOrVoIP: string;
+  LineType: string;
 }

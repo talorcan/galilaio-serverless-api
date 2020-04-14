@@ -31,18 +31,24 @@ custom:
       - M_AWS_SECRET
       - M_CLOUDFRONT
       - M_SQS_URL
-      - USER_TABLE
-      - ZILLOW_ID
-      - RETS_API
+      - DNC_KEY
 
 functions:
   auth:
     handler: handler.auth
   # sqs
-  importContacts:
-     handler: handler.importContacts
+  queueImportContacts:
+     handler: handler.queueImportContacts
+     events:
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-import
+  queueUpdateCamppaignContact:
+     handler: handler.queueUpdateCamppaignContact
      events:
       - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
+  queueUpdateCampaign:
+     handler: handler.queueUpdateCampaign
+     events:
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
   # team
   getTeams:
     handler: handler.getTeams
@@ -150,6 +156,22 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  createCampaign:
+    handler: handler.createCampaign
+    events:
+      - http:
+          path: campaign
+          method: POST
+          cors: true
+          integration: lambda
+  updateCampaign:
+    handler: handler.updateCampaign
+    events:
+      - http:
+          path: campaign/{id}
+          method: PUT
+          cors: true
+          integration: lambda
   # campaigns contacts
   getCampaignContacts:
     handler: handler.getCampaignContacts
@@ -180,6 +202,14 @@ functions:
     events:
       - http:
           path: campaign/contacts/import
+          method: POST
+          cors: true
+          integration: lambda
+  scrubPhoneNumbers:
+    handler: handler.scrubPhoneNumbers
+    events:
+      - http:
+          path: campaign/contacts/scrub
           method: POST
           cors: true
           integration: lambda
