@@ -53,3 +53,9 @@ import
 - Table - DynamoDb table
 - CreatedDate
 
+Shortlink
+- Send message creates a shortlink
+- Shortlink creates an entry in DB that stores the id, type of id and contact id
+- Short link will link to galilaio with the shortlink id
+- Id will update the analytics and redirect to the correct page
+

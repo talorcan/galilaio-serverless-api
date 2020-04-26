@@ -50,6 +50,11 @@ export const createTeam = (event, context, callback) => {
       'Name': { S: data.name },
       'Description': { S: data.description },
       'Type': { S: data.type },
+      'Address': { S: data.address },
+      'City': { S: data.city },
+      'State': { S: data.state },
+      'ZipCode': { S: data.zipCode },
+      'ExternalId': { S: data.externalId },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -87,6 +92,7 @@ export const createTeamUser = (event, context, callback) => {
       'TeamId': { S: data.teamId },
       'UserId': { S: data.userId },
       'TeamName': { S: data.teamName },
+      'TeamType': { S: data.teamType },
       'Name': { S: data.name },
       'Email': { S: data.email },
       'CreatedDate': { N: new Date().getTime().toString() }

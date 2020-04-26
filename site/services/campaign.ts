@@ -2,15 +2,23 @@ import * as async from 'async';
 import * as AWS from 'aws-sdk';
 import axios from 'axios';
 import { findIndex } from 'lodash';
+import { v1 as uuid } from 'uuid';
 // entities
-import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus } from '../entities/campaign';
+import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, CampaignCollaborator, CampaignCollaboratorPost} from '../entities/campaign';
+import TeamService from './team';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
   secretAccessKey: process.env.M_AWS_SECRET
 });
 
+const sqs = new AWS.SQS({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
+
 const tableCampaign = 'GalilaioCampaign';
+const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
 
 export default class CampaignService {
 
@@ -19,10 +27,9 @@ export default class CampaignService {
       id: CampaignService.getString(db.Id),    
       name: CampaignService.getString(db.Name),
       type: CampaignService.getString(db.Type),
-      collaboratorType: CampaignService.getString(db.CollaboratorType),
-      collaboratorId: CampaignService.getString(db.CollaboratorId), 
       status: CampaignService.getString(db.Status),
       templateId: CampaignService.getString(db.TemplateId),
+      redirectUrl: CampaignService.getString(db.RedirectUrl),
       startDate: CampaignService.getString(db.StartDate),
       endDate: CampaignService.getString(db.EndDate),
       daysOfWeek: CampaignService.getString(db.DaysOfWeek),
@@ -61,6 +68,15 @@ export default class CampaignService {
     }
   }
 
+  static getCampaignCollaboratorEntity = (db: any): CampaignCollaborator => {
+    return {
+      id: CampaignService.getString(db.Id),    
+      campaignId: CampaignService.getString(db.CampaignId),
+      userId: CampaignService.getString(db.UserId), 
+      createdDate: CampaignService.getNumber(db.CreatedDate)
+    }
+  }
+
   static getCampaignById = (campaignId: string): Promise<Campaign> => {
 
     return new Promise((resolve, reject) => {
@@ -91,8 +107,11 @@ export default class CampaignService {
         Key:{
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc",
-        ExpressionAttributeValues:{
+        UpdateExpression: "set #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc",
+        ExpressionAttributeNames: {
+          "#Status": "Status"
+        },
+        ExpressionAttributeValues: {
             ":s" : { S: campaign.status },
             ":tc" : { N: campaign.totalContacts.toString() },
             ":ts" : { N: campaign.totalSent.toString() },
@@ -113,6 +132,79 @@ export default class CampaignService {
 
   }
 
+  static getCampaignsByUserId = (userId: string) => {
+    
+    return new Promise((resolve, reject) => {
+
+      // get all campaign ids
+      const paramsImages = {
+        TableName: tableCampaignCollaborator,
+        IndexName: 'UserId-index',
+        ExpressionAttributeValues: { ":u": { S: userId }}, 
+        KeyConditionExpression: "UserId = :u"
+      };
+      dynamoDB.query(paramsImages, (error: any, result: any) => {
+        if (error) {
+
+          reject(error);
+
+        } else {
+
+          let collaborators: CampaignCollaborator[] = [];
+          result.Items.forEach((c) => {
+            collaborators.push(CampaignService.getCampaignCollaboratorEntity(c))
+          });
+
+          // get all campaigns
+          async.map(collaborators, (collaborator, cb) => {
+            
+           CampaignService.getCampaignById(collaborator.campaignId).then((campaignRes) => {
+            cb(null, campaignRes);
+           }).catch((campaignError) => {
+            cb(campaignError, null);
+           });
+
+          }, (error, results) => {
+
+            if (error) {
+              reject(error);
+            } else {
+              resolve(results);
+            }
+
+          });
+        }
+
+      });
+
+    });
+
+  }
+
+  static getCampaigns = () => {
+    
+    return new Promise((resolve, reject) => {
+
+      const params = {
+        TableName: tableCampaign
+      };
+      dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+        if (error) {
+          reject(error);
+        } else {
+          let campaigns: Campaign[] = [];
+          result.Items.forEach((c) => {
+            campaigns.push(CampaignService.getCampaignEntity(c))
+          })
+          resolve(campaigns);
+        }
+      });
+      
+    });
+
+  }
+
+
   static parseContactInport = (cols: any, output: any) => {
     const res = [];
     for (let i = 0; i<output.length; i++) {
@@ -128,14 +220,129 @@ export default class CampaignService {
     return res;
   }
 
-  static sendContactMessages = (campaignId, chunks) => {
+  static getCollaboratorUsers = (campaignId, collaborators: CampaignCollaboratorPost[]): Promise<any> => {
 
     return new Promise((resolve, reject) => {
 
-      const sqs = new AWS.SQS({
-        accessKeyId: process.env.M_AWS_KEY,
-        secretAccessKey: process.env.M_AWS_SECRET
+      async.map(collaborators, (collaborator, cb) => {
+
+        if (collaborator.type === 'individual') {
+          cb(null, [{
+            campaignId,
+            userId: collaborator.id
+          }]);
+        } else if (collaborator.type === 'team' || collaborator.type === 'branch') {
+          // get all users on team
+          TeamService.getUsersByTeamId(collaborator.id).then((res) => {
+            cb(null, res);
+          }).catch((err) => {
+            cb(err, []);
+          });
+
+        } else {
+          cb(null, null);
+        }
+
+      }, (err, results) => {
+
+        if (err) {
+          reject(err);
+        } else {
+
+          // flatten arrays
+          let allUsers = [];
+          results.forEach((res) => {
+            allUsers = allUsers.concat(res);
+          })
+
+          resolve(allUsers);
+        }
       });
+      
+    });
+
+
+  }
+
+  static sendCollaboratorMessage = (campaignId, body) => {
+
+    return new Promise((resolve, reject) => {
+
+      
+      CampaignService.getCollaboratorUsers(campaignId, body).then((users) => {
+
+        async.map(users, (user, cb) => {
+
+          const data = {
+            campaignId,
+            data: user
+          };
+  
+          const params = {
+            MessageBody: JSON.stringify(data),
+            QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign`,
+            DelaySeconds: 0,
+            MessageAttributes: {
+              msgStr : {
+                DataType: 'String',
+                StringValue: 'AddCollaborator'
+              }
+            }
+          };
+  
+          sqs.sendMessage(params, function(err, res) {
+            if (err) {
+              cb(err, null);
+            } else {
+              cb(null, res);
+            }
+          });
+  
+        }, (err, results) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve(results);
+          }
+        });
+
+      }).catch((error) => {
+        reject(error);
+      });
+
+    });
+
+  }
+
+  static createCampaignCollaborator = (collaborator: any) => {
+    
+    return new Promise((resolve, reject) => {
+
+      const newId = uuid();
+      const params = {
+        TableName: tableCampaignCollaborator,
+        Item: {
+          'Id': { S: newId },
+          'CampaignId': { S: collaborator.campaignId },
+          'UserId': { S: collaborator.userId },
+          'CreatedDate': { N: new Date().getTime().toString() }
+        }
+      };
+      dynamoDB.putItem(params, (error, res) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ id: newId });
+        }
+      });
+
+    });
+
+  }
+
+  static sendContactMessages = (campaignId, chunks) => {
+
+    return new Promise((resolve, reject) => {
 
       async.map(chunks, (chunk, cb) => {
 
@@ -146,7 +353,7 @@ export default class CampaignService {
 
         const params = {
           MessageBody: JSON.stringify(data),
-          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact-import`,
+          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact`,
           DelaySeconds: 0,
           MessageAttributes: {
             msgStr : {

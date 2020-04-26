@@ -1,21 +1,59 @@
-const generatePolicy = (principalId, effect, resource) => {
-    let authResponse: any = {};
-    authResponse.principalId = principalId;
-    if (effect && resource) {
-        const policyDocument: any = {};
-        policyDocument.Version = '2012-10-17';
-        policyDocument.Statement = [];
-        const statementOne: any = {};
-        statementOne.Action = 'execute-api:Invoke';
-        statementOne.Effect = effect;
-        statementOne.Resource = resource;
-        policyDocument.Statement[0] = statementOne;
-        authResponse.policyDocument = policyDocument;
-    }
-    return authResponse;
-}
+export default class AuthService {
 
-export const auth = (event, context, callback) => {
-    // callback(null, true);
-    callback(null, generatePolicy('demo-user', 'Allow', event.methodArn));
+    static getKeyUrl = (): any => {
+        return 'https://cognito-idp.us-west-2.amazonaws.com/us-west-2_Isb1niR4R';
+    }
+    
+    static generatePolicy = (principalId, effect, resource, context): any => {
+        const policy = {
+            principalId: principalId,
+            policyDocument: {
+              Version: '2012-10-17',
+              Statement: [
+                {
+                  Action: 'execute-api:Invoke',
+                  Effect: effect,
+                  Resource: resource,
+                },
+              ],
+            },
+            context
+          };
+        return policy;
+    }   
+
+    static createKeyArray = (keys: any[]): any => {
+        const k = keys[1];
+        const jwkArray = {
+          kty: k.kty,
+          n: k.n,
+          e: k.e,
+        };
+        return jwkArray;
+    }
+
+    static getUserContext = (user) => {
+        return {
+            roles: AuthService.getString(user.Role)
+        };
+    }
+
+    static getString = (value): string => {
+      return (value && value.S !== "null" ? value.S : '');
+    }
+
+    static hasRole = (event, roles) => {
+      if (!event.enhancedAuthContext.roles) {
+        return null;
+      }
+      const principalRoles = event.enhancedAuthContext.roles;
+      for(const role of roles) {
+        if (principalRoles.indexOf(role) !== -1) {
+          return true;
+          break;
+        }
+      }
+      return null;
+    }
+
 }

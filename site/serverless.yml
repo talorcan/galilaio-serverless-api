@@ -37,18 +37,18 @@ functions:
   auth:
     handler: handler.auth
   # sqs
-  queueImportContacts:
-     handler: handler.queueImportContacts
-     events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-import
-  queueUpdateCamppaignContact:
-     handler: handler.queueUpdateCamppaignContact
+  queueCampaignContact:
+     handler: handler.queueCampaignContact
      events:
       - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
-  queueUpdateCampaign:
-     handler: handler.queueUpdateCampaign
+  queueCampaign:
+     handler: handler.queueCampaign
      events:
       - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
+  queueTeam:
+     handler: handler.queueTeam
+     events:
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-team
   # team
   getTeams:
     handler: handler.getTeams
@@ -98,47 +98,6 @@ functions:
           method: GET
           cors: true
           integration: lambda
-  # companies
-  createCompany:
-    handler: handler.createCompany
-    events:
-      - http:
-          path: company
-          method: POST
-          cors: true
-          integration: lambda
-  getCompanies:
-    handler: handler.getCompanies
-    events:
-      - http:
-          path: companies
-          method: GET
-          cors: true
-          integration: lambda
-  getCompanyById:
-    handler: handler.getCompanyById
-    events:
-      - http:
-          path: company/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  updateCompany:
-    handler: handler.updateCompany
-    events:
-      - http:
-          path: company/{id}
-          method: PUT
-          cors: true
-          integration: lambda
-  deleteCompany:
-    handler: handler.updateCompany
-    events:
-      - http:
-          path: company/{id}
-          method: DELETE
-          cors: true
-          integration: lambda
   # campaigns
   getCampaigns:
     handler: handler.getCampaigns
@@ -148,6 +107,7 @@ functions:
           method: GET
           cors: true
           integration: lambda
+          authorizer: auth
   getCampaignById:
     handler: handler.getCampaignById
     events:
@@ -170,6 +130,31 @@ functions:
       - http:
           path: campaign/{id}
           method: PUT
+          cors: true
+          integration: lambda
+  # campaigns collaborator
+  getCampaignCollaborator:
+    handler: handler.getCampaignCollaborator
+    events:
+      - http:
+          path: campaign/{id}/collaborators
+          method: GET
+          cors: true
+          integration: lambda
+  createCampaignCollaborator:
+    handler: handler.getCampaignCollaborator
+    events:
+      - http:
+          path: campaign/{id}/collaborator
+          method: POST
+          cors: true
+          integration: lambda
+  importCampaignCollaborators:
+    handler: handler.importCampaignCollaborators
+    events:
+      - http:
+          path: campaign/collaborators/import
+          method: POST
           cors: true
           integration: lambda
   # campaigns contacts

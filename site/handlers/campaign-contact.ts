@@ -122,7 +122,7 @@ export const parseCampaignContacts = (event, context, callback) => {
         headers: headers, 
         chunks: chunks,
         total: chunks.length,
-        rows: (output.length ? output.length + 1 : 0)
+        rows: output.length
       };
 
       callback(null, res);
@@ -136,8 +136,6 @@ export const parseCampaignContacts = (event, context, callback) => {
 }
 
 export const importCampaignContacts = (event, context, callback) => {
-
-  console.log('event.body', event.body);
 
   // loop chucks and fire off sqs message
   if (!event.body.campaignId) {

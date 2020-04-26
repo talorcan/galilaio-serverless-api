@@ -35,6 +35,7 @@ export const createShortLink = (event, context, callback) => {
       'TypeId': { S: data.typeId },
       'Type': { S: data.type },
       'ContactId': { S: data.contactId },
+      'ShortLink': { S: shortLink },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -58,7 +59,7 @@ export const getShortLinks = (event, context, callback) => {
       callback(error, null);
     } else {
       let links: Link[] = [];
-      result.Items.map((l) => {
+      result.Items.forEach((l) => {
         links.push(LinkService.getLinkEntity(l))
       })
       callback(null, links);

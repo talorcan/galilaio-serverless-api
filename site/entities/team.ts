@@ -1,6 +1,7 @@
 export enum TeamType {
   team,
-  branch
+  branch,
+  compnay
 }
 
 export interface Team {
@@ -8,6 +9,11 @@ export interface Team {
   name: string;
   description: string;
   type: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  externalId: string;
   createdDate: number;
 }
 
@@ -16,6 +22,7 @@ export interface TeamUser {
   teamId: string;
   userId: string;
   teamName: string;
+  teamType: string;
   name: string;
   email: string;
   createdDate: number;

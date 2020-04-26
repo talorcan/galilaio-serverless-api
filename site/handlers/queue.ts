@@ -10,9 +10,11 @@ const dynamoDB = new AWS.DynamoDB({
   secretAccessKey: process.env.M_AWS_SECRET
 });
 
-export const queueImportContacts = (event, context, callback) => {
+export const queueCampaignContact = (event, context, callback) => {
 
   if (event.Records && event.Records.length) {
+
+    // import
     // importing one message at a time right now
     const message = event.Records[0];
     const messageBody = JSON.parse(message.body);
@@ -35,7 +37,7 @@ export const queueImportContacts = (event, context, callback) => {
               'FubId': { S: (row.fubId ? row.fubId : '0') },
               'FirstName': { S: row.firstName },
               'MiddleName': { S: (row.middleName ? row.middleName : 'null') },
-              'LastName': { S: row.firstName },
+              'LastName': { S: row.lastName },
               'PhoneNumber': { S: row.phoneNumber },
               'Email': { S: (row.email ? row.email : 'null') },
               'Address': { S: (row.address ? row.address : 'null') },
@@ -72,12 +74,11 @@ export const queueImportContacts = (event, context, callback) => {
           CampaignService.getCampaignById(campaignId).then((campaign) => {
 
             // update counters on campaign
-            campaign.totalContacts = (campaign.totalContacts + data.length);
-            campaign.totalDoNotCall = (campaign.totalContacts + scrubRes.totalDoNotCall);
+            campaign.totalDoNotCall = (campaign.totalDoNotCall + scrubRes.totalDoNotCall);
 
             CampaignService.updateCampaign(campaign).then((updatedRes) => {
               // all done return batch res
-              callback(res);
+              callback(null, res);
             }).catch((err) => {
               callback(err, null);
             });
@@ -98,22 +99,43 @@ export const queueImportContacts = (event, context, callback) => {
 
 }
 
-export const queueUpdateCampaignContact = (event, context, callback) => {
+
+export const queueCampaign = (event, context, callback) => {
 
   if (event.Records && event.Records.length) {
     // importing one message at a time right now
     const message = event.Records[0];
+    const messageName = message.messageAttributes.msgStr.stringValue;
     const messageBody = JSON.parse(message.body);
-    const campaignContactId = messageBody.id;
+    const campaignId = messageBody.id;
     const data = messageBody.data;
-    
+
+    if (messageName === 'AddCollaborator') {
+
+      CampaignService.createCampaignCollaborator(data).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
+      });
+
+    }
+
+    if (messageName === 'UpdateCampaign') {
+
+      CampaignService.updateCampaign(data).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
+      });
+
+    }
 
   }
 
-  callback(null, null);
 }
 
-export const queueUpdateCampaign = (event, context, callback) => {
+
+export const queueTeam = (event, context, callback) => {
 
   if (event.Records && event.Records.length) {
     // importing one message at a time right now
@@ -122,10 +144,7 @@ export const queueUpdateCampaign = (event, context, callback) => {
     const campaignId = messageBody.id;
     const data = messageBody.data;
 
-    console.log('message', message);
-    
 
   }
 
-  callback(null, null);
 }

@@ -21,7 +21,7 @@ export const getMessageTemplates = (event, context, callback) => {
       callback(error, null);
     } else {
       let messageTemplates: MessageTemplate[] = [];
-      result.Items.map((company) => {
+      result.Items.forEach((company) => {
         messageTemplates.push(MessageService.getMessageTemplateEntity(company))
       })
       callback(null, messageTemplates);

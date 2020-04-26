@@ -14,10 +14,9 @@ export interface Campaign {
   id: string; 
   name: string; 
   type: string; // refinance.....
-  collaboratorType: string; // individual, team, branch
-  collaboratorId: string; // id to get individual, team, branch
   status: string; // new, active, archived
   templateId: string;
+  redirectUrl: string;
   startDate: string;
   endDate: string;
   daysOfWeek: string;
@@ -81,3 +80,51 @@ export interface PhoneScrubResponse {
   IsWirelessOrVoIP: string;
   LineType: string;
 }
+
+export interface CampaignCollaborator{
+  id: string; 
+  campaignId: string;
+  userId: string;
+  createdDate: number;
+}
+
+export interface CampaignCollaboratorPost{
+  id: string;
+  type: string;
+}
+
+/*
+
+if user
+look for campaigns with userId
+
+if team
+look
+
+Collaborator
+
+- id
+- campaignId
+- userId
+- typeId
+- type (team, branch, individual)
+
+
+- get userId from token
+
+option 1:
+- check permission type on campaign (individual, team, branch)
+- get team
+- get team indiviual
+
+
+- save campaign
+- 
+
+- get campaigns
+- lookup user and campaign in collaborator table
+
+
+
+
+*/

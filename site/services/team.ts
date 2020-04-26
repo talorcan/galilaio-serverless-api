@@ -3,14 +3,6 @@ import * as AWS from 'aws-sdk';
 // entities
 import { Team, TeamUser } from '../entities/team';
 
-/*
-id: string;
-  userId: string;
-  name: string;
-  email: string;
-  createdDate: number;
-*/
-
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
   secretAccessKey: process.env.M_AWS_SECRET
@@ -24,6 +16,11 @@ export default class TeamService {
       name: TeamService.getString(db.Name),
       description: TeamService.getString(db.Description),
       type: TeamService.getString(db.Type),
+      address: TeamService.getString(db.Address),
+      city: TeamService.getString(db.City),
+      state: TeamService.getString(db.State),
+      zipCode: TeamService.getString(db.ZipCode),
+      externalId: TeamService.getString(db.ExternalId),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
   }
@@ -34,10 +31,38 @@ export default class TeamService {
       teamId: TeamService.getString(db.TeamId),
       userId: TeamService.getString(db.UserId),
       teamName: TeamService.getString(db.TeamName),
+      teamType: TeamService.getString(db.TeamType),
       name: TeamService.getString(db.Name),
       email: TeamService.getString(db.Email),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
+  
+  }
+
+  static getUsersByTeamId = (teamId: string): Promise<TeamUser[]> => {
+    
+    return new Promise((resolve, reject) => {
+    
+        const paramsImages = {
+          TableName: 'GalilaioTeamUser',
+          IndexName: 'TeamId-index',
+          ExpressionAttributeValues: { ":t": { S: teamId }}, 
+          KeyConditionExpression: "TeamId = :t"
+        };
+        dynamoDB.query(paramsImages, (error: any, res: any) => {
+          if (error) {
+            reject(error);
+          } else {
+            const teamUsersRes = [];
+            res.Items.forEach((dbTeamUser: any) => {
+              teamUsersRes.push(TeamService.getTeamUserEntity(dbTeamUser));
+            });
+            resolve(teamUsersRes);
+          }
+        });
+
+    });
+
   }
 
   static getUsersByTeams = (teamUsers: TeamUser[]): Promise<TeamUser[]> => {
@@ -80,7 +105,6 @@ export default class TeamService {
       });
 
     });
-    
 
   }
 

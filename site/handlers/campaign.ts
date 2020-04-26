@@ -5,8 +5,10 @@ import { Campaign } from '../entities/campaign';
 // serives
 import CampaignService from '../services/campaign';
 import QueueService from '../services/queue';
+import AuthService from '../../common/auth';
 
 const tableCampaign = 'GalilaioCampaign';
+const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -14,20 +16,30 @@ const dynamoDB = new AWS.DynamoDB({
 });
 
 export const getCampaigns = (event, context, callback) => {
-  const params = {
-    TableName: tableCampaign
-  };
-  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      let campaigns: Campaign[] = [];
-      result.Items.forEach((c) => {
-        campaigns.push(CampaignService.getCampaignEntity(c))
-      })
+
+  // check role
+  if (AuthService.hasRole(event, ['user', 'admin', 'super-admin']) === null || !event.principalId) {
+    console.log('role check', AuthService.hasRole(event, ['user', 'admin', 'super-admin']));
+    callback('Unauthorized');
+  }
+
+  const principalId = event.principalId;
+
+  // get campaigns by userid
+  if (AuthService.hasRole(event, ['admin', 'super-admin'])) {
+    CampaignService.getCampaigns().then((campaigns) => {
       callback(null, campaigns);
-    }
-  });
+    }).catch((error) => {
+      callback(error, null);
+    });
+  } else {
+    CampaignService.getCampaignsByUserId(principalId).then((campaigns) => {
+      callback(null, campaigns);
+    }).catch((error) => {
+      callback(error, null);
+    });
+  }
+  
 }
 
 export const getCampaignById = (event, context, callback) => {
@@ -48,9 +60,6 @@ export const getCampaignById = (event, context, callback) => {
 export const createCampaign = (event, context, callback) => {
 
   const data = event.body;
-
-  
-
   const newId = uuid();
   const params = {
     TableName: tableCampaign,
@@ -58,16 +67,15 @@ export const createCampaign = (event, context, callback) => {
       'Id': { S: newId },
       'Name': { S: data.name },
       'Type': { S: data.type },
-      'CollaboratorType': { S: data.collaboratorType },
-      'CollaboratorId': { S: data.collaboratorId },
       'Status': { S: data.status },
       'TemplateId': { S: data.templateId },
+      'RedirectUrl': { S: data.redirectUrl },
       'StartDate': { S: data.startDate },
       'EndDate': { S: data.endDate },
       'DaysOfWeek': { S: data.daysOfWeek },
       'MessagesPerDay': { N: data.messagesPerDay.toString() },
       'CreatedDate': { N: new Date().getTime().toString() },
-      'TotalContacts': { N: data.messagesPerDay.toString() },
+      'TotalContacts': { N: data.totalContacts.toString() },
       'TotalSent': { N: "0" },
       'TotalDoNotCall': { N: "0" },
       'TotalClicks': { N: "0" },
