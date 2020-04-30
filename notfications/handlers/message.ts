@@ -146,8 +146,6 @@ export const getIncomingMessagesIntegration = (event, context, callback) => {
 
 export const hookIncomingMessage = (event, context, callback) => {
 
-  // get body
-  const data = event.body;
   /*
       To: +19793302841
       Price: 0.0075
@@ -160,15 +158,11 @@ export const hookIncomingMessage = (event, context, callback) => {
       Action: <http://requestbin.com/1nlbm2h1>
       Status: succes
   */
-
   // get message group by fromPhoneNumber
   const replyBody = event.body;
-  console.log('replyBody', replyBody);
   if (isEmpty(replyBody)) {
     callback('No POST body');
   }
-
-  console.log('replyBody.From', replyBody.From);
 
   MessageService.getMessageGroupByPhone(replyBody.From).then((groupRes) => {
 
@@ -219,7 +213,7 @@ export const getMessages = (event, context, callback) => {
       callback(error, null);
     } else {
       let messages: Message[] = [];
-      result.Items.map((m) => {
+      result.Items.forEach((m) => {
         messages.push(MessageService.getMessageEntity(m))
       })
       callback(null, messages);
@@ -270,7 +264,7 @@ export const getMessagesByGroupdId = (event, context, callback) => {
       callback(error, null);
     } else {
       let messages: Message[] = [];
-      result.Items.map((m) => {
+      result.Items.forEach((m) => {
         messages.push(MessageService.getMessageEntity(m))
       })
       callback(null, messages);

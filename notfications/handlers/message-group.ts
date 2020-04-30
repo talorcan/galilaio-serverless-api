@@ -22,7 +22,7 @@ export const getMessageGroups = (event, context, callback) => {
       callback(error, null);
     } else {
       let messageGroups: MessageGroup[] = [];
-      result.Items.map((m) => {
+      result.Items.forEach((m) => {
         messageGroups.push(MessageService.getMessageGroupEntity(m))
       })
       callback(null, messageGroups);

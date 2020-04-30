@@ -12,9 +12,14 @@ plugins:
   - serverless-webpack
   - serverless-offline
   - serverless-dotenv-plugin
+  - serverless-plugin-split-stacks
 
 custom:
   webpackIncludeModules: true
+  splitStacks:
+    perFunction: false
+    perType: true
+    perGroupFunction: false
   serverless-offline:
     port: 4003
   dotenv:
