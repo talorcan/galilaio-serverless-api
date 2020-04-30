@@ -22,6 +22,7 @@ export default class LinkService {
       title: UtilsService.getString(db.Title),
       typeId: UtilsService.getString(db.TypeId),
       type: UtilsService.getString(db.Type),
+      shortLink: UtilsService.getString(db.ShortLink),
       contactId: UtilsService.getString(db.ContactId),
       createdDate: UtilsService.getNumber(db.CreatedDate)
     }

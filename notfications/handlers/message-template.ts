@@ -21,8 +21,8 @@ export const getMessageTemplates = (event, context, callback) => {
       callback(error, null);
     } else {
       let messageTemplates: MessageTemplate[] = [];
-      result.Items.forEach((company) => {
-        messageTemplates.push(MessageService.getMessageTemplateEntity(company))
+      result.Items.forEach((template) => {
+        messageTemplates.push(MessageService.getMessageTemplateEntity(template))
       })
       callback(null, messageTemplates);
     }
@@ -41,7 +41,6 @@ export const getMessageTemplateById = (event, context, callback) => {
     TableName: tableMessageTemplate,
     Key: { 'Id': { S: id } }
   };
-
   dynamoDB.getItem(params, (error, res) => {
     if (error) {
       callback(error, null);
@@ -82,9 +81,57 @@ export const createMessageTemplate = (event, context, callback) => {
 }
 
 export const updateMessageTemplate = (event, context, callback) => {
-  callback(null, 'not implemented');
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Message Template ID Required');
+  }
+
+  const data = event.body;
+  if (!data) {
+    callback('Message Data Required');
+  }
+
+  const paramsUpdate = {
+    TableName: tableMessageTemplate,
+    Key:{
+      "Id": { S: id }
+    },
+    UpdateExpression: "set Name = :n, Description = :d, Rate = :r",
+    ExpressionAttributeValues: {
+        ":n" : { S: data.name },
+        ":d" : { S: data.description },
+        ":r" : { N: data.rate }
+    },
+    ReturnValues:"UPDATED_NEW"
+  };
+  dynamoDB.updateItem(paramsUpdate, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, id);
+    }
+  });
+
 }
 
 export const deleteMessageTemplate = (event, context, callback) => {
-  callback(null, 'not implemented');
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('Message Template ID Required');
+  }
+
+  const params = {
+    Key: { 'Id': { S: id } }, 
+    TableName: tableMessageTemplate
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
+  });
+
 }
