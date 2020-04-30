@@ -53,7 +53,7 @@ export const getCampaignContacts = (event, context, callback) => {
 
 }
 
-export const updateCampaignContacts = (event, context, callback) => {
+export const updateCampaignContact = (event, context, callback) => {
   
   const id = event.path.id;
   const data = event.body;
@@ -69,7 +69,10 @@ export const updateCampaignContacts = (event, context, callback) => {
     Key:{
       "Id": { S: id }
     },
-    UpdateExpression: "set Status = :s",
+    UpdateExpression: "set #Status = :s",
+    ExpressionAttributeNames: {
+      "#Status": "Status"
+    },
     ExpressionAttributeValues:{
         ":s" : { S: data.status }
     },

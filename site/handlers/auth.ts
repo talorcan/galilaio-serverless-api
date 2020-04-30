@@ -24,7 +24,7 @@ export const auth = (event, context, callback) => {
 
         // Verify the token:
         jwk.verify(token, pem, { issuer: iss, algorithms: ['RS256'] }, (err, decoded) => {
-          
+
           if (err) {
             callback('Unauthorized');
           } else {

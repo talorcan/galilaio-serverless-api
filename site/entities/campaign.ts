@@ -17,6 +17,7 @@ export interface Campaign {
   status: string; // new, active, archived
   templateId: string;
   redirectUrl: string;
+  contactName: string;
   startDate: string;
   endDate: string;
   daysOfWeek: string;

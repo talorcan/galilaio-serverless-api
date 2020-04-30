@@ -30,6 +30,7 @@ export default class CampaignService {
       status: CampaignService.getString(db.Status),
       templateId: CampaignService.getString(db.TemplateId),
       redirectUrl: CampaignService.getString(db.RedirectUrl),
+      contactName: CampaignService.getString(db.ContactName),
       startDate: CampaignService.getString(db.StartDate),
       endDate: CampaignService.getString(db.EndDate),
       daysOfWeek: CampaignService.getString(db.DaysOfWeek),

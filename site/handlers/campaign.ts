@@ -19,7 +19,6 @@ export const getCampaigns = (event, context, callback) => {
 
   // check role
   if (AuthService.hasRole(event, ['user', 'admin', 'super-admin']) === null || !event.principalId) {
-    console.log('role check', AuthService.hasRole(event, ['user', 'admin', 'super-admin']));
     callback('Unauthorized');
   }
 
@@ -70,6 +69,7 @@ export const createCampaign = (event, context, callback) => {
       'Status': { S: data.status },
       'TemplateId': { S: data.templateId },
       'RedirectUrl': { S: data.redirectUrl },
+      'contactName': { S: data.contactName },
       'StartDate': { S: data.startDate },
       'EndDate': { S: data.endDate },
       'DaysOfWeek': { S: data.daysOfWeek },
