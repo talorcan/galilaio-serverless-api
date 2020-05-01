@@ -1,0 +1,95 @@
+const stripe = require("stripe")(
+  (process.env.ENV === 'prod' ? process.env.STRIPE_SECRET : process.env.STRIPE_TESTSECRET)
+);
+
+export const createCharge = (event, context, callback) => {
+  const data = event.body;
+
+  if (!data) {
+    callback("POST data required", null);
+  }
+
+  if (!data.invoiceId) {
+    callback("Invoice id required", null);
+  }
+
+  if (!data.expMonth) {
+    callback("Exp month required", null);
+  }
+
+  if (!data.expYear) {
+    callback("Exp year required", null);
+  }
+
+  if (!data.number) {
+    callback("CC number required", null);
+  }
+
+  if (!data.cvc) {
+    callback("CVC required", null);
+  }
+
+  if (!data.email) {
+    callback("Email required", null);
+  }
+
+  /*
+
+  //build credit card object
+  const creditCard = {
+    exp_month: parseInt(data.expMonth),
+    exp_year: parseInt(data.expYear),
+    number: parseInt(data.number),
+    object: 'card',
+    cvc: parseInt(data.cvc)
+  };
+
+  //charge
+  stripe.charges.create({
+    amount: invoice.amount, //cents
+    currency: "usd",
+    description: "Charge for " + customer.name,
+    source: creditCard,
+    metadata: {
+      invoice_id: invoice.id,
+      customer_id: invoice.customerId
+    },
+    receipt_email: data.email
+  }, (err, charge) => {
+
+    if (err) {
+      callback(err, null);
+    } else {
+
+      // update invoice
+      const paramsUpdateInvoice = {
+        TableName: TABLE_INVOICE,
+        Key: {
+          "Id": { S: invoice.id }
+        },
+        UpdateExpression: "set ChargeId = :c, Paid = :p, UpdatedAt = :u",
+        ExpressionAttributeValues: {
+          ":c": { S: charge.id },
+          ":p": { N: "1" },
+          ":u": { N: moment().unix().toString() }
+        },
+        ReturnValues: "UPDATED_NEW"
+      }
+
+      dynamoDB.updateItem(paramsUpdateInvoice, (error, res) => {
+        if (error) {
+          callback(error, null);
+        } else {
+          callback(null, charge);
+        }
+      });
+    }
+
+  });
+  */
+
+}
+
+export const refundCharge = (event, context, callback) => {
+  callback(null, 'Not Implemented');
+}
