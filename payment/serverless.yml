@@ -16,11 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4004
-  serverless-offline-sqs:
-    region: ${env:M_AWS_REGION}
-    accessKeyId: ${env:M_AWS_KEY}
-    secretAccessKey: ${env:M_AWS_SECRET}
+    port: 4005
   dotenv:
     path: .env
     include:
@@ -51,7 +47,7 @@ functions:
         cors: true
         integration: lambda
   getPayments:
-    handler: handler.createCharge
+    handler: handler.getPayments
     events:
       - http:
         path: payments

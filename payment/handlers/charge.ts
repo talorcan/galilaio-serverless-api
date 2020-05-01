@@ -1,3 +1,4 @@
+import * as AWS from 'aws-sdk';
 const stripe = require("stripe")(
   (process.env.ENV === 'prod' ? process.env.STRIPE_SECRET : process.env.STRIPE_TESTSECRET)
 );
@@ -91,5 +92,13 @@ export const createCharge = (event, context, callback) => {
 }
 
 export const refundCharge = (event, context, callback) => {
+  callback(null, 'Not Implemented');
+}
+
+export const getPayments = (event, context, callback) => {
+  callback(null, 'Not Implemented');
+}
+
+export const getPaymentById = (event, context, callback) => {
   callback(null, 'Not Implemented');
 }
