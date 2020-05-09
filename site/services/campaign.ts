@@ -268,7 +268,15 @@ export default class CampaignService {
 
       const result: any = {};
       for (const col of cols) {
-        result[col.name] = row[col.index].trim();
+        if (col.name === 'phoneNumber') {
+          if (row[col.index].indexOf('+') === -1) {
+            result[col.name] = '+' + row[col.index].trim();
+          } else {
+            result[col.name] = row[col.index].trim();
+          }
+        } else {
+          result[col.name] = row[col.index].trim();
+        }
       }
       result.status = 'new';
       res.push(result)
