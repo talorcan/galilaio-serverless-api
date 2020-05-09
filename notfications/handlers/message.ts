@@ -8,6 +8,7 @@ import { Message, MessageBody } from '../entities/message';
 // services
 import TokenService from '../services/token';
 import MessageService from '../services/message';
+import QueueService from '../services/queue';
 
 const tableMessages = 'GalilaioMessage';
 
@@ -146,55 +147,75 @@ export const getIncomingMessagesIntegration = (event, context, callback) => {
 
 export const hookIncomingMessage = (event, context, callback) => {
 
-  /*
-      To: +19793302841
-      Price: 0.0075
-      Time: 2018-08-28 21:23:32
-      Method: POST
-      DateSent: 2018-08-28 21:23:32
-      MessageSid: 9d3ed970-a08-11e8-9936-413fe38766e4
-      From: +19498423767
-      Text: Testing Inbound
-      Action: <http://requestbin.com/1nlbm2h1>
-      Status: succes
-  */
-  // get message group by fromPhoneNumber
-  const replyBody = event.body;
-  if (isEmpty(replyBody)) {
-    callback('No POST body');
-  }
-
-  MessageService.getMessageGroupByPhone(replyBody.From).then((groupRes) => {
-
-    // add message to group
-    const messageBody: MessageBody = {
-      groupId: groupRes.id,
-      toPhoneNumber: replyBody.To,
-      fromPhoneNumber: replyBody.From,
-      message: replyBody.Text,
-      messageId: replyBody.MessageSid
+  try {
+    /*
+        To: +19793302841
+        Price: 0.0075
+        Time: 2018-08-28 21:23:32
+        Method: POST
+        DateSent: 2018-08-28 21:23:32
+        MessageSid: 9d3ed970-a08-11e8-9936-413fe38766e4
+        From: +19498423767
+        Text: Testing Inbound
+        Action: <http://requestbin.com/1nlbm2h1>
+        Status: succes
+    */
+    // get message group by fromPhoneNumber
+    const replyBody = event.body;
+    if (isEmpty(replyBody)) {
+      callback('No POST body');
     }
-    MessageService.createMessage(messageBody).then(() => {
 
-      // update message group status
-      const newStatus = MessageService.parseResponseStatus(replyBody.Text);
-      MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
-        callback(null, true);
+    MessageService.getMessageGroupByPhone(replyBody.From).then((groupRes) => {
+
+      // add message to group
+      const messageBody: MessageBody = {
+        groupId: groupRes.id,
+        toPhoneNumber: replyBody.To,
+        fromPhoneNumber: replyBody.From,
+        message: replyBody.Text,
+        messageId: replyBody.MessageSid
+      }
+      MessageService.createMessage(messageBody).then(() => {
+        // update message group status
+        const newStatus = MessageService.parseResponseStatus(replyBody.Text);
+        const campaignStat = MessageService.getCampaignStatFromMessageResponse(newStatus);
+        const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
+        MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
+          // send campaign message updates
+          QueueService.sendQueueMessage('qalilaio-campaign-contact', 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
+            QueueService.sendQueueMessage('qalilaio-campaign', 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
+              // all done
+              callback(null, true);
+            }).catch((error) => {
+              MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+              callback('webhook error', null);
+            });
+          }).catch((error) => {
+            MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+            callback('webhook error', null);
+          });
+
+        }).catch((error) => {
+          MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+          callback('webhook error', null);
+        });
+
       }).catch((error) => {
         MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
         callback('webhook error', null);
       });
 
     }).catch((error) => {
+      // log
       MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
       callback('webhook error', null);
     });
 
-  }).catch((error) => {
-    // log
-    MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+  } catch (error) {
+    MessageService.logger(`Message-res-error-${event.body.messageId}`, error);
     callback('webhook error', null);
-  });
+  }
 
 }
 

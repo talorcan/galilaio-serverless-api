@@ -117,6 +117,9 @@ export default class MessageService {
         if (error) {
           reject(error);
         } else {
+
+          // send message to update 
+
           resolve(groupId);
         }
       });
@@ -135,7 +138,9 @@ export default class MessageService {
         ExpressionAttributeValues: { ":p": { S: toPhoneNumber } },
         KeyConditionExpression: "ToPhoneNumber = :p"
       };
+      console.log('paramsImages', paramsImages);
       dynamoDB.query(paramsImages, (error: any, res: any) => {
+        console.log('res', res);
         if (error) {
           reject(error);
         } else {
@@ -201,10 +206,30 @@ export default class MessageService {
     // or swear words
     //
     let message = replyMessage.toLowerCase();
-    if (message.indexOf('stop') !== -1) {
+    if (message.indexOf('stop') !== -1 || message.indexOf('no') !== -1 || message.indexOf('fuck you') !== -1 || message.indexOf('fuck off') !== -1) {
       return MessageGroupStatus.stop;
     }
+    if (message.indexOf('yes') !== -1) {
+      return MessageGroupStatus.clicked;
+    }
     return MessageGroupStatus.active;
+  }
+
+  static getCampaignStatFromMessageResponse = (status: MessageGroupStatus) => {
+    if (status === MessageGroupStatus.stop) {
+      return { name: 'totalOptOuts', value: 1 };
+    }
+    return { name: 'totalClicks', value: 1 };
+  }
+
+  static getCampaignContactStatusFromMessageResponse = (status: MessageGroupStatus) => {
+    if (status === MessageGroupStatus.stop) {
+      return { status: 'optOut' };
+    }
+    if (status === MessageGroupStatus.clicked) {
+      return { status: 'clickThrough' };
+    }
+    return { status: 'active' };
   }
 
   static createMessage = (data: MessageBody): Promise<CreateUpdateRes> => {
