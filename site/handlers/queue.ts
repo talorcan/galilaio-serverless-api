@@ -17,83 +17,102 @@ export const queueCampaignContact = (event, context, callback) => {
     // import
     // importing one message at a time right now
     const message = event.Records[0];
+    const messageName = message.messageAttributes.msgStr.stringValue;
     const messageBody = JSON.parse(message.body);
-    const campaignId = messageBody.campaignId;
     const data = messageBody.data;
 
-    // run through dncscrub
-    CampaignService.scrubNumbers(data).then((scrubRes) => {
+    console.log('queueCampaignContact - messageName', messageName);
+    console.log('queueCampaignContact - messageBody', messageBody);
 
-      // bulk import of 25 max
-      const importItems = [];
+    if (messageName === 'ImportCampaignContacts') { 
 
-      scrubRes.contacts.forEach((row) => {
+      const campaignId = messageBody.campaignId;
 
-        const item = {
-          PutRequest: {
-            Item: {
-              'Id': { S : uuid() },
-              'CampaignId': { S: campaignId },
-              'FubId': { S: (row.fubId ? row.fubId : '0') },
-              'FirstName': { S: row.firstName },
-              'MiddleName': { S: (row.middleName ? row.middleName : 'null') },
-              'LastName': { S: row.lastName },
-              'PhoneNumber': { S: row.phoneNumber },
-              'Email': { S: (row.email ? row.email : 'null') },
-              'Address': { S: (row.address ? row.address : 'null') },
-              'City': { S: (row.city ? row.city : 'null') },
-              'State': { S: (row.state ? row.state : 'null') },
-              'Zip': { S: (row.zip ? row.zip : 'null') },
-              'Agent': { S: (row.agent ? row.agent : 'null') },
-              'Lender': { S: (row.lender ? row.lender : 'null') },
-              'LoanAmount': { N: (row.loanAmount ? row.loanAmount : '0') },
-              'LoanType': { S: (row.loanType ? row.loanType : 'null') },
-              'HomeValue': { S: (row.homeValue ? row.homeValue : '0') },
-              'Status': { S: (row.status ? row.status : CampaignContactStatus[CampaignContactStatus.new]) },
-              'CreatedDate': { N: new Date().getTime().toString() }
+      // run through dncscrub
+      CampaignService.scrubNumbers(data).then((scrubRes) => {
+
+        // bulk import of 25 max
+        const importItems = [];
+
+        scrubRes.contacts.forEach((row) => {
+
+          const item = {
+            PutRequest: {
+              Item: {
+                'Id': { S : uuid() },
+                'CampaignId': { S: campaignId },
+                'FubId': { S: (row.fubId ? row.fubId : '0') },
+                'FirstName': { S: row.firstName },
+                'MiddleName': { S: (row.middleName ? row.middleName : 'null') },
+                'LastName': { S: row.lastName },
+                'PhoneNumber': { S: row.phoneNumber },
+                'Email': { S: (row.email ? row.email : 'null') },
+                'Address': { S: (row.address ? row.address : 'null') },
+                'City': { S: (row.city ? row.city : 'null') },
+                'State': { S: (row.state ? row.state : 'null') },
+                'Zip': { S: (row.zip ? row.zip : 'null') },
+                'Agent': { S: (row.agent ? row.agent : 'null') },
+                'Lender': { S: (row.lender ? row.lender : 'null') },
+                'LoanAmount': { N: (row.loanAmount ? row.loanAmount : '0') },
+                'LoanType': { S: (row.loanType ? row.loanType : 'null') },
+                'HomeValue': { S: (row.homeValue ? row.homeValue : '0') },
+                'Status': { S: (row.status ? row.status : CampaignContactStatus[CampaignContactStatus.new]) },
+                'CreatedDate': { N: new Date().getTime().toString() }
+              }
             }
+          };
+
+          importItems.push(item);
+
+        });
+
+        const params = {
+          RequestItems: {
+            'GalilaioCampaignContact' : importItems
           }
         };
+        dynamoDB.batchWriteItem(params, (err, res) => {
 
-        importItems.push(item);
+          if (err) {
+            callback(err, null);
+          } else {
 
-      });
+            // get current campaign
+            CampaignService.getCampaignById(campaignId).then((campaign) => {
 
-      const params = {
-        RequestItems: {
-          'GalilaioCampaignContact' : importItems
-        }
-      };
-      dynamoDB.batchWriteItem(params, (err, res) => {
+              // update counters on campaign
+              campaign.totalDoNotCall = (campaign.totalDoNotCall + scrubRes.totalDoNotCall);
 
-        if (err) {
-          callback(err, null);
-        } else {
+              CampaignService.updateCampaign(campaign).then((updatedRes) => {
+                // all done return batch res
+                callback(null, res);
+              }).catch((err) => {
+                callback(err, null);
+              });
 
-          // get current campaign
-          CampaignService.getCampaignById(campaignId).then((campaign) => {
-
-            // update counters on campaign
-            campaign.totalDoNotCall = (campaign.totalDoNotCall + scrubRes.totalDoNotCall);
-
-            CampaignService.updateCampaign(campaign).then((updatedRes) => {
-              // all done return batch res
-              callback(null, res);
-            }).catch((err) => {
+            }).catch(() => {
               callback(err, null);
             });
 
-          }).catch(() => {
-            callback(err, null);
-          });
+          }
+            
+        });
 
-        }
-          
+      }).catch((err) => {
+        callback(err, null);
       });
 
-    }).catch((err) => {
-      callback(err, null);
-    });
+    }
+
+    if (messageName === 'UpdateCampaignContact') {
+      const campaignContactId = messageBody.id;
+
+      CampaignService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
+      });
+    }
 
   }
 
@@ -110,6 +129,9 @@ export const queueCampaign = (event, context, callback) => {
     const campaignId = messageBody.id;
     const data = messageBody.data;
 
+    console.log('queueCampaign - messageName', messageName);
+    console.log('queueCampaign - messageBody', messageBody);
+
     if (messageName === 'AddCollaborator') {
 
       CampaignService.createCampaignCollaborator(data).then((res) => {
@@ -123,6 +145,16 @@ export const queueCampaign = (event, context, callback) => {
     if (messageName === 'UpdateCampaign') {
 
       CampaignService.updateCampaign(data).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
+      });
+
+    }
+
+    if (messageName === 'CampaignStat') {
+
+      CampaignService.updateCampaignStat(campaignId, messageBody.data.name, messageBody.data.value).then((res) => {
         callback(null, res);
       }).catch((error) => {
         callback(error, null);

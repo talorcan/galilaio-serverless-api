@@ -4,7 +4,7 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { v1 as uuid } from 'uuid';
 // entities
-import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, CampaignCollaborator, CampaignCollaboratorPost} from '../entities/campaign';
+import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, CampaignCollaborator, CampaignCollaboratorPost } from '../entities/campaign';
 import TeamService from './team';
 
 const dynamoDB = new AWS.DynamoDB({
@@ -18,13 +18,14 @@ const sqs = new AWS.SQS({
 });
 
 const tableCampaign = 'GalilaioCampaign';
+const tableCampaignContact = 'GalilaioCampaignContact';
 const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
 
 export default class CampaignService {
 
   static getCampaignEntity = (db: any): Campaign => {
     return {
-      id: CampaignService.getString(db.Id),    
+      id: CampaignService.getString(db.Id),
       name: CampaignService.getString(db.Name),
       type: CampaignService.getString(db.Type),
       status: CampaignService.getString(db.Status),
@@ -47,11 +48,11 @@ export default class CampaignService {
 
   static getCampaignContactEntity = (db: any): CampaignContact => {
     return {
-      id: CampaignService.getString(db.Id),    
+      id: CampaignService.getString(db.Id),
       campaignId: CampaignService.getString(db.CampaignId),
-      fubId: CampaignService.getNumber(db.FubId), 
+      fubId: CampaignService.getNumber(db.FubId),
       firstName: CampaignService.getString(db.FirstName),
-      middleName: CampaignService.getString(db.MiddleName), 
+      middleName: CampaignService.getString(db.MiddleName),
       lastName: CampaignService.getString(db.LastName),
       phoneNumber: CampaignService.getString(db.PhoneNumber),
       email: CampaignService.getString(db.Email),
@@ -71,9 +72,9 @@ export default class CampaignService {
 
   static getCampaignCollaboratorEntity = (db: any): CampaignCollaborator => {
     return {
-      id: CampaignService.getString(db.Id),    
+      id: CampaignService.getString(db.Id),
       campaignId: CampaignService.getString(db.CampaignId),
-      userId: CampaignService.getString(db.UserId), 
+      userId: CampaignService.getString(db.UserId),
       createdDate: CampaignService.getNumber(db.CreatedDate)
     }
   }
@@ -86,7 +87,7 @@ export default class CampaignService {
         TableName: tableCampaign,
         Key: { 'Id': { S: campaignId } }
       };
-    
+
       dynamoDB.getItem(params, (error, result) => {
         if (error) {
           reject(error);
@@ -99,26 +100,49 @@ export default class CampaignService {
 
   }
 
+  static updateCampaignStat = async (campaignId: string, statName: string, value: number) => {
+
+    try {
+
+      console.log('stat', statName, value);
+
+      // get campaign
+      const campaign = await CampaignService.getCampaignById(campaignId);
+      
+      // update stat value
+      campaign[statName] = campaign[statName] + value;
+
+      return await CampaignService.updateCampaign(campaign);
+
+    } catch (error) {
+      return error;
+    }
+
+  }
+
   static updateCampaign = (campaign: Campaign) => {
 
     return new Promise((resolve, reject) => {
 
       const paramsUpdate = {
         TableName: tableCampaign,
-        Key:{
+        Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc",
+        UpdateExpression: "set #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr",
         ExpressionAttributeNames: {
           "#Status": "Status"
         },
         ExpressionAttributeValues: {
-            ":s" : { S: campaign.status },
-            ":tc" : { N: campaign.totalContacts.toString() },
-            ":ts" : { N: campaign.totalSent.toString() },
-            ":tdnc" : { N: campaign.totalDoNotCall.toString() }
+          ":s": { S: campaign.status },
+          ":tc": { N: campaign.totalContacts.toString() },
+          ":ts": { N: campaign.totalSent.toString() },
+          ":tdnc": { N: campaign.totalDoNotCall.toString() },
+          ":tcl": { N: campaign.totalClicks.toString() },
+          ":too": { N: campaign.totalOptOuts.toString() },
+          ":tnr": { N: campaign.totalNonResponsive.toString() }
         },
-        ReturnValues:"UPDATED_NEW"
+        ReturnValues: "UPDATED_NEW"
       }
 
       dynamoDB.updateItem(paramsUpdate, (error, res) => {
@@ -128,20 +152,51 @@ export default class CampaignService {
           resolve(res);
         }
       });
-    
+
+    });
+
+  }
+
+  static updateCampaignContactStatus = (campaignContactId: string, status: string) => {
+
+    return new Promise((resolve, reject) => {
+
+      const paramsUpdate = {
+        TableName: tableCampaignContact,
+        Key: {
+          "Id": { S: campaignContactId }
+        },
+        UpdateExpression: "set #Status = :s",
+        ExpressionAttributeNames: {
+          "#Status": "Status"
+        },
+        ExpressionAttributeValues: {
+          ":s": { S: status }
+        },
+        ReturnValues: "UPDATED_NEW"
+      }
+
+      dynamoDB.updateItem(paramsUpdate, (error, res) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(res);
+        }
+      });
+
     });
 
   }
 
   static getCampaignsByUserId = (userId: string) => {
-    
+
     return new Promise((resolve, reject) => {
 
       // get all campaign ids
       const paramsImages = {
         TableName: tableCampaignCollaborator,
         IndexName: 'UserId-index',
-        ExpressionAttributeValues: { ":u": { S: userId }}, 
+        ExpressionAttributeValues: { ":u": { S: userId } },
         KeyConditionExpression: "UserId = :u"
       };
       dynamoDB.query(paramsImages, (error: any, result: any) => {
@@ -158,12 +213,12 @@ export default class CampaignService {
 
           // get all campaigns
           async.map(collaborators, (collaborator, cb) => {
-            
-           CampaignService.getCampaignById(collaborator.campaignId).then((campaignRes) => {
-            cb(null, campaignRes);
-           }).catch((campaignError) => {
-            cb(campaignError, null);
-           });
+
+            CampaignService.getCampaignById(collaborator.campaignId).then((campaignRes) => {
+              cb(null, campaignRes);
+            }).catch((campaignError) => {
+              cb(campaignError, null);
+            });
 
           }, (error, results) => {
 
@@ -183,7 +238,7 @@ export default class CampaignService {
   }
 
   static getCampaigns = () => {
-    
+
     return new Promise((resolve, reject) => {
 
       const params = {
@@ -200,7 +255,7 @@ export default class CampaignService {
           resolve(campaigns);
         }
       });
-      
+
     });
 
   }
@@ -208,7 +263,7 @@ export default class CampaignService {
 
   static parseContactInport = (cols: any, output: any) => {
     const res = [];
-    for (let i = 0; i<output.length; i++) {
+    for (let i = 0; i < output.length; i++) {
       const row = output[i];
 
       const result: any = {};
@@ -259,7 +314,7 @@ export default class CampaignService {
           resolve(allUsers);
         }
       });
-      
+
     });
 
 
@@ -269,7 +324,7 @@ export default class CampaignService {
 
     return new Promise((resolve, reject) => {
 
-      
+
       CampaignService.getCollaboratorUsers(campaignId, body).then((users) => {
 
         async.map(users, (user, cb) => {
@@ -278,27 +333,27 @@ export default class CampaignService {
             campaignId,
             data: user
           };
-  
+
           const params = {
             MessageBody: JSON.stringify(data),
             QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign`,
             DelaySeconds: 0,
             MessageAttributes: {
-              msgStr : {
+              msgStr: {
                 DataType: 'String',
                 StringValue: 'AddCollaborator'
               }
             }
           };
-  
-          sqs.sendMessage(params, function(err, res) {
+
+          sqs.sendMessage(params, function (err, res) {
             if (err) {
               cb(err, null);
             } else {
               cb(null, res);
             }
           });
-  
+
         }, (err, results) => {
           if (err) {
             reject(err);
@@ -316,7 +371,7 @@ export default class CampaignService {
   }
 
   static createCampaignCollaborator = (collaborator: any) => {
-    
+
     return new Promise((resolve, reject) => {
 
       const newId = uuid();
@@ -357,14 +412,14 @@ export default class CampaignService {
           QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact`,
           DelaySeconds: 0,
           MessageAttributes: {
-            msgStr : {
+            msgStr: {
               DataType: 'String',
-              StringValue: 'ContactImport'
+              StringValue: 'ImportCampaignContacts'
             }
           }
         };
 
-        sqs.sendMessage(params, function(err, res) {
+        sqs.sendMessage(params, function (err, res) {
           if (err) {
             cb(err, null);
           } else {
@@ -379,12 +434,12 @@ export default class CampaignService {
           resolve(results);
         }
       });
-    
+
     });
 
   }
 
-  static scrubNumbers = (contacts): Promise<{error: any, contacts: CampaignContact[], totalDoNotCall: number}> => { 
+  static scrubNumbers = (contacts): Promise<{ error: any, contacts: CampaignContact[], totalDoNotCall: number }> => {
     // https://www.dncscrub.com/app/main/rpc/scrub?loginId=$APIKEY&phoneList=$PHONENUMBER&version=$APIOUTPUTVERSION
 
     return new Promise((resolve, reject) => {
@@ -418,7 +473,7 @@ export default class CampaignService {
           error,
           contacts,
           totalDoNotCall: 0
-        }); 
+        });
       });
 
     });
@@ -437,18 +492,18 @@ export default class CampaignService {
 
 /*
 
-X = Industry eXemption applied to an otherwise Do Not Call number – number can be called 
-C = Clean, number can be called O = ebr Override was applied to an otherwise Do Not Call number (including an explicit EBR overriding a number in Project DNC) – number can be called 
+X = Industry eXemption applied to an otherwise Do Not Call number – number can be called
+C = Clean, number can be called O = ebr Override was applied to an otherwise Do Not Call number (including an explicit EBR overriding a number in Project DNC) – number can be called
 E = Ebr – currently valid, not on a Do Not Call list – number can be called R = expiRed ebr - number used to be a valid EBR, not on a Do Not Call list – number can be called (this ResultCode will be available in the near future)
-W = US Wireless number – number is not in any DNC database (or it is but has been overridden by an industry exemption) but it cannot be called from a predictive dialer. (Note: in version 1, WY, NJ, TX, LA and AZ wireless numbers are always reported as D as long as you choose to scrub against Wireless as these states don’t allow any wireless telemarketing calls regardless of Aggressive vs. Conservative settings in Scrub Options.) 
+W = US Wireless number – number is not in any DNC database (or it is but has been overridden by an industry exemption) but it cannot be called from a predictive dialer. (Note: in version 1, WY, NJ, TX, LA and AZ wireless numbers are always reported as D as long as you choose to scrub against Wireless as these states don’t allow any wireless telemarketing calls regardless of Aggressive vs. Conservative settings in Scrub Options.)
 G = Valid EBR and US Wireless Number or VoIP Number, not on any DNC database (version 2+) – still cannot be called from a predictive dialer as EBRs do not constitute an exemption to those rules.
 H = US Wireless Number or VoIP Number that is also a Valid EBR overriding an otherwise DNC number (version 2+) – still cannot be called from a predictive dialer as EBRs do not constitute an exemption to those rules.
 L = Wireless number in a US state that does not allow telemarketing to wireless numbers even if manually dialed (see W for more details); not on any DNC list; not an EBR. (version 2+)
 F = Valid EBR and Wireless number in a US state that does not allow telemarketing to wireless numbers even if manually dialed (see W for more details); not on any DNC list. (version 2+)
 V = Valid EBR overriding otherwise DNC number that is also a Wireless number in a US state that does not allow telemarketing to wireless numbers even if manually dialed (These states are WY, NJ, TX, LA, and AZ.) (version 2+)
 I = Invalid (area code not active or reserved/special use phone number pattern (i.e. 555-5555))
- M = Malformed (number is not 10 digits, etc.) – this actually never shows up in scrub results from the DNC Compliance Network™ Enterprise Edition – instead an error response will be returned B = Blocked (number is in an area code not covered by the National Subscription on this project or is in a configured no-call area code or no exemption was available in a pre-recorded call campaign) 
- P = Project DNC or DNF database match (No further checks are performed. The choice to scrub against DNC vs. DNF (Do Not Fax) needs to be made previously at the Campaign level.) 
+ M = Malformed (number is not 10 digits, etc.) – this actually never shows up in scrub results from the DNC Compliance Network™ Enterprise Edition – instead an error response will be returned B = Blocked (number is in an area code not covered by the National Subscription on this project or is in a configured no-call area code or no exemption was available in a pre-recorded call campaign)
+ P = Project DNC or DNF database match (No further checks are performed. The choice to scrub against DNC vs. DNF (Do Not Fax) needs to be made previously at the Campaign level.)
  D = Do not call database match; Reason field provides additional details.
 Y = VoIP number not in any DNC databases (or it has been overridden by an industry exemption). Note: This result code will only be returned if version=3 and the project has
 

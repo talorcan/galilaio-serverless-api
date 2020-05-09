@@ -132,6 +132,22 @@ functions:
           method: PUT
           cors: true
           integration: lambda
+  deleteCampaign:
+    handler: handler.deleteCampaign
+    events:
+      - http:
+          path: campaign/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
+  updateCampaignStat:
+    handler: handler.updateCampaignStat
+    events:
+      - http:
+          path: campaign/{id}/stat
+          method: POST
+          cors: true
+          integration: lambda
   # campaigns collaborator
   getCampaignCollaborator:
     handler: handler.getCampaignCollaborator

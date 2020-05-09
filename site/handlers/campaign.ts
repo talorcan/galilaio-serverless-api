@@ -69,7 +69,7 @@ export const createCampaign = (event, context, callback) => {
       'Status': { S: data.status },
       'TemplateId': { S: data.templateId },
       'RedirectUrl': { S: data.redirectUrl },
-      'contactName': { S: data.contactName },
+      'ContactName': { S: data.contactName },
       'StartDate': { S: data.startDate },
       'EndDate': { S: data.endDate },
       'DaysOfWeek': { S: data.daysOfWeek },
@@ -95,12 +95,38 @@ export const createCampaign = (event, context, callback) => {
 
 export const updateCampaign = (event, context, callback) => {
 
-  /*
-  {
-    type: TotalSentUpdate,
-    data: {total: 1}
+  const data = event.body;
+
+  CampaignService.updateCampaign(data).then((res) => {
+    callback(null, res);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
+export const deleteCampaign = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Message Template ID Required');
   }
-  */
+
+  const params = {
+    Key: { 'Id': { S: id } }, 
+    TableName: tableCampaign
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
+  });
+
+}
+
+export const updateCampaignStat = (event, context, callback) => {
 
   const id = event.path.id;
   if (!id) {
@@ -121,7 +147,4 @@ export const updateCampaign = (event, context, callback) => {
     callback(error, null);
   });
 
-}
-
-export const deleteCampaign = (event, context, callback) => {
 }

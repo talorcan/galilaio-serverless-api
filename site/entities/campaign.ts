@@ -33,6 +33,7 @@ export interface Campaign {
 
 export enum CampaignContactStatus {
   new,
+  sent,
   active,
   clickThrough,
   optOut,
