@@ -40,15 +40,15 @@ functions:
   queueCampaignContact:
      handler: handler.queueCampaignContact
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-dev
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
   queueCampaign:
      handler: handler.queueCampaign
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-dev
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
   queueTeam:
      handler: handler.queueTeam
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-team-dev
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-team
   # team
   getTeams:
     handler: handler.getTeams
