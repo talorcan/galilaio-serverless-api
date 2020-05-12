@@ -112,7 +112,7 @@ export const parseCampaignContacts = (event, context, callback) => {
       let headers = output.splice(0, 1);
       headers = headers[0];
 
-      parsed = CampaignService.parseContactInport(cols, output);
+      parsed = CampaignService.parseContactImport(cols, output);
 
       while (parsed.length > 0) {
 

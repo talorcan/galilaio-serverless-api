@@ -51,6 +51,7 @@ export default class CampaignService {
       id: CampaignService.getString(db.Id),
       campaignId: CampaignService.getString(db.CampaignId),
       fubId: CampaignService.getNumber(db.FubId),
+      refId: CampaignService.getString(db.RefId),
       firstName: CampaignService.getString(db.FirstName),
       middleName: CampaignService.getString(db.MiddleName),
       lastName: CampaignService.getString(db.LastName),
@@ -261,7 +262,7 @@ export default class CampaignService {
   }
 
 
-  static parseContactInport = (cols: any, output: any) => {
+  static parseContactImport = (cols: any, output: any) => {
     const res = [];
     for (let i = 0; i < output.length; i++) {
       const row = output[i];
@@ -417,7 +418,7 @@ export default class CampaignService {
 
         const params = {
           MessageBody: JSON.stringify(data),
-          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact`,
+          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact-dev`,
           DelaySeconds: 0,
           MessageAttributes: {
             msgStr: {
@@ -427,7 +428,7 @@ export default class CampaignService {
           }
         };
 
-        sqs.sendMessage(params, function (err, res) {
+        sqs.sendMessage(params, (err, res) => {
           if (err) {
             cb(err, null);
           } else {

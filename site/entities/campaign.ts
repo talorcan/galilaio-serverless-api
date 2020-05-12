@@ -45,6 +45,7 @@ export interface CampaignContact {
   id: string; 
   campaignId: string;
   fubId: number;
+  refId: string;
   firstName: string; 
   middleName: string; 
   lastName: string;

@@ -21,9 +21,6 @@ export const queueCampaignContact = (event, context, callback) => {
     const messageBody = JSON.parse(message.body);
     const data = messageBody.data;
 
-    console.log('queueCampaignContact - messageName', messageName);
-    console.log('queueCampaignContact - messageBody', messageBody);
-
     if (messageName === 'ImportCampaignContacts') { 
 
       const campaignId = messageBody.campaignId;
@@ -41,7 +38,8 @@ export const queueCampaignContact = (event, context, callback) => {
               Item: {
                 'Id': { S : uuid() },
                 'CampaignId': { S: campaignId },
-                'FubId': { S: (row.fubId ? row.fubId : '0') },
+                'FubId': { N: (row.fubId ? row.fubId : '0') },
+                'RefId': { S: (row.refId ? row.refId : 'null') },
                 'FirstName': { S: row.firstName },
                 'MiddleName': { S: (row.middleName ? row.middleName : 'null') },
                 'LastName': { S: row.lastName },
@@ -55,7 +53,7 @@ export const queueCampaignContact = (event, context, callback) => {
                 'Lender': { S: (row.lender ? row.lender : 'null') },
                 'LoanAmount': { N: (row.loanAmount ? row.loanAmount : '0') },
                 'LoanType': { S: (row.loanType ? row.loanType : 'null') },
-                'HomeValue': { S: (row.homeValue ? row.homeValue : '0') },
+                'HomeValue': { N: (row.homeValue ? row.homeValue : '0') },
                 'Status': { S: (row.status ? row.status : CampaignContactStatus[CampaignContactStatus.new]) },
                 'CreatedDate': { N: new Date().getTime().toString() }
               }
