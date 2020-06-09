@@ -3,8 +3,6 @@ import * as AWS from 'aws-sdk';
 const jwk = require('jsonwebtoken');
 const jwkToPem = require('jwk-to-pem');
 
-import * as AWS from 'aws-sdk';
-
 import AuthService from '../../common/auth';
 
 const dynamoDB = new AWS.DynamoDB({

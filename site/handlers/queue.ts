@@ -21,6 +21,9 @@ export const queueCampaignContact = (event, context, callback) => {
     const messageBody = JSON.parse(message.body);
     const data = messageBody.data;
 
+    console.log('messageName', messageName);
+    console.log('messageBody', messageBody);
+
     if (messageName === 'ImportCampaignContacts') { 
 
       const campaignId = messageBody.campaignId;

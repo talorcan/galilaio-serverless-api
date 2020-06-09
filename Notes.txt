@@ -37,6 +37,15 @@ API's
 /campaign/{id}
 /campaign/{id}
 
+Send Message
+- send message
+- create message group
+- update contact status
+- update campaign stats
+{
+    
+}
+
 Campaign Contacts
 - drop contact csv
 - map columns

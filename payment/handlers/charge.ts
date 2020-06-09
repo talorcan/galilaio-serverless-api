@@ -3,6 +3,15 @@ const stripe = require("stripe")(
   (process.env.ENV === 'prod' ? process.env.STRIPE_SECRET : process.env.STRIPE_TESTSECRET)
 );
 
+import { Payment } from '../entities/payment';
+import PaymentService from '../services/payment';
+
+const table = 'GalilaioPayment';
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
+
 export const createCharge = (event, context, callback) => {
   const data = event.body;
 
@@ -96,9 +105,48 @@ export const refundCharge = (event, context, callback) => {
 }
 
 export const getPayments = (event, context, callback) => {
+
+  const params = {
+    TableName: table
+  };
+  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let payments: Payment[] = [];
+      result.Items.forEach((payment) => {
+        payments.push(PaymentService.getPaymentEntity(payment))
+      })
+      callback(null, payments);
+    }
+  });
+
   callback(null, 'Not Implemented');
 }
 
 export const getPaymentById = (event, context, callback) => {
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('ID required');
+  }
+
+  const params = {
+    TableName: table,
+    Key: { 'Id': { S: id } }
+  };
+
+  dynamoDB.getItem(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      if (result.Item) {
+        callback(null, PaymentService.getPaymentEntity(result.Item));
+      } else {
+        callback('No user found', null);
+      }
+    }
+  });
+
   callback(null, 'Not Implemented');
 }
