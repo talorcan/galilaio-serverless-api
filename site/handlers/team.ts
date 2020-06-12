@@ -34,6 +34,36 @@ export const getTeamById = (event, context, callback) => {
   callback(null, 'todo');
 }
 
+export const getChildrenTeamsById = (event, context, callback) => {
+
+  const teamId = event.path.id;
+  if (!teamId) {
+    callback('Team ID required');
+  }
+
+  // get all teams user is in
+  const paramsImages = {
+    TableName: table,
+    IndexName: 'ParentId-index',
+    ExpressionAttributeValues: { ":p": { S: teamId }}, 
+    KeyConditionExpression: "ParentId = :p"
+  };
+  dynamoDB.query(paramsImages, (error: any, result: AWS.DynamoDB.QueryOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+
+      let teams: Team[] = [];
+      result.Items.forEach((team) => {
+        teams.push(TeamService.getTeamEntity(team))
+      })
+        callback(null, teams);
+      }
+      
+  });
+
+}
+
 export const createTeam = (event, context, callback) => {
 
   const data = event.body;
@@ -42,22 +72,26 @@ export const createTeam = (event, context, callback) => {
     callback('Team data required', null);
   }
 
+  console.log('data', data);
+
   const newId = uuid();
   const params = {
     TableName: table,
     Item: {
       'Id': { S: newId },
       'Name': { S: data.name },
-      'Description': { S: data.description },
+      'Description': { S: (data.description ? data.description : 'null')},
       'Type': { S: data.type },
       'Address': { S: data.address },
       'City': { S: data.city },
       'State': { S: data.state },
       'ZipCode': { S: data.zipCode },
-      'ExternalId': { S: data.externalId },
+      'ExternalId': { S: (data.externalId ? data.externalId : 'null')},
+      'ParentId': { S: (data.parentId ? data.parentId : 'null') },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
+  console.log('params', params);
   dynamoDB.putItem(params, (error, res) => {
     if (error) {
       callback(error, null);
@@ -95,6 +129,8 @@ export const createTeamUser = (event, context, callback) => {
       'TeamType': { S: data.teamType },
       'Name': { S: data.name },
       'Email': { S: data.email },
+      'Role': { S: (data.role ? data.role : 'member')},
+      'CanText': { S: (data.canText ? data.canText : 1)},
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -132,7 +168,7 @@ export const getTeamUsersByUserId = (event, context, callback) => {
         teamUsers.push(TeamService.getTeamUserEntity(teamUser))
       });
 
-      TeamService.getUsersByTeams(teamUsers).then((teamUsersRes) => {
+      TeamService.getUsersByTeamUsers(teamUsers).then((teamUsersRes) => {
         callback(null, teamUsersRes);
       }).catch((error) => {
         callback(error, null);
@@ -145,8 +181,79 @@ export const getTeamUsersByUserId = (event, context, callback) => {
 
 export const getTeamsByUserId = (event, context, callback) => {
 
-  // get all teams that the user has access to
+  const userId = event.path.id;
+  if (!userId) {
+    callback('User ID required');
+  }
 
+  // get all teams user is in
+  const paramsImages = {
+    TableName: tableTeamUser,
+    IndexName: 'UserId-index',
+    ExpressionAttributeValues: { ":u": { S: userId }}, 
+    KeyConditionExpression: "UserId = :u"
+  };
+  dynamoDB.query(paramsImages, (error: any, result: AWS.DynamoDB.QueryOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
 
-  callback(null, 'todo');
+      let teamUsers: TeamUser[] = [];
+      result.Items.forEach((teamUser) => {
+        teamUsers.push(TeamService.getTeamUserEntity(teamUser))
+      });
+
+      TeamService.getTeamsByTeamUsers(teamUsers).then((teamsRes) => {
+        callback(null, teamsRes);
+      }).catch((error) => {
+        callback(error, null);
+      });
+
+    }
+  });
+
 }
+
+export const getTeamUserById = (event, context, callback) => {
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('Team User ID required');
+  }
+
+  const params = {
+    TableName: tableTeamUser,
+    Key: { 'Id': { S: id } }
+  };
+  
+  dynamoDB.getItem(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(error, TeamService.getTeamUserEntity(result.Item));
+    }
+  });
+
+}
+
+export const getTeamUsersByTeamId = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Team ID required');
+  }
+
+  TeamService.getUsersByTeamId(id).then((teamUsersRes) => {
+    callback(null, teamUsersRes);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
+
+
+
+
+
+

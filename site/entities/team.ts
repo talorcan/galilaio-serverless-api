@@ -1,7 +1,14 @@
 export enum TeamType {
   team,
   branch,
-  compnay
+  company,
+  organization
+}
+
+export enum TeamUserRole {
+  manager,
+  loanofficer,
+  member
 }
 
 export interface Team {
@@ -14,6 +21,7 @@ export interface Team {
   state: string;
   zipCode: string;
   externalId: string;
+  parentId: string;
   createdDate: number;
 }
 
@@ -25,5 +33,7 @@ export interface TeamUser {
   teamType: string;
   name: string;
   email: string;
+  role: string;
+  canText: number;
   createdDate: number;
 }

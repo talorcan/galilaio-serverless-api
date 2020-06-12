@@ -21,6 +21,7 @@ export default class TeamService {
       state: TeamService.getString(db.State),
       zipCode: TeamService.getString(db.ZipCode),
       externalId: TeamService.getString(db.ExternalId),
+      parentId: TeamService.getString(db.ParentId),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
   }
@@ -34,6 +35,8 @@ export default class TeamService {
       teamType: TeamService.getString(db.TeamType),
       name: TeamService.getString(db.Name),
       email: TeamService.getString(db.Email),
+      role: TeamService.getString(db.Role),
+      canText: TeamService.getNumber(db.CanText),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
   
@@ -65,19 +68,19 @@ export default class TeamService {
 
   }
 
-  static getUsersByTeams = (teamUsers: TeamUser[]): Promise<TeamUser[]> => {
+  static getUsersByTeamUsers = (teamUsers: TeamUser[]): Promise<TeamUser[]> => {
 
     return new Promise((resolve, reject) => {
       
       async.map(teamUsers, (team, cb) => {
 
-        const paramsImages = {
+        const paramsTeamUser = {
           TableName: 'GalilaioTeamUser',
           IndexName: 'TeamId-index',
           ExpressionAttributeValues: { ":t": { S: team.teamId }}, 
           KeyConditionExpression: "TeamId = :t"
         };
-        dynamoDB.query(paramsImages, (error: any, res: any) => {
+        dynamoDB.query(paramsTeamUser, (error: any, res: any) => {
           if (error) {
             cb(error, null);
           } else {
@@ -100,6 +103,38 @@ export default class TeamService {
 
           resolve(teamUsersRes);
 
+        }
+        
+      });
+
+    });
+
+  }
+
+  static getTeamsByTeamUsers = (teamUsers: TeamUser[]): Promise<Team[]> => {
+
+    return new Promise((resolve, reject) => {
+      
+      async.map(teamUsers, (team: TeamUser, cb) => {
+
+        const params = {
+          TableName: 'GalilaioTeam',
+          Key: { 'Id': { S: team.teamId } }
+        };
+        dynamoDB.getItem(params, (error, result) => {
+          if (error) {
+            cb(error, null);
+          } else {
+            cb(null, TeamService.getTeamEntity(result.Item));
+          }
+        });
+
+      }, (error, res: Team[]) => {
+
+        if (error) {
+          reject(error);
+        } else {
+          resolve(res);
         }
         
       });

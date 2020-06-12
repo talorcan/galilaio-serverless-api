@@ -54,7 +54,7 @@ functions:
     handler: handler.getTeams
     events:
       - http:
-          path: team
+          path: teams
           method: GET
           cors: true
           integration: lambda
@@ -66,6 +66,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getChildrenTeamsById:
+    handler: handler.getChildrenTeamsById
+    events:
+      - http:
+          path: team/{id}/teams
+          method: GET
+          cors: true
+          integration: lambda
   createTeam:
     handler: handler.createTeam
     events:
@@ -74,6 +82,15 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  getTeamsByUserId:
+    handler: handler.getTeamsByUserId
+    events:
+      - http:
+          path: teams/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  # team user
   createTeamUser:
     handler: handler.createTeamUser
     events:
@@ -90,11 +107,19 @@ functions:
           method: GET
           cors: true
           integration: lambda
-  getTeamsByUserId:
-    handler: handler.getTeamsByUserId
+  getTeamUserById:
+    handler: handler.getTeamUserById
     events:
       - http:
-          path: teams/user/{id}
+          path: team/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getTeamUsersByTeamId:
+    handler: handler.getTeamUsersByTeamId
+    events:
+      - http:
+          path: team/{id}/users
           method: GET
           cors: true
           integration: lambda

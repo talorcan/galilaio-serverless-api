@@ -2,7 +2,16 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 import { User, UserProps, UserMortgage, UserRate } from '../entities/user';
 import UserService from '../services/user';
+import Auth from '@aws-amplify/auth';
+import Amplify from '@aws-amplify/core';
 
+Amplify.configure({
+  Auth: {
+    region: process.env.M_AWS_REGION,
+    userPoolId: process.env.M_USER_POOL_ID,
+    userPoolWebClientId: process.env.M_USER_POOL_CLIENT_ID
+  }
+});
 
 const dynamoDB = new AWS.DynamoDB({
     accessKeyId: process.env.M_AWS_KEY,
@@ -115,8 +124,121 @@ export const createUser = (event, context, callback) => {
       callback(null, { id: id });
     }
   });
+
+}
+
+export const createAuthUser = (event, context, callback) => {
+  
+  const data = event.body;
+
+  if (!data) {
+    callback('User data required', null);
+  }
+
+  const authData = {
+    username: data.email,
+    password: data.password,
+    attributes: {
+      name: data.name
+    }
+  }
+
+  // create cognito user
+  Auth.signUp(authData)
+    .then((res: any) => {
+
+      const params = {
+        TableName: table,
+        Item: {
+          'UserId': { S: res.userSub },
+          'AuthId': { S: 'null' },
+          'Name': { S: data.name },
+          'Email': { S: data.email },
+          'Phone': { S: (data.phone ? data.phone : '0') },
+          'Role': { S: (data.role ? data.role : 'user') },
+          'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
+          'Image': { S: (data.image ? data.image : 'null') },
+          'CreatedDate': { N: new Date().getTime().toString() }
+        }
+      };
+      dynamoDB.putItem(params, (error, resDb) => {
+        if (error) {
+          callback(error, null);
+        } else {
+          callback(null, { 
+            id: res.userSub,
+            email: data.email
+          });
+        }
+      });
+
+    })
+    .catch((error) => {
+      callback(error, null);
+    });
+
 }
 
 export const updateUser = (event, context, callback) => {
+
+  const userId = event.path.id;
+  const data = event.body;
+
+  if (!userId) {
+    callback('User ID required');
+  }
+
+  if (!data) {
+    callback('User data required', null);
+  }
+
+  const paramsUpdate = {
+    TableName: table,
+    Key: {
+      "Id": { S: userId }
+    },
+    UpdateExpression: "set Name = :n, Email = :e, Phone = :p, Role = :r, ExternalId = :ei, Image = :i",
+    ExpressionAttributeNames: {
+      "#Status": "Status"
+    },
+    ExpressionAttributeValues: {
+      ":n": { S: data.name },
+      ":e": { S: data.email },
+      ":p": { N: data.phone },
+      ":r": { N: data.role },
+      ":ei": { N: data.externalId },
+      ":i": { N: data.image }
+    },
+    ReturnValues: "UPDATED_NEW"
+  }
+
+  dynamoDB.updateItem(paramsUpdate, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, res);
+    }
+  });
+
+}
+
+export const deleteUser = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Message User ID Required');
+  }
+
+  const params = {
+    Key: { 'Id': { S: id } }, 
+    TableName: table
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
+  });
 
 }
