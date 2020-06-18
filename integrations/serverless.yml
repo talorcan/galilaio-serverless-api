@@ -26,6 +26,8 @@ custom:
       - TITLE_TOOLBOX_USERNAME
       - TITLE_TOOLBOX_PASSWORD
       - GOOGLE_MAPS_KEY
+      - STRIPE_KEY
+      - STRIPE_SECRET
 
 functions:
   auth:
@@ -73,6 +75,22 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  toolboxAddressDetail:
+    handler: handler.toolboxAddressDetail
+    events:
+      - http:
+          path: integrations/toolbox/property/detail/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  toolboxAddressStats:
+    handler: handler.toolboxAddressStats
+    events:
+      - http:
+          path: integrations/toolbox/property/stats/{id}
+          method: GET
+          cors: true
+          integration: lambda
   # google
   autocompleteAddress:
     handler: handler.autocompleteAddress
@@ -96,5 +114,22 @@ functions:
       - http:
           path: integrations/site
           method: GET
+          cors: true
+          integration: lambda
+  # stripe
+  createPaymentCustomer:
+    handler: handler.createPaymentCustomer
+    events:
+      - http:
+          path: payment/customer
+          method: POST
+          cors: true
+          integration: lambda
+  chargePayment:
+    handler: handler.chargePayment
+    events:
+      - http:
+          path: payment/charge
+          method: POST
           cors: true
           integration: lambda

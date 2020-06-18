@@ -1,8 +1,5 @@
 import axios from 'axios';
 
-const rp = require('request-promise');
-const cheerio = require('cheerio');
-const curl = new (require( 'curl-request' ))();
 
 export const autocompleteAddress = (event, context, callback) => {
 
@@ -70,21 +67,21 @@ export const scrapSite = (event, context, callback) => {
   // });
 
   
-  const options = {
-    uri: url,
-    // transform: function (body) {
-    //   return cheerio.load(body);
-    // }
-  };
+  // const options = {
+  //   uri: url,
+  //   // transform: function (body) {
+  //   //   return cheerio.load(body);
+  //   // }
+  // };
   
-  rp(options)
-    .then((html) => {
-      // console.log(html.html());
-      callback(null, html);
-    })
-    .catch((err) => {
-      callback(err, null);
-    });
+  // rp(options)
+  //   .then((html) => {
+  //     // console.log(html.html());
+  //     callback(null, html);
+  //   })
+  //   .catch((err) => {
+  //     callback(err, null);
+  //   });
 
 }
 
