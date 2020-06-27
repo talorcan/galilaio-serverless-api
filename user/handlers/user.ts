@@ -1,3 +1,4 @@
+const fetch = require('node-fetch');
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 import { User, UserProps, UserMortgage, UserRate } from '../entities/user';

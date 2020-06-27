@@ -40,15 +40,15 @@ functions:
   queueCampaignContact:
      handler: handler.queueCampaignContact
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-dev
   queueCampaign:
      handler: handler.queueCampaign
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-dev
   queueTeam:
      handler: handler.queueTeam
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-team
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-team-dev
   # team
   getTeams:
     handler: handler.getTeams
@@ -90,6 +90,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  deleteTeam:
+    handler: handler.deleteTeam
+    events:
+      - http:
+          path: team/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
   # team user
   createTeamUser:
     handler: handler.createTeamUser
@@ -121,6 +129,14 @@ functions:
       - http:
           path: team/{id}/users
           method: GET
+          cors: true
+          integration: lambda
+  deleteTeamUser:
+    handler: handler.deleteTeamUser
+    events:
+      - http:
+          path: team/user/{id}
+          method: DELETE
           cors: true
           integration: lambda
   # campaigns

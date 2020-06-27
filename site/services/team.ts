@@ -36,7 +36,7 @@ export default class TeamService {
       name: TeamService.getString(db.Name),
       email: TeamService.getString(db.Email),
       role: TeamService.getString(db.Role),
-      canText: TeamService.getNumber(db.CanText),
+      canText: TeamService.getBool(db.CanText),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
   
@@ -149,6 +149,10 @@ export default class TeamService {
 
   static getString = (value): string => {
     return (value && value.S !== "null" ? value.S : '');
+  }
+
+  static getBool = (value): boolean => {
+    return (value && value.BOOL !== "null" ? value.BOOL : false);
   }
 
 }

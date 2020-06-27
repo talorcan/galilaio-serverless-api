@@ -99,3 +99,36 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
+  # address
+  getAllAddresses:
+    handler: handler.getAllAddresses
+    events:
+      - http:
+          path: addresses
+          method: GET
+          cors: true
+          integration: lambda
+  getAddress:
+    handler: handler.getAddress
+    events:
+      - http:
+          path: address/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createAddress:
+    handler: handler.createAddress
+    events:
+      - http:
+          path: address
+          method: POST
+          cors: true
+          integration: lambda
+  updateAddress:
+    handler: handler.updateAddress
+    events:
+      - http:
+          path: address/{id}
+          method: PUT
+          cors: true
+          integration: lambda

@@ -21,7 +21,7 @@ export const getAllAddresses = (event, context, callback) => {
       callback(error, null);
     } else {
       let addresses: Address[] = [];
-      res.Items.map((address) => {
+      res.Items.forEach((address) => {
         addresses.push(AddressService.convertToEntity(address));
       });
       callback(null, addresses);
@@ -58,17 +58,31 @@ export const getAddress = (event, context, callback) => {
 
 }
 
-export const setAddress = (event, context, callback) => {
+export const createAddress = (event, context, callback) => {
 
   const createdData = new Date().getTime().toString();
   const params: any = {
     TableName: tableName,
     Item: {
       'Id': { S: event.body.id },
-      'Estimate': { N: event.body.estimate.toString() },
-      'LoanBalance': { N: event.body.loanBalance.toString() },
-      'Address': { S: event.body.address },
-      'CreatedDate': { N: createdData },
+      'PropertyId': { S: event.body.PropertyId },
+      'Address': { N: event.body.Address.toString() },
+      'StateCode': { S: event.body.StateCode },
+      'XCoord': { S: event.body.XCoord },
+      'YCoord': { S: event.body.YCoord },
+      'Beds': { N: event.body.Beds.toString() },
+      'Baths': { N: event.body.Baths.toString() },
+      'Sqft': { N: event.body.Sqft.toString() },
+      'SaleDate': { S: event.body.SaleDate },
+      'SalePrice': { N: event.body.SalePrice.toString() },
+      'TaxAmount': { N: event.body.TaxAmount.toString() },
+      'TaxValue': { N: event.body.TaxValue.toString() },
+      'LoanAmount': { N: event.body.LoanAmount.toString() },
+      'LoanType': { S: event.body.LoanType },
+      'LoanDate': { S: event.body.LoanDate },
+      'Estimate': { N: event.body.Estimate.toString() },
+      'LoanBalance': { N: event.body.LoanBalance.toString() },
+      'CreatedDate': { N: createdData }
     }
   };
   
@@ -76,13 +90,7 @@ export const setAddress = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, { 
-        id: event.body.id,
-        estimate: event.body.estimate,
-        loanBalance: event.body.loanBalance,
-        address: event.body.address,
-        createdDate: createdData
-      });
+      callback(null, { id: event.body.id });
     }
   });
 

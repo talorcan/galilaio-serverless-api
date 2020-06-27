@@ -12,6 +12,8 @@
   "author": "Jonathon Gray",
   "license": "ISC",
   "dependencies": {
+    "@aws-amplify/auth": "^3.2.13",
+    "@aws-amplify/core": "^3.3.3",
     "async": "^3.1.0",
     "aws-sdk": "^2.530.0",
     "axios": "^0.19.0",
@@ -20,15 +22,14 @@
     "jwk-to-pem": "^2.0.3",
     "lodash": "^4.17.15",
     "moment": "^2.24.0",
+    "node-fetch": "^2.6.0",
     "nodemailer": "^6.3.0",
     "nodemailer-smtp-transport": "^2.7.4",
     "rets-client": "^5.2.3",
     "serverless-dotenv-plugin": "^2.1.1",
     "uuid": "^3.3.3",
     "winston-aws-cloudwatch": "^3.0.0",
-    "xml-js": "^1.6.11",
-    "@aws-amplify/auth": "^3.2.13",
-    "@aws-amplify/core": "^3.3.3"
+    "xml-js": "^1.6.11"
   },
   "devDependencies": {
     "@types/lodash": "^4.14.138",

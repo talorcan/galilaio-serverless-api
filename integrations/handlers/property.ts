@@ -1,0 +1,80 @@
+import axios from 'axios';
+import * as convert from 'xml-js';
+import { isEmpty } from 'lodash';
+
+// services
+import PropertyService, { SearchPropertyResponse, PropertyDetailsResponse, ProperyEstimateResponse } from '../services/property';
+
+export const propertyCalculate = (event, context, callback) => {
+
+  const address = event.query.address;
+  const city = event.query.city;
+  const state = event.query.state;
+  const zip = event.query.zip;
+
+  PropertyService.loginToolBox().then((loginRes: any) => {
+
+    const ttbsid = loginRes.TTBSID;
+
+    // get address id
+    PropertyService.searchProperty(ttbsid, address, city, state, zip).then((property: SearchPropertyResponse) => {
+
+      // get property details
+      PropertyService.getPropertyDetails(ttbsid, property.propertyId, property.stateCode).then((propertyDetail: PropertyDetailsResponse) => {
+
+        console.log('propertyDetail', propertyDetail);
+
+        // get estimate
+        PropertyService.getPropertyEstimate(address, city, state, zip).then((estimateRes: ProperyEstimateResponse) => {
+
+          const estimatedLoanBalance = PropertyService.calculateLoanBalance(propertyDetail.loanDate, propertyDetail.loanAmount);
+          const combined = Object.assign(property, propertyDetail, estimateRes, { loanBalance: estimatedLoanBalance });
+
+          callback(null, combined);
+
+        }).catch((error) => {
+          callback("Erroring getting property estimate", null)
+        });
+
+      }).catch((error) => {
+        callback("Erroring getting property detail", null)
+      });
+
+      // get property stats
+
+    }).catch((error) => {
+      console.log(error)
+      callback("Erroring searching", null)
+    });
+
+
+  }).catch((error) => {
+    callback("Erroring authorizing", null)
+  });
+
+
+  // 
+
+
+  // parse address
+
+  // get address
+
+  // get address details
+
+  // get address stats
+
+
+  // return
+  /*
+  address, beds, baths, sqr footage, sale price, year built
+  taxes
+  last loan amount
+  value min
+  value max
+  esitmate from zillow
+  calucalte loan balance
+ 
+  */
+
+}

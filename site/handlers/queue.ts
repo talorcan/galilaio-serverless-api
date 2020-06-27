@@ -22,7 +22,6 @@ export const queueCampaignContact = (event, context, callback) => {
     const data = messageBody.data;
 
     console.log('messageName', messageName);
-    console.log('messageBody', messageBody);
 
     if (messageName === 'ImportCampaignContacts') { 
 
@@ -75,6 +74,7 @@ export const queueCampaignContact = (event, context, callback) => {
         dynamoDB.batchWriteItem(params, (err, res) => {
 
           if (err) {
+            console.log('batch err', err);
             callback(err, null);
           } else {
 
@@ -88,10 +88,12 @@ export const queueCampaignContact = (event, context, callback) => {
                 // all done return batch res
                 callback(null, res);
               }).catch((err) => {
+                console.log('update campaign error', err);
                 callback(err, null);
               });
 
-            }).catch(() => {
+            }).catch((err) => {
+              console.log('get campaign error', err);
               callback(err, null);
             });
 
@@ -100,6 +102,7 @@ export const queueCampaignContact = (event, context, callback) => {
         });
 
       }).catch((err) => {
+        console.log('err scrubbing', err);
         callback(err, null);
       });
 
@@ -131,7 +134,6 @@ export const queueCampaign = (event, context, callback) => {
     const data = messageBody.data;
 
     console.log('queueCampaign - messageName', messageName);
-    console.log('queueCampaign - messageBody', messageBody);
 
     if (messageName === 'AddCollaborator') {
 

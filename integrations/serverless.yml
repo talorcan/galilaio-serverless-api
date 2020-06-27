@@ -16,7 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4002
+    httpPort: 4002
   dotenv:
     path: .env
     include:
@@ -42,7 +42,16 @@ functions:
           method: POST
           cors: true
           integration: lambda
-  # integrations
+  # calculate
+  propertyCalculate:
+    handler: handler.propertyCalculate
+    events:
+      - http:
+          path: property/calculate
+          method: GET
+          cors: true
+          integration: lambda
+  # zillow
   searchProperty:
     handler: handler.searchProperty
     events:
@@ -50,7 +59,7 @@ functions:
           path: integrations/property
           method: GET
           cors: true
-          integration: lambda
+          integration: lambdad eqe
   getProperty:
     handler: handler.getProperty
     events:

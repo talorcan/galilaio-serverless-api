@@ -31,7 +31,25 @@ export const getTeams = (event, context, callback) => {
 }
 
 export const getTeamById = (event, context, callback) => {
-  callback(null, 'todo');
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('Team ID required');
+  }
+
+  const params = {
+    TableName: table,
+    Key: { 'Id': { S: id } }
+  };
+
+  dynamoDB.getItem(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, TeamService.getTeamEntity(result.Item));
+    }
+  });
+
 }
 
 export const getChildrenTeamsById = (event, context, callback) => {
@@ -107,7 +125,24 @@ export const updateTeam = (event, context, callback) => {
 }
 
 export const deleteTeam = (event, context, callback) => {
-  callback(null, 'todo');
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('Message Team ID Required');
+  }
+
+  const params = {
+    Key: { 'Id': { S: id } }, 
+    TableName: table
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
+  });
+
 }
 
 export const createTeamUser = (event, context, callback) => {
@@ -130,7 +165,7 @@ export const createTeamUser = (event, context, callback) => {
       'Name': { S: data.name },
       'Email': { S: data.email },
       'Role': { S: (data.role ? data.role : 'member')},
-      'CanText': { S: (data.canText ? data.canText : 1)},
+      'CanText': { BOOL: (data.canText ? data.canText : false)},
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -251,9 +286,23 @@ export const getTeamUsersByTeamId = (event, context, callback) => {
 
 }
 
+export const deleteTeamUser = (event, context, callback) => {
+  
+  const id = event.path.id;
+  if (!id) {
+    callback('Message Team User ID Required');
+  }
 
+  const params = {
+    Key: { 'Id': { S: id } }, 
+    TableName: tableTeamUser
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
+  });
 
-
-
-
-
+}

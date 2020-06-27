@@ -34,6 +34,6 @@ export interface TeamUser {
   name: string;
   email: string;
   role: string;
-  canText: number;
+  canText: boolean;
   createdDate: number;
 }
