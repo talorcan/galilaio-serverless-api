@@ -13,9 +13,14 @@ plugins:
   - serverless-offline-sqs
   - serverless-offline
   - serverless-dotenv-plugin
+  - serverless-plugin-split-stacks
 
 custom:
   webpackIncludeModules: true
+  splitStacks:
+    perFunction: false
+    perType: true
+    perGroupFunction: false
   serverless-offline:
     port: 4004
   serverless-offline-sqs:
@@ -123,12 +128,28 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getTeamUserUsers:
+    handler: handler.getTeamUserUsers
+    events:
+      - http:
+          path: team/user/{id}/users
+          method: GET
+          cors: true
+          integration: lambda
   getTeamUsersByTeamId:
     handler: handler.getTeamUsersByTeamId
     events:
       - http:
           path: team/{id}/users
           method: GET
+          cors: true
+          integration: lambda
+  updateTeamUser:
+    handler: handler.updateTeamUser
+    events:
+      - http:
+          path: team/user/{id}
+          method: PUT
           cors: true
           integration: lambda
   deleteTeamUser:

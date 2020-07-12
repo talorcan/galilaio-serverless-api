@@ -1,5 +1,6 @@
 import * as async from 'async';
 import * as AWS from 'aws-sdk';
+import { uniqBy } from 'lodash';
 // entities
 import { Team, TeamUser } from '../entities/team';
 
@@ -31,12 +32,15 @@ export default class TeamService {
       id: TeamService.getString(db.Id),
       teamId: TeamService.getString(db.TeamId),
       userId: TeamService.getString(db.UserId),
+      parentId: TeamService.getString(db.ParentId),
       teamName: TeamService.getString(db.TeamName),
       teamType: TeamService.getString(db.TeamType),
       name: TeamService.getString(db.Name),
       email: TeamService.getString(db.Email),
+      phone: TeamService.getString(db.Phone),
       role: TeamService.getString(db.Role),
       canText: TeamService.getBool(db.CanText),
+      meta: TeamService.getString(db.Meta),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
   
@@ -130,11 +134,11 @@ export default class TeamService {
         });
 
       }, (error, res: Team[]) => {
-
+        
         if (error) {
           reject(error);
         } else {
-          resolve(res);
+          resolve(uniqBy(res, 'id'));
         }
         
       });

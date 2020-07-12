@@ -29,11 +29,14 @@ export interface TeamUser {
   id: string;
   teamId: string;
   userId: string;
+  parentId: string;
   teamName: string;
   teamType: string;
   name: string;
   email: string;
+  phone: string;
   role: string;
   canText: boolean;
+  meta: string;
   createdDate: number;
 }

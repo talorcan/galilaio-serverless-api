@@ -121,7 +121,42 @@ export const createTeam = (event, context, callback) => {
 }
 
 export const updateTeam = (event, context, callback) => {
-  callback(null, 'todo');
+
+  const team = event.body;
+
+  if (!team) {
+    callback('Team data required', null);
+  }
+
+  const paramsUpdate = {
+    TableName: table,
+    Key: {
+      "Id": { S: team.id }
+    },
+    UpdateExpression: "set #Name = :n, Description = :d, Type = :t, Address = :a, City = :c, State = :s, ZipCode = :zc",
+    ExpressionAttributeNames: {
+      "#Name": "Name"
+    },
+    ExpressionAttributeValues: {
+      ":n": { S: team.name },
+      ":d": { S: team.discription },
+      ":t": { S: team.type },
+      ":a": { S: team.address },
+      ":c": { S: team.city },
+      ":s": { S: team.state },
+      ":zc": { S: team.zipCode }
+    },
+    ReturnValues: "UPDATED_NEW"
+  }
+
+  dynamoDB.updateItem(paramsUpdate, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, paramsUpdate);
+    }
+  });
+
 }
 
 export const deleteTeam = (event, context, callback) => {
@@ -150,7 +185,7 @@ export const createTeamUser = (event, context, callback) => {
   const data = event.body;
 
   if (!data) {
-    callback('Team data required', null);
+    callback('Team User data required', null);
   }
 
   const newId = uuid();
@@ -158,14 +193,17 @@ export const createTeamUser = (event, context, callback) => {
     TableName: tableTeamUser,
     Item: {
       'Id': { S: newId },
-      'TeamId': { S: data.teamId },
-      'UserId': { S: data.userId },
-      'TeamName': { S: data.teamName },
-      'TeamType': { S: data.teamType },
+      'TeamId': { S: (data.teamId ? data.teamId : 'null')},
+      'UserId': { S: (data.userId ? data.userId : 'null')},
+      'ParentId': { S: (data.parentId ? data.parentId : 'null')},
+      'TeamName': { S: (data.teamName ? data.teamName : 'null')},
+      'TeamType': { S: (data.teamType ? data.teamType : 'null')},
       'Name': { S: data.name },
       'Email': { S: data.email },
+      'Phone': { S: (data.phone ? data.phone : 'null')},
       'Role': { S: (data.role ? data.role : 'member')},
       'CanText': { BOOL: (data.canText ? data.canText : false)},
+      'Meta': { S: (data.meta ? data.meta : 'null')},
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -174,6 +212,43 @@ export const createTeamUser = (event, context, callback) => {
       callback(error, null);
     } else {
       callback(null, { id: newId });
+    }
+  });
+
+}
+
+export const updateTeamUser = (event, context, callback) => {
+  
+  const teamUser = event.body;
+
+  if (!teamUser) {
+    callback('Team User data required', null);
+  }
+
+  const paramsUpdate = {
+    TableName: tableTeamUser,
+    Key: {
+      "Id": { S: teamUser.id }
+    },
+    UpdateExpression: "set #Name = :n, Email = :e, Phone = :p, CanText = :ct, Meta = :m",
+    ExpressionAttributeNames: {
+      "#Name": "Name"
+    },
+    ExpressionAttributeValues: {
+      ":n": { S: teamUser.name },
+      ":e": { S: teamUser.email },
+      ":p": { S: teamUser.phone },
+      ":ct": { N: teamUser.canText.toString() },
+      ":m": { S: teamUser.meta }
+    },
+    ReturnValues: "UPDATED_NEW"
+  }
+
+  dynamoDB.updateItem(paramsUpdate, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, paramsUpdate);
     }
   });
 
@@ -238,6 +313,8 @@ export const getTeamsByUserId = (event, context, callback) => {
         teamUsers.push(TeamService.getTeamUserEntity(teamUser))
       });
 
+      console.log('teamUsers', teamUsers);
+
       TeamService.getTeamsByTeamUsers(teamUsers).then((teamsRes) => {
         callback(null, teamsRes);
       }).catch((error) => {
@@ -267,6 +344,37 @@ export const getTeamUserById = (event, context, callback) => {
     } else {
       callback(error, TeamService.getTeamUserEntity(result.Item));
     }
+  });
+
+}
+
+export const getTeamUserUsers = (event, context, callback) => {
+
+  const userId = event.path.id;
+  if (!userId) {
+    callback('User ID required');
+  }
+
+  const paramsImages = {
+    TableName: tableTeamUser,
+    IndexName: 'ParentId-index',
+    ExpressionAttributeValues: { ":p": { S: userId }}, 
+    KeyConditionExpression: "ParentId = :p"
+  };
+  dynamoDB.query(paramsImages, (error: any, result: AWS.DynamoDB.QueryOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+
+      let teamUsers: TeamUser[] = [];
+      result.Items.forEach((teamUser) => {
+        teamUsers.push(TeamService.getTeamUserEntity(teamUser))
+      });
+
+      callback(null, teamUsers);
+
+    }
+
   });
 
 }
