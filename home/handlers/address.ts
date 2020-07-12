@@ -44,13 +44,7 @@ export const getAddress = (event, context, callback) => {
   
   dynamoDB.getItem(params, (error, res) => {  
     if (!error && !isEmpty(res.Item)) {
-      callback(null, {
-        id: res.Item.Id.S,    
-        estimate: parseInt(res.Item.Estimate.N),
-        loanBalance: parseInt(res.Item.LoanBalance.N), 
-        address: res.Item.Address.S, 
-        createdDate: parseInt(res.Item.CreatedDate.N)
-      });
+      callback(null, AddressService.convertToEntity(res.Item));
     } else {
       callback(null, null);
     }
@@ -65,26 +59,28 @@ export const createAddress = (event, context, callback) => {
     TableName: tableName,
     Item: {
       'Id': { S: event.body.id },
-      'PropertyId': { S: event.body.PropertyId },
-      'Address': { N: event.body.Address.toString() },
-      'StateCode': { S: event.body.StateCode },
-      'XCoord': { S: event.body.XCoord },
-      'YCoord': { S: event.body.YCoord },
-      'Beds': { N: event.body.Beds.toString() },
-      'Baths': { N: event.body.Baths.toString() },
-      'Sqft': { N: event.body.Sqft.toString() },
-      'SaleDate': { S: event.body.SaleDate },
-      'SalePrice': { N: event.body.SalePrice.toString() },
-      'TaxAmount': { N: event.body.TaxAmount.toString() },
-      'TaxValue': { N: event.body.TaxValue.toString() },
-      'LoanAmount': { N: event.body.LoanAmount.toString() },
-      'LoanType': { S: event.body.LoanType },
-      'LoanDate': { S: event.body.LoanDate },
-      'Estimate': { N: event.body.Estimate.toString() },
-      'LoanBalance': { N: event.body.LoanBalance.toString() },
+      'PropertyId': { S: event.body.propertyId },
+      'Address': { S: event.body.address.toString() },
+      'StateCode': { S: event.body.stateCode },
+      'XCoord': { S: event.body.xCoord },
+      'YCoord': { S: event.body.yCoord },
+      'Beds': { N: event.body.beds.toString() },
+      'Baths': { N: event.body.baths.toString() },
+      'Sqft': { N: event.body.sqft.toString() },
+      'SaleDate': { S: event.body.saleDate },
+      'SalePrice': { N: event.body.salePrice.toString() },
+      'TaxAmount': { N: event.body.taxAmount.toString() },
+      'TaxValue': { N: event.body.taxValue.toString() },
+      'LoanAmount': { N: event.body.loanAmount.toString() },
+      'LoanType': { S: event.body.loanType },
+      'LoanDate': { S: event.body.loanDate },
+      'Estimate': { N: event.body.estimate.toString() },
+      'LoanBalance': { N: event.body.loanBalance.toString() },
       'CreatedDate': { N: createdData }
     }
   };
+
+  console.log('params', params);
   
   dynamoDB.putItem(params, (error, res) => {
     if (error) {

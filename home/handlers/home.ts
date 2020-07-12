@@ -21,6 +21,8 @@ export const getHomes = (event, context, callback) => {
   const lastKey = event.query.lastkey || '';
   const count = event.query.count || 0;
 
+  console.log('count', count);
+
   // valid
   if (!payment) {
     callback('Payment amount required', null)
@@ -41,7 +43,7 @@ export const getHomes = (event, context, callback) => {
 
     if (importIds.length) {
 
-      if (count) {
+      if (count === 1) {
 
         // just return the home count
         HomeService.getHomesByImportIdsNew(importIds, option.maxPurchase)
