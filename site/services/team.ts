@@ -129,12 +129,17 @@ export default class TeamService {
           if (error) {
             cb(error, null);
           } else {
-            cb(null, TeamService.getTeamEntity(result.Item));
+            console.log('result.Item', result.Item)
+            if (!result.Item) {
+              cb(null, null);
+            } else {
+              cb(null, TeamService.getTeamEntity(result.Item));
+            }
           }
         });
 
       }, (error, res: Team[]) => {
-        
+
         if (error) {
           reject(error);
         } else {

@@ -12,6 +12,8 @@ export const propertyCalculate = (event, context, callback) => {
   const state = event.query.state;
   const zip = event.query.zip;
 
+  console.log('event.query', event.query);
+
   PropertyService.loginToolBox().then((loginRes: any) => {
 
     const ttbsid = loginRes.TTBSID;

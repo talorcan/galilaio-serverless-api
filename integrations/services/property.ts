@@ -111,6 +111,12 @@ export default class PropertyService {
 
     return new Promise((resolve, reject) => {
 
+      // cleanup
+      address = address.toLocaleLowerCase();
+      address = address.replace("court", "ct");
+      address = address.replace("drive", "dr");
+      address = address.replace("street", "st");
+
       const searchData = {
         "site_address": address,
         "site_city": city,
@@ -120,9 +126,6 @@ export default class PropertyService {
         "site_route": ""
       }
 
-      let addressId = `${address} ${city} ${state}`;
-      addressId = addressId.replace(' ', '-');
-
       // set id
       axios.defaults.headers.common['Partner-Key'] = process.env.TITLE_TOOLBOX_KEY;
       axios.defaults.headers.common['Cookie'] = `TTBSID=${ttbsid}`;
@@ -131,15 +134,11 @@ export default class PropertyService {
         .then((res: any) => {
           if (res.data.response.status === "OK") {
             const searchAddressRes = res.data.response.data[0];
+            const addressFull = `${searchAddressRes.v_mail_address}, ${searchAddressRes.sa_mail_city}, ${searchAddressRes.sa_mail_state}`;
             const addressRes = {
-              id: addressId,
+              id: "",
               propertyId: searchAddressRes.sa_property_id,
-              address: `${searchAddressRes.v_mail_address}, ${searchAddressRes.sa_mail_city}, ${searchAddressRes.sa_mail_state}, ${searchAddressRes.sa_mail_zip}`,
-              propertyStreet: searchAddressRes.sa_site_street_name,
-              propertySuf: searchAddressRes.sa_site_suf,
-              propertyCity: searchAddressRes.sa_site_city,
-              propertyState: searchAddressRes.sa_site_state,
-              propertyZip: searchAddressRes.sa_site_zip,
+              address: addressFull,
               stateCode: searchAddressRes.mm_fips_state_code,
               xCoord: searchAddressRes.sa_x_coord,
               yCoord: searchAddressRes.sa_y_coord,
@@ -158,7 +157,6 @@ export default class PropertyService {
           console.log('search error', error);
           reject('Error searching address');
         });
-
 
     });
 
@@ -252,6 +250,14 @@ export default class PropertyService {
 
     });
 
+  }
+
+  static getKeyFromAddress = (address: string) => {
+    address = address.replace(/[, ]+/g, '-');
+    address = address.replace(/\s/g, '-');
+    // const addressParts = address.split(',');
+    // key = addressParts.join('-');
+    return address;
   }
 
 }

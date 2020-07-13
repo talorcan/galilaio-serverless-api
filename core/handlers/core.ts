@@ -7,7 +7,7 @@ import LogService from '../services/log';
 import { Log } from '../entities/log';
 
 // services
-import TokenService from '../services/token';
+// import TokenService from '../services/token';
 
 const tableName = 'GalilaioLogs';
 const tableNameCache = 'GalilaioCache';
@@ -94,7 +94,7 @@ export const getLogs = (event, context, callback) => {
       callback(error, null);
     } else {
       let logs: Log[] = [];
-      res.Items.map((log) => {
+      res.Items.forEach((log) => {
         logs.push(LogService.convertToEntity(log));
       });
       callback(null, logs);
@@ -105,11 +105,6 @@ export const getLogs = (event, context, callback) => {
 
 
 export const setLog = (event, context, callback) => {
-
-    const dynamoDB = new AWS.DynamoDB({
-      accessKeyId: process.env.M_AWS_KEY,
-      secretAccessKey: process.env.M_AWS_SECRET
-    });
     
     const params: any = {
       TableName: tableName,
@@ -132,19 +127,19 @@ export const setLog = (event, context, callback) => {
 
 export const getToken = (event, context, callback) => {
 
-  const type = event.path.id;
+  // const type = event.path.id;
 
-  console.log('type', type);
+  // console.log('type', type);
 
-  if (type === 'message') {
+  // if (type === 'message') {
 
-    TokenService.getMessageToken().then((res) => {
-      callback(null, res);
-    }).catch((error) => {
-      callback(error, null);
-    });
+  //   TokenService.getMessageToken().then((res) => {
+  //     callback(null, res);
+  //   }).catch((error) => {
+  //     callback(error, null);
+  //   });
 
-  }
+  // }
 
 }
 

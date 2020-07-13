@@ -59,7 +59,7 @@ functions:
           path: integrations/property
           method: GET
           cors: true
-          integration: lambdad eqe
+          integration: lambda
   getProperty:
     handler: handler.getProperty
     events:

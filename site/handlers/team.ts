@@ -238,7 +238,7 @@ export const updateTeamUser = (event, context, callback) => {
       ":n": { S: teamUser.name },
       ":e": { S: teamUser.email },
       ":p": { S: teamUser.phone },
-      ":ct": { N: teamUser.canText.toString() },
+      ":ct": { BOOL: teamUser.canText },
       ":m": { S: teamUser.meta }
     },
     ReturnValues: "UPDATED_NEW"
