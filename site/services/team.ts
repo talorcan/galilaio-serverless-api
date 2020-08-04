@@ -105,7 +105,7 @@ export default class TeamService {
             });
           });
 
-          resolve(teamUsersRes);
+          resolve(uniqBy(teamUsersRes, 'id'));
 
         }
         

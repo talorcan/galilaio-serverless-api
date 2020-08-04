@@ -114,6 +114,31 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  # user setting
+  getUserSettingById:
+    handler: handler.getUserSettingById
+    events:
+      - http:
+          path: user/setting/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createUserSetting:
+    handler: handler.createUserSetting
+    events:
+      - http:
+          path: user/setting
+          method: POST
+          cors: true
+          integration: lambda
+  updateUserSetting:
+    handler: handler.updateUserSetting
+    events:
+      - http:
+          path: user/setting/{id}
+          method: PUT
+          cors: true
+          integration: lambda
   # contact
   createContact:
     handler: handler.createContact
@@ -163,3 +188,5 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  
+

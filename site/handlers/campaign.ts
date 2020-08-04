@@ -24,6 +24,8 @@ export const getCampaigns = (event, context, callback) => {
 
   const principalId = event.principalId;
 
+  console.log('principalId', principalId);
+
   // get campaigns by userid
   if (AuthService.hasRole(event, ['admin', 'super-admin'])) {
     CampaignService.getCampaigns().then((campaigns) => {

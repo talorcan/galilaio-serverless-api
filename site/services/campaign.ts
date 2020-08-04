@@ -418,7 +418,7 @@ export default class CampaignService {
 
         const params = {
           MessageBody: JSON.stringify(data),
-          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact-dev`,
+          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact`,
           DelaySeconds: 0,
           MessageAttributes: {
             msgStr: {
