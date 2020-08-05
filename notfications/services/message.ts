@@ -1,5 +1,6 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
+import { filter } from 'lodash';
 // services
 import UtilsService from './utils';
 // models
@@ -128,7 +129,7 @@ export default class MessageService {
 
   }
 
-  static getMessageGroupByPhone = (toPhoneNumber: string): Promise<MessageGroup> => {
+  static getMessageGroupsByPhone = (toPhoneNumber: string, fromPhoneNumber: string): Promise<MessageGroup[]> => {
 
     return new Promise((resolve, reject) => {
 
@@ -138,13 +139,19 @@ export default class MessageService {
         ExpressionAttributeValues: { ":p": { S: toPhoneNumber } },
         KeyConditionExpression: "ToPhoneNumber = :p"
       };
-      console.log('paramsImages', paramsImages);
       dynamoDB.query(paramsImages, (error: any, res: any) => {
-        console.log('res', res);
+        const cleaned = [];
+        res.Items.forEach(item => {
+          cleaned.push(MessageService.getMessageGroupEntity(item))
+        });
+        // might be muiltple message groups
+        // filter them down
+        // if there are dups, we will have to update both
+        const findRes = filter(cleaned, { fromPhoneNumber: fromPhoneNumber });
         if (error) {
           reject(error);
         } else {
-          resolve(MessageService.getMessageGroupEntity(res.Items[0]));
+          resolve(findRes);
         }
       });
 

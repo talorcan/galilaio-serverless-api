@@ -2,6 +2,7 @@ import axios from 'axios';
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 import { isEmpty } from 'lodash';
+import * as async from 'async';
 
 //entities
 import { Message, MessageBody } from '../entities/message';
@@ -54,7 +55,7 @@ export const sendMessage = (event, context, callback) => {
   };
 
   axios.post('https://api.ytel.com/api/v3/sms/sendsms.json', messageData, config).then((res) => {
-  
+
     if (!res.data.Message360 || !res.data.Message360.ResponseStatus) {
       callback('Failed sending message', null);
     }
@@ -69,7 +70,7 @@ export const sendMessage = (event, context, callback) => {
     };
 
     // log message
-    MessageService.logger(`Message-Sent-${messageRes.MessageSid}`, { message: messageReturn, user: data.user});
+    MessageService.logger(`Message-Sent-${messageRes.MessageSid}`, { message: messageReturn, user: data.user });
 
     callback(null, messageReturn);
   }).catch((error) => {
@@ -166,51 +167,66 @@ export const hookIncomingMessage = (event, context, callback) => {
       callback('No POST body');
     }
 
-    MessageService.getMessageGroupByPhone(replyBody.From).then((groupRes) => {
+    MessageService.getMessageGroupsByPhone(replyBody.From, replyBody.To).then((messageGroups) => {
 
-      // add message to group
-      const messageBody: MessageBody = {
-        groupId: groupRes.id,
-        toPhoneNumber: replyBody.To,
-        fromPhoneNumber: replyBody.From,
-        message: replyBody.Text,
-        messageId: replyBody.MessageSid
-      }
-      MessageService.createMessage(messageBody).then(() => {
-        // update message group status
-        const newStatus = MessageService.parseResponseStatus(replyBody.Text);
-        const campaignStat = MessageService.getCampaignStatFromMessageResponse(newStatus);
-        const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
-        MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
-          // send campaign message updates
-          QueueService.sendQueueMessage('qalilaio-campaign-contact', 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
-            QueueService.sendQueueMessage('qalilaio-campaign', 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
-              // all done
-              callback(null, true);
+      console.log('messageGroups', messageGroups);
+
+      async.map(messageGroups, (groupRes, cb) => {
+
+        // add message to group
+        const messageBody: MessageBody = {
+          groupId: groupRes.id,
+          toPhoneNumber: replyBody.To,
+          fromPhoneNumber: replyBody.From,
+          message: replyBody.Text,
+          messageId: replyBody.MessageSid
+        }
+        MessageService.createMessage(messageBody).then((messageRes) => {
+          // update message group status
+          const newStatus = MessageService.parseResponseStatus(replyBody.Text);
+          const campaignStat = MessageService.getCampaignStatFromMessageResponse(newStatus);
+          const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
+          MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
+            // send campaign message updates
+            QueueService.sendQueueMessage('qalilaio-campaign-contact', 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
+              QueueService.sendQueueMessage('qalilaio-campaign', 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
+                // all done
+                cb(null, messageRes);
+              }).catch((error) => {
+                MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+                cb(error, null);
+              });
             }).catch((error) => {
               MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
-              callback('webhook error', null);
+              cb(error, null);
             });
+
           }).catch((error) => {
             MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
-            callback('webhook error', null);
+            cb(error, null);
           });
 
         }).catch((error) => {
           MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
-          callback('webhook error', null);
+          cb(error, null);
         });
 
-      }).catch((error) => {
-        MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
-        callback('webhook error', null);
+      }, (error: any, results: any) => {
+
+        if (error) {
+          callback(error, null);
+        } else {
+          callback(null, results);
+        }
+
       });
 
     }).catch((error) => {
       // log
       MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
-      callback('webhook error', null);
+      callback(error, null);
     });
+
 
   } catch (error) {
     MessageService.logger(`Message-res-error-${event.body.messageId}`, error);
@@ -268,7 +284,7 @@ export const getMessageById = (event, context, callback) => {
 }
 
 export const getMessagesByGroupdId = (event, context, callback) => {
-  
+
   const id = event.path.id;
   if (!id) {
     callback('Group ID required', null);
