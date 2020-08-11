@@ -22,7 +22,6 @@ const tableCampaignContact = 'GalilaioCampaignContact';
 const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
 
 export default class CampaignService {
-
   static getCampaignEntity = (db: any): Campaign => {
     return {
       id: CampaignService.getString(db.Id),
@@ -189,7 +188,7 @@ export default class CampaignService {
 
   }
 
-  static getCampaignsByUserId = (userId: string) => {
+  static getCampaignsByUserId = (userId: string, status: string) => {
 
     return new Promise((resolve, reject) => {
 
@@ -209,7 +208,7 @@ export default class CampaignService {
 
           let collaborators: CampaignCollaborator[] = [];
           result.Items.forEach((c) => {
-            collaborators.push(CampaignService.getCampaignCollaboratorEntity(c))
+            collaborators.push(CampaignService.getCampaignCollaboratorEntity(c));
           });
 
           // get all campaigns
@@ -221,12 +220,17 @@ export default class CampaignService {
               cb(campaignError, null);
             });
 
-          }, (error, results) => {
+          }, (error, results: Campaign[]) => {
 
             if (error) {
               reject(error);
             } else {
-              resolve(results);
+              if (status) {
+                const filtered = results.filter(f => f.status === status);
+                resolve(results);
+              } else {
+                resolve(results);
+              }
             }
 
           });
@@ -238,24 +242,51 @@ export default class CampaignService {
 
   }
 
-  static getCampaigns = () => {
+  static getCampaigns = (status: string) => {
 
     return new Promise((resolve, reject) => {
 
-      const params = {
-        TableName: tableCampaign
-      };
-      dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-        if (error) {
-          reject(error);
-        } else {
-          let campaigns: Campaign[] = [];
-          result.Items.forEach((c) => {
-            campaigns.push(CampaignService.getCampaignEntity(c))
-          })
-          resolve(campaigns);
-        }
-      });
+      if (status) {
+
+        const params: any = {
+          TableName: tableCampaign,
+          IndexName: 'Status-index',
+          ExpressionAttributeValues: { ":s": { S: status } },
+          KeyConditionExpression: "#Status = :s",
+          ExpressionAttributeNames: {
+            "#Status": "Status"
+          },
+        };
+        dynamoDB.query(params, (error, result) => {
+          if (error) {
+            reject(error);
+          } else {
+            let campaigns: Campaign[] = [];
+            result.Items.forEach((c) => {
+              campaigns.push(CampaignService.getCampaignEntity(c))
+            })
+            resolve(campaigns);
+          }
+        });
+
+      } else {
+
+        const params = {
+          TableName: tableCampaign
+        };
+        dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+          if (error) {
+            reject(error);
+          } else {
+            let campaigns: Campaign[] = [];
+            result.Items.forEach((c) => {
+              campaigns.push(CampaignService.getCampaignEntity(c))
+            })
+            resolve(campaigns);
+          }
+        });
+
+      }
 
     });
 
@@ -456,7 +487,10 @@ export default class CampaignService {
       let phoneNumbers = '';
       // build list
       contacts.map((contact) => {
-        phoneNumbers += `${contact.phoneNumber},`;
+        const parsedNumber = contact.phoneNumber.trim();
+        if (parsedNumber) {
+          phoneNumbers += `${parsedNumber},`;
+        }
       });
 
       axios.post(`https://www.dncscrub.com/app/main/rpc/scrub?loginId=${process.env.DNC_KEY}&phoneList=${phoneNumbers}&version=5&output=json`).then((res) => {

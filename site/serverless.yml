@@ -22,7 +22,8 @@ custom:
     perType: true
     perGroupFunction: false
   serverless-offline:
-    port: 4004
+    httpPort: 4004
+    useChildProcesses: true
   serverless-offline-sqs:
     region: ${env:M_AWS_REGION}
     accessKeyId: ${env:M_AWS_KEY}

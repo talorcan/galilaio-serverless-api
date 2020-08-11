@@ -22,19 +22,23 @@ export const getCampaigns = (event, context, callback) => {
     callback('Unauthorized');
   }
 
+  const query = event.query;
   const principalId = event.principalId;
 
+  // filters
+  const status = query.status ? query.status : '';
+  
   console.log('principalId', principalId);
 
   // get campaigns by userid
-  if (AuthService.hasRole(event, ['admin', 'super-admin'])) {
-    CampaignService.getCampaigns().then((campaigns) => {
+  if (AuthService.hasRole(event, ['admin', 'superadmin'])) {
+    CampaignService.getCampaigns(status).then((campaigns) => {
       callback(null, campaigns);
     }).catch((error) => {
       callback(error, null);
     });
   } else {
-    CampaignService.getCampaignsByUserId(principalId).then((campaigns) => {
+    CampaignService.getCampaignsByUserId(principalId, status).then((campaigns) => {
       callback(null, campaigns);
     }).catch((error) => {
       callback(error, null);
