@@ -132,7 +132,8 @@ export default class PropertyService {
 
       axios.post(`${process.env.TITLE_TOOLBOX_API}/search_property/ttb.json`, searchData)
         .then((res: any) => {
-          if (res.data.response.status === "OK") {
+          console.log('searchProperty - res', res.data);
+          if (res.data.response.status === "OK" && res.data.response.data) {
             const searchAddressRes = res.data.response.data[0];
             const addressFull = `${searchAddressRes.v_mail_address}, ${searchAddressRes.sa_mail_city}, ${searchAddressRes.sa_mail_state}`;
             const addressRes = {

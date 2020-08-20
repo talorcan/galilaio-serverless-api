@@ -26,6 +26,7 @@ custom:
     path: .env
     include:
       - STAGE
+      - ENVIRONMENT
       - EXTERNAL_URL
       - M_AWS_REGION
       - M_AWS_KEY

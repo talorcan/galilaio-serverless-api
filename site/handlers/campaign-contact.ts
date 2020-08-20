@@ -1,12 +1,12 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 import * as parse from 'csv-parse';
+import * as moment from 'moment';
 // entities
 import { CampaignContact } from '../entities/campaign';
 // serives
 import CampaignService from '../services/campaign';
-
-const tableCampaignContact = 'GalilaioCampaignContact';
+import UtilsService, { SQSNames, DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -21,21 +21,118 @@ export const getCampaignContacts = (event, context, callback) => {
     callback('Campaign ID required');
   }
 
-  const params: any = {
-    TableName: tableCampaignContact,
-    IndexName: 'CampaignId-index',
-    ExpressionAttributeValues: { ":i": { S: id } },
-    KeyConditionExpression: "CampaignId = :i"
+  //
+  // if status, state date, or enddate is passed, use scan
+  // slower, but its the only way to handle multiple filters
+  //
+
+  if (query.status) {
+
+    const scanParams: AWS.DynamoDB.Types.ScanInput = {
+      TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+      FilterExpression: "#Status = :s and CampaignId = :c",
+      ExpressionAttributeNames: {
+        "#Status": "Status",
+      },
+      ExpressionAttributeValues: {
+        ":s": { S: status },
+        ":c": { S: id  }
+      }
+    };
+
+    if (query.limit) {
+      scanParams.Limit = query.limit;
+    }
+
+    if (query.id) {
+      scanParams.ExclusiveStartKey = {
+        Id: { S: query.id }
+      }
+    }
+
+    dynamoDB.scan(scanParams, (error, result) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        let contacts: CampaignContact[] = [];
+        result.Items.forEach((c) => {
+          contacts.push(CampaignService.getCampaignContactEntity(c))
+        })
+        callback(null, { results: contacts, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S } : null) });
+      }
+    });
+
+  } else {
+
+    const params: AWS.DynamoDB.Types.QueryInput = {
+      TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+      IndexName: 'CampaignId-index',
+      ExpressionAttributeValues: { ":i": { S: id } },
+      KeyConditionExpression: "CampaignId = :i"
+    };
+
+    if (query.limit) {
+      params.Limit = query.limit;
+    }
+
+    if (query.id && query.campaignId) {
+      params.ExclusiveStartKey = {
+        Id: { S: query.id },
+        CampaignId: { S: query.campaignId }
+      }
+    }
+
+    dynamoDB.query(params, (error, result) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        let contacts: CampaignContact[] = [];
+        result.Items.forEach((c) => {
+          contacts.push(CampaignService.getCampaignContactEntity(c))
+        })
+        callback(null, { results: contacts, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S, campaignId: result.LastEvaluatedKey.CampaignId.S } : null) });
+      }
+    });
+
+  }
+
+}
+
+export const queryCampaignContacts = (event, context, callback) => {
+  
+  const query = event.query;
+  let createdDate = moment().subtract(1, 'month').valueOf();
+
+  if (!query.status) {
+    callback('Status required');
+  }
+
+  if (query.startDate) {
+    createdDate = query.startDate;
+  }
+
+  const params: AWS.DynamoDB.Types.QueryInput = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+    IndexName: 'Status-CreatedDate-index',
+    ExpressionAttributeNames: {
+      "#Status": "Status"
+    },
+    ExpressionAttributeValues: { 
+      ":s": { S: query.status },
+      ":cd": { N: createdDate.toString() } 
+    },
+    KeyConditionExpression: "#Status = :s and CreatedDate >= :cd"
   };
 
   if (query.limit) {
     params.Limit = query.limit;
   }
 
-  if (query.id && query.campaignId) {
+  if (query.keyId && query.keyCreatedDate && query.keyStatus) {
     params.ExclusiveStartKey = {
-      Id: { S: query.id },
-      CampaignId: { S: query.campaignId }
+      Id: { S: query.keyId },
+      CreatedDate: { N: query.keyCreatedDate },
+      Status: { S: query.keyStatus }
     }
   }
 
@@ -47,14 +144,74 @@ export const getCampaignContacts = (event, context, callback) => {
       result.Items.forEach((c) => {
         contacts.push(CampaignService.getCampaignContactEntity(c))
       })
-      callback(null, { results: contacts, lastKey: ( result.LastEvaluatedKey ? { id : result.LastEvaluatedKey.Id.S, campaignId: result.LastEvaluatedKey.CampaignId.S } : null ) });
+      console.log('result', result);
+      callback(null, { 
+        results: contacts, 
+        lastKey: (result.LastEvaluatedKey ? { 
+          keyId: result.LastEvaluatedKey.Id.S, 
+          keyStatus: result.LastEvaluatedKey.Status.S,
+          keyCreatedDate: result.LastEvaluatedKey.CreatedDate.N 
+        } : null) 
+      });
     }
   });
+
+
+  // let createdDate = moment().subtract(1, 'year').valueOf();
+  
+  // if (!query.limit) {
+  //   callback('Limit required');
+  // }
+
+  // if (query.limit > 500) {
+  //   callback('Limit to high');
+  // }
+
+  // if (!query.status) {
+  //   callback('Status required');
+  // }
+
+  // if (query.startDate) {
+  //   createdDate = query.startDate;
+  // }
+
+  // const scanParams: AWS.DynamoDB.Types.ScanInput = {
+  //   TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+  //   FilterExpression: "#Status = :s and CreatedDate >= :cd",
+  //   ExpressionAttributeNames: {
+  //     "#Status": "Status"
+  //   },
+  //   ExpressionAttributeValues: {
+  //     ":s": { S: query.status },
+  //     ":cd": { N: query.startDate.toString() }
+  //   },
+  //   // Limit: query.limit
+  // };
+
+  // console.log(scanParams);
+
+  // if (query.id) {
+  //   scanParams.ExclusiveStartKey = {
+  //     Id: { S: query.id }
+  //   }
+  // }
+
+  // dynamoDB.scan(scanParams, (error, result) => {
+  //   if (error) {
+  //     callback(error, null);
+  //   } else {
+  //     let contacts: CampaignContact[] = [];
+  //     result.Items.forEach((c) => {
+  //       contacts.push(CampaignService.getCampaignContactEntity(c))
+  //     })
+  //     callback(null, { results: contacts, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S } : null) });
+  //   }
+  // });
 
 }
 
 export const updateCampaignContact = (event, context, callback) => {
-  
+
   const id = event.path.id;
   const data = event.body;
   if (!id) {
@@ -65,18 +222,18 @@ export const updateCampaignContact = (event, context, callback) => {
   }
 
   const paramsUpdateInvoice = {
-    TableName: tableCampaignContact,
-    Key:{
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+    Key: {
       "Id": { S: id }
     },
     UpdateExpression: "set #Status = :s",
     ExpressionAttributeNames: {
       "#Status": "Status"
     },
-    ExpressionAttributeValues:{
-        ":s" : { S: data.status }
+    ExpressionAttributeValues: {
+      ":s": { S: data.status }
     },
-    ReturnValues:"UPDATED_NEW"
+    ReturnValues: "UPDATED_NEW"
   }
 
   dynamoDB.updateItem(paramsUpdateInvoice, (error, res) => {
@@ -98,7 +255,9 @@ export const parseCampaignContacts = (event, context, callback) => {
     const cols = event.body.cols;
     const parts = event.body.file.file.split(',');
     const data = new Buffer(parts[1], 'base64').toString();
-    
+
+    console.log('start parsing');
+
     parse(data, (err, output) => {
 
       if (!output) {
@@ -112,20 +271,23 @@ export const parseCampaignContacts = (event, context, callback) => {
       let headers = output.splice(0, 1);
       headers = headers[0];
 
-      parsed = CampaignService.parseContactImport(cols, output);
+      const parsedRes = CampaignService.parseContactImport(cols, output, headers);
+
+      parsed = parsedRes.results;
 
       while (parsed.length > 0) {
 
         let cur25 = parsed.splice(0, maxPerChunk);
         chunks.push(cur25);
-        
+
       }
 
       const res = {
-        headers: headers, 
+        headers: headers,
         chunks: chunks,
         total: chunks.length,
-        rows: output.length
+        rows: output.length,
+        errors: parsedRes.errors
       };
 
       callback(null, res);
@@ -133,6 +295,7 @@ export const parseCampaignContacts = (event, context, callback) => {
     });
 
   } catch (error) {
+    console.log('parse error', error);
     callback(error, null)
   }
 

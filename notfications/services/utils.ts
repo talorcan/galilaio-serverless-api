@@ -1,6 +1,17 @@
 import * as AWS from 'aws-sdk';
 
-const tableLogs = 'GalilaioLogs';
+export enum SQSNames {
+  GalilaioCampaignContact = "qalilaio-campaign-contact",
+  GalilaioCampaign = "qalilaio-campaign",
+  GalilaioTeam = "qalilaio-team"
+}
+
+export enum DBNames {
+  GalilaioMessage = "GalilaioMessage",
+  GalilaioMessageGroup = "GalilaioMessageGroup",
+  GalilaioMessageTemplate = "GalilaioMessageTemplate",
+  GalilaioLogs = "GalilaioLogs"
+}
 
 export default class UtilsService {
   
@@ -22,7 +33,7 @@ export default class UtilsService {
       });
 
       const params: any = {
-        TableName: tableLogs,
+        TableName: DBNames.GalilaioLogs,
         Item: {
           'Id': { S: id },
           'CreatedDate': { N: new Date().getTime().toString() },
@@ -39,6 +50,30 @@ export default class UtilsService {
       });
 
     });
+
+  }
+
+  static getSqsName = (url: SQSNames) => {
+      
+    const env = process.env.ENVIRONMENT;
+
+    if (env === 'dev') {
+      return url + '-dev';
+    }
+
+    return url;
+
+  }
+
+  static getDBName = (name: DBNames) => {
+    
+    const env = process.env.ENVIRONMENT;
+
+    if (env === 'dev') {
+      return env + 'Dev';
+    }
+
+    return name;
 
   }
 

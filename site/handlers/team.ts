@@ -4,9 +4,7 @@ import { v1 as uuid } from 'uuid';
 import { Team, TeamUser } from '../entities/team';
 // services
 import TeamService from '../services/team';
-
-const table = 'GalilaioTeam';
-const tableTeamUser = 'GalilaioTeamUser';
+import UtilsService, { SQSNames, DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -15,7 +13,7 @@ const dynamoDB = new AWS.DynamoDB({
 
 export const getTeams = (event, context, callback) => {
   const params = {
-    TableName: table
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeam)
   };
   dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
     if (error) {
@@ -38,7 +36,7 @@ export const getTeamById = (event, context, callback) => {
   }
 
   const params = {
-    TableName: table,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeam),
     Key: { 'Id': { S: id } }
   };
 
@@ -61,7 +59,7 @@ export const getChildrenTeamsById = (event, context, callback) => {
 
   // get all teams user is in
   const paramsImages = {
-    TableName: table,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeam),
     IndexName: 'ParentId-index',
     ExpressionAttributeValues: { ":p": { S: teamId }}, 
     KeyConditionExpression: "ParentId = :p"
@@ -94,7 +92,7 @@ export const createTeam = (event, context, callback) => {
 
   const newId = uuid();
   const params = {
-    TableName: table,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeam),
     Item: {
       'Id': { S: newId },
       'Name': { S: data.name },
@@ -129,7 +127,7 @@ export const updateTeam = (event, context, callback) => {
   }
 
   const paramsUpdate = {
-    TableName: table,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeam),
     Key: {
       "Id": { S: team.id }
     },
@@ -168,7 +166,7 @@ export const deleteTeam = (event, context, callback) => {
 
   const params = {
     Key: { 'Id': { S: id } }, 
-    TableName: table
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeam)
   };
   dynamoDB.deleteItem(params, (err, data) => {
     if (err) {
@@ -190,7 +188,7 @@ export const createTeamUser = (event, context, callback) => {
 
   const newId = uuid();
   const params = {
-    TableName: tableTeamUser,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
     Item: {
       'Id': { S: newId },
       'TeamId': { S: (data.teamId ? data.teamId : 'null')},
@@ -226,7 +224,7 @@ export const updateTeamUser = (event, context, callback) => {
   }
 
   const paramsUpdate = {
-    TableName: tableTeamUser,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
     Key: {
       "Id": { S: teamUser.id }
     },
@@ -263,7 +261,7 @@ export const getTeamUsersByUserId = (event, context, callback) => {
 
   // get all teams user is in
   const paramsImages = {
-    TableName: tableTeamUser,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
     IndexName: 'UserId-index',
     ExpressionAttributeValues: { ":u": { S: userId }}, 
     KeyConditionExpression: "UserId = :u"
@@ -298,7 +296,7 @@ export const getTeamsByUserId = (event, context, callback) => {
 
   // get all teams user is in
   const paramsImages = {
-    TableName: tableTeamUser,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
     IndexName: 'UserId-index',
     ExpressionAttributeValues: { ":u": { S: userId }}, 
     KeyConditionExpression: "UserId = :u"
@@ -334,7 +332,7 @@ export const getTeamUserById = (event, context, callback) => {
   }
 
   const params = {
-    TableName: tableTeamUser,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
     Key: { 'Id': { S: id } }
   };
   
@@ -356,7 +354,7 @@ export const getTeamUserUsers = (event, context, callback) => {
   }
 
   const paramsImages = {
-    TableName: tableTeamUser,
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
     IndexName: 'ParentId-index',
     ExpressionAttributeValues: { ":p": { S: userId }}, 
     KeyConditionExpression: "ParentId = :p"
@@ -403,7 +401,7 @@ export const deleteTeamUser = (event, context, callback) => {
 
   const params = {
     Key: { 'Id': { S: id } }, 
-    TableName: tableTeamUser
+    TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser)
   };
   dynamoDB.deleteItem(params, (err, data) => {
     if (err) {

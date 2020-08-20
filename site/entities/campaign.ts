@@ -1,7 +1,9 @@
 export enum CampaignStatus {
   new,
+  complete,
   active,
-  archived
+  archived,
+  deleted
 }
 
 export enum CampaignCollaboratorType {

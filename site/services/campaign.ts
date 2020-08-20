@@ -6,6 +6,8 @@ import { v1 as uuid } from 'uuid';
 // entities
 import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, CampaignCollaborator, CampaignCollaboratorPost } from '../entities/campaign';
 import TeamService from './team';
+// services
+import UtilsService, { SQSNames, DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -16,10 +18,6 @@ const sqs = new AWS.SQS({
   accessKeyId: process.env.M_AWS_KEY,
   secretAccessKey: process.env.M_AWS_SECRET
 });
-
-const tableCampaign = 'GalilaioCampaign';
-const tableCampaignContact = 'GalilaioCampaignContact';
-const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
 
 export default class CampaignService {
   static getCampaignEntity = (db: any): Campaign => {
@@ -84,7 +82,7 @@ export default class CampaignService {
     return new Promise((resolve, reject) => {
 
       const params = {
-        TableName: tableCampaign,
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
         Key: { 'Id': { S: campaignId } }
       };
 
@@ -125,15 +123,19 @@ export default class CampaignService {
     return new Promise((resolve, reject) => {
 
       const paramsUpdate = {
-        TableName: tableCampaign,
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
         Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr",
+        UpdateExpression: "set #Name = :n, #Type = :t, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr",
         ExpressionAttributeNames: {
+          "#Name": "Name",
+          "#Type": "Type",
           "#Status": "Status"
         },
         ExpressionAttributeValues: {
+          ":n": { S: campaign.name },
+          ":t": { S: campaign.type },
           ":s": { S: campaign.status },
           ":tc": { N: campaign.totalContacts.toString() },
           ":ts": { N: campaign.totalSent.toString() },
@@ -162,7 +164,7 @@ export default class CampaignService {
     return new Promise((resolve, reject) => {
 
       const paramsUpdate = {
-        TableName: tableCampaignContact,
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
         Key: {
           "Id": { S: campaignContactId }
         },
@@ -194,7 +196,7 @@ export default class CampaignService {
 
       // get all campaign ids
       const paramsImages = {
-        TableName: tableCampaignCollaborator,
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
         IndexName: 'UserId-index',
         ExpressionAttributeValues: { ":u": { S: userId } },
         KeyConditionExpression: "UserId = :u"
@@ -249,7 +251,7 @@ export default class CampaignService {
       if (status) {
 
         const params: any = {
-          TableName: tableCampaign,
+          TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
           IndexName: 'Status-index',
           ExpressionAttributeValues: { ":s": { S: status } },
           KeyConditionExpression: "#Status = :s",
@@ -272,7 +274,7 @@ export default class CampaignService {
       } else {
 
         const params = {
-          TableName: tableCampaign
+          TableName: UtilsService.getDBName(DBNames.GalilaioCampaign)
         };
         dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
           if (error) {
@@ -293,27 +295,75 @@ export default class CampaignService {
   }
 
 
-  static parseContactImport = (cols: any, output: any) => {
-    const res = [];
-    for (let i = 0; i < output.length; i++) {
-      const row = output[i];
+  static parseContactImport = (cols: any, output: any, headers: string[]) => {
+    try {
+      const errors = [];
+      const res = [];
+      console.log('start col parsing');
+      for (let i = 0; i < output.length; i++) {
+        const row = output[i];
 
-      const result: any = {};
-      for (const col of cols) {
-        if (col.name === 'phoneNumber') {
-          if (row[col.index].indexOf('+') === -1) {
-            result[col.name] = '+' + row[col.index].trim();
+        const result: any = {};
+        for (const col of cols) {
+          if (col.name === 'phoneNumber') {
+            let numberFomatted = row[col.index].trim();
+
+            if (!numberFomatted) {
+              result.status = 'error';
+              result.errors = !result.errors ? [] : result.errors;
+              result.errors.push('Empty phone number');
+            } else {
+              if (numberFomatted.indexOf('+') === -1) {
+                numberFomatted = '+' + numberFomatted;
+              }
+              if (numberFomatted.indexOf('+1') === -1) {
+                numberFomatted = numberFomatted.replace('+', '+1');
+              }
+            }
+            result[col.name] = numberFomatted;
+          } else if (col.name === 'firstName') {
+            let firstName = row[col.index].trim();
+
+            if (!firstName) {
+              result.status = 'error';
+              result.errors = !result.errors ? [] : result.errors;
+              result.errors.push('Empty first name');
+            }
+            result[col.name] = firstName;
+          } else if (col.name === 'lastName') {
+            let lastName = row[col.index].trim();
+
+            if (!lastName) {
+              result.status = 'error';
+              result.errors = !result.errors ? [] : result.errors;
+              result.errors.push('Empty last name');
+            }
+            result[col.name] = lastName;
           } else {
             result[col.name] = row[col.index].trim();
           }
-        } else {
-          result[col.name] = row[col.index].trim();
         }
+        
+        if (result.status === 'error') {
+          errors.push(result);
+        } else {
+          result.status = 'new';
+          res.push(result);
+        }
+
       }
-      result.status = 'new';
-      res.push(result)
+      
+      return {
+        results: res,
+        errors: errors
+      }
+
+    } catch (error) {
+      return {
+        results: [],
+        errors: ['Unable to parse upload']
+      }
     }
-    return res;
   }
 
   static getCollaboratorUsers = (campaignId, collaborators: CampaignCollaboratorPost[]): Promise<any> => {
@@ -376,7 +426,7 @@ export default class CampaignService {
 
           const params = {
             MessageBody: JSON.stringify(data),
-            QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign`,
+            QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaign)}`,
             DelaySeconds: 0,
             MessageAttributes: {
               msgStr: {
@@ -416,7 +466,7 @@ export default class CampaignService {
 
       const newId = uuid();
       const params = {
-        TableName: tableCampaignCollaborator,
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
         Item: {
           'Id': { S: newId },
           'CampaignId': { S: collaborator.campaignId },
@@ -449,7 +499,7 @@ export default class CampaignService {
 
         const params = {
           MessageBody: JSON.stringify(data),
-          QueueUrl: `${process.env.M_SQS_URL}/qalilaio-campaign-contact`,
+          QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaignContact)}`,
           DelaySeconds: 0,
           MessageAttributes: {
             msgStr: {

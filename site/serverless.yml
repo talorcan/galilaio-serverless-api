@@ -32,6 +32,7 @@ custom:
     path: .env
     include:
       - STAGE
+      - ENVIRONMENT
       - M_AWS_REGION
       - M_AWS_KEY
       - M_AWS_SECRET
@@ -46,11 +47,11 @@ functions:
   queueCampaignContact:
      handler: handler.queueCampaignContact
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-dev
   queueCampaign:
      handler: handler.queueCampaign
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
+      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-dev
   queueTeam:
      handler: handler.queueTeam
      events:
@@ -212,8 +213,8 @@ functions:
           cors: true
           integration: lambda
   # campaigns collaborator
-  getCampaignCollaborator:
-    handler: handler.getCampaignCollaborator
+  getCampaignCollaborators:
+    handler: handler.getCampaignCollaborators
     events:
       - http:
           path: campaign/{id}/collaborators
@@ -242,6 +243,14 @@ functions:
     events:
       - http:
           path: campaign/{id}/contacts
+          method: GET
+          cors: true
+          integration: lambda
+  queryCampaignContacts:
+    handler: handler.queryCampaignContacts
+    events:
+      - http:
+          path: campaign/contacts
           method: GET
           cors: true
           integration: lambda

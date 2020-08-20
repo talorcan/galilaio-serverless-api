@@ -6,9 +6,7 @@ import { Campaign } from '../entities/campaign';
 import CampaignService from '../services/campaign';
 import QueueService from '../services/queue';
 import AuthService from '../../common/auth';
-
-const tableCampaign = 'GalilaioCampaign';
-const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
+import UtilsService, { SQSNames, DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -67,7 +65,7 @@ export const createCampaign = (event, context, callback) => {
   const data = event.body;
   const newId = uuid();
   const params = {
-    TableName: tableCampaign,
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
     Item: {
       'Id': { S: newId },
       'Name': { S: data.name },
@@ -120,7 +118,7 @@ export const deleteCampaign = (event, context, callback) => {
 
   const params = {
     Key: { 'Id': { S: id } }, 
-    TableName: tableCampaign
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaign)
   };
   dynamoDB.deleteItem(params, (err, data) => {
     if (err) {
@@ -136,18 +134,18 @@ export const updateCampaignStat = (event, context, callback) => {
 
   const id = event.path.id;
   if (!id) {
-    callback('Campaign ID required');
+    callback('Campaign ID required', null);
   }
 
   if (!event.body.type) {
-    callback('Message name required');
+    callback('Message name required', null);
   }
 
   if (!event.body.data) {
-    callback('Message body required');
+    callback('Message body required', null);
   }
 
-  QueueService.sendQueueMessage('qalilaio-campaign', event.body.type, event.path.id, event.body.data).then((res) => {
+  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), event.body.type, event.path.id, event.body.data).then((res) => {
     callback(null, res);
   }).catch((error) => {
     callback(error, null);

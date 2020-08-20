@@ -10,6 +10,7 @@ import { Message, MessageBody } from '../entities/message';
 import TokenService from '../services/token';
 import MessageService from '../services/message';
 import QueueService from '../services/queue';
+import UtilsService, { SQSNames } from '../services/utils';
 
 const tableMessages = 'GalilaioMessage';
 
@@ -188,8 +189,8 @@ export const hookIncomingMessage = (event, context, callback) => {
           const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
           MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
             // send campaign message updates
-            QueueService.sendQueueMessage('qalilaio-campaign-contact', 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
-              QueueService.sendQueueMessage('qalilaio-campaign', 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
+            QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
+              QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
                 // all done
                 cb(null, messageRes);
               }).catch((error) => {

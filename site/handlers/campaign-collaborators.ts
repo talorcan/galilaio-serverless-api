@@ -4,8 +4,7 @@ import { v1 as uuid } from 'uuid';
 import { CampaignCollaborator } from '../entities/campaign';
 // serives
 import CampaignService from '../services/campaign';
-
-const tableCampaignCollaborator = 'GalilaioCampaignCollaborator';
+import UtilsService, { DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -21,7 +20,7 @@ export const getCampaignCollaborators = (event, context, callback) => {
   }
 
   const params: any = {
-    TableName: tableCampaignCollaborator,
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
     IndexName: 'CampaignId-index',
     ExpressionAttributeValues: { ":i": { S: id } },
     KeyConditionExpression: "CampaignId = :i"
@@ -57,7 +56,7 @@ export const createCampaignCollaborators = (event, context, callback) => {
   const data = event.body;
   const newId = uuid();
   const params = {
-    TableName: tableCampaignCollaborator,
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
     Item: {
       'Id': { S: newId },
       'CampaignId': { S: data.campaignId },
