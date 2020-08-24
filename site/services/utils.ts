@@ -1,7 +1,7 @@
 
 export enum SQSNames {
   GalilaioCampaignContact = "qalilaio-campaign-contact",
-  GalilaioCampaign = "qalilaio-campaign-dev",
+  GalilaioCampaign = "qalilaio-campaign",
   GalilaioTeam = "qalilaio-team"
 }
 

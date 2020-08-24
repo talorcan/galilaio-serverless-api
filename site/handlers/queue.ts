@@ -2,6 +2,7 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 // services
 import CampaignService from '../services/campaign';
+import UtilsService, { DBNames } from '../services/utils'
 // entities
 import { CampaignContactStatus } from '../entities/campaign';
 
@@ -67,10 +68,10 @@ export const queueCampaignContact = (event, context, callback) => {
         });
 
         const params = {
-          RequestItems: {
-            'GalilaioCampaignContact' : importItems
-          }
+          RequestItems: {}
         };
+        params.RequestItems[UtilsService.getDBName(DBNames.GalilaioCampaignContact)] = importItems;
+
         dynamoDB.batchWriteItem(params, (err, res) => {
 
           if (err) {
