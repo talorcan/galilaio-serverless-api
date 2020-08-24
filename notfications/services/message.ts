@@ -113,7 +113,7 @@ export default class MessageService {
         },
         ReturnValues:"UPDATED_NEW"
       }
-    
+      
       dynamoDB.updateItem(paramsUpdateInvoice, (error, res) => {
         if (error) {
           reject(error);
