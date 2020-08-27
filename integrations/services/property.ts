@@ -43,6 +43,9 @@ export default class PropertyService {
 
       axios.post(`${process.env.TITLE_TOOLBOX_API}/login.json`, loginData)
         .then((res: any) => {
+
+          console.log('res', res);
+
           if (res.data.response.status === 'OK') {
             resolve(res.data.response.data);
           } else {
