@@ -1,9 +1,13 @@
 import * as AWS from 'aws-sdk';
+import * as async from 'async';
+import { v1 as uuid } from 'uuid';
 import { isEmpty } from 'lodash';
-import { Address } from '../entities/address';
+import { Address, AddressSetting } from '../entities/address';
 import AddressService from '../services/address';
+import { AddressId } from 'aws-sdk/clients/snowball';
 
 const tableName = 'GalilaioAddress';
+const tableUserAddressSettings = 'GalilaioUserAddressSetting';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -22,7 +26,7 @@ export const getAllAddresses = (event, context, callback) => {
     } else {
       let addresses: Address[] = [];
       res.Items.forEach((address) => {
-        addresses.push(AddressService.convertToEntity(address));
+        addresses.push(AddressService.getAddressEntity(address));
       });
       callback(null, addresses);
     }
@@ -44,7 +48,7 @@ export const getAddress = (event, context, callback) => {
   
   dynamoDB.getItem(params, (error, res) => {  
     if (!error && !isEmpty(res.Item)) {
-      callback(null, AddressService.convertToEntity(res.Item));
+      callback(null, AddressService.getAddressEntity(res.Item));
     } else {
       callback(null, null);
     }
@@ -80,8 +84,6 @@ export const createAddress = (event, context, callback) => {
     }
   };
 
-  console.log('params', params);
-  
   dynamoDB.putItem(params, (error, res) => {
     if (error) {
       callback(error, null);
@@ -121,4 +123,207 @@ export const updateAddress = (event, context, callback) => {
       callback(null, id);
     }
   });
+}
+
+// Address Settings
+
+export const getUserAddresses = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('ID Required');
+  }
+
+  const paramsImages = {
+    TableName: tableUserAddressSettings,
+    IndexName: 'UserId-index',
+    ExpressionAttributeValues: { ":u": { S: id }}, 
+    KeyConditionExpression: "UserId = :u"
+  };
+  dynamoDB.query(paramsImages, (error: any, res: any) => {
+
+    if (error) {
+      callback(error, null);
+    } else {
+
+      // get ids
+      let userAddresses: AddressSetting[] = [];
+      res.Items.map((userAddressDB) => {
+        userAddresses.push(AddressService.getAddressSettingEntity(userAddressDB));
+      });
+
+      // get addresses
+      async.map(userAddresses, (userAddress: AddressSetting, cb) => {
+
+        const params = { 
+          TableName: tableName,
+          Key: { 'Id': { S: userAddress.addressId } }
+        };
+        dynamoDB.getItem(params, (errorAddress, resAddress) => {  
+          console.log('resAddress', resAddress);
+          if (!errorAddress && !isEmpty(resAddress.Item)) {
+            cb(null, AddressService.getAddressEntity(resAddress.Item));
+          } else {
+            cb(errorAddress, null);
+          }
+        });
+        
+      }, (errorAsync, results: Address[]) => {
+        
+        if (errorAsync) {
+          callback(error, null);
+        } else {
+          callback(null, results);
+        }
+
+      });
+      
+    }
+
+  });
+
+}
+
+export const getUserAddressSettingsByUserId = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('User ID Required');
+  }
+
+  const paramsImages = {
+    TableName: tableUserAddressSettings,
+    IndexName: 'UserId-index',
+    ExpressionAttributeValues: { ":u": { S: id }}, 
+    KeyConditionExpression: "UserId = :u"
+  };
+  dynamoDB.query(paramsImages, (error: any, res: any) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let addresses: AddressSetting[] = [];
+      res.Items.map((userAddress) => {
+        addresses.push(AddressService.getAddressSettingEntity(userAddress));
+      });
+      callback(null, addresses);
+    }
+  });
+
+}
+
+export const getUserAddressSetting = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('ID required');
+  }
+
+  const params = {
+    TableName: tableUserAddressSettings,
+    Key: { 'Id': { S: id } }
+  };
+
+  dynamoDB.getItem(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      if (result.Item) {
+        callback(null, AddressService.getAddressSettingEntity(result.Item));
+      } else {
+        callback('No address setting found', null);
+      }
+    }
+  });
+
+}
+
+export const createUserAddressSetting = (event, context, callback) => {
+
+  const createdData = new Date().getTime().toString();
+  const newId = uuid();
+  const params: any = {
+    TableName: tableUserAddressSettings,
+    Item: {
+      'Id': { S: newId },
+      'UserId': { S: event.body.userId },
+      'AddressId': { S: event.body.addressId },
+      'RemoveMortgageInsurance': { BOOL: event.body.removeMortgageInsurance },
+      'PropertyIncraese': { N: event.body.propertyIncraese.toString() },
+      'PropertyCash': { N: event.body.propertyCash.toString() },
+      'PropertyEquity': { N: event.body.propertyEquity.toString() },
+      'CreatedDate': { N: createdData }
+    }
+  };
+
+  console.log('params', params);
+
+  dynamoDB.putItem(params, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, { id: newId });
+    }
+  });
+
+}
+
+export const updateUserAddressSetting = (event, context, callback) => {
+
+  const id = event.path.id;
+  const data = event.body;
+  const updatedDate = new Date().getTime().toString();
+
+  if (!id) {
+    callback('Address ID required');
+  }
+
+  if (!data) {
+    callback('Address data required', null);
+  }
+
+  const paramsUpdate = {
+    TableName: tableUserAddressSettings,
+    Key: {
+      "Id": { S: id }
+    },
+    UpdateExpression: "set RemoveMortgageInsurance = :rmi, PropertyIncraese = :pi, PropertyCash = :pc, PropertyEquity = :pe, UpdatedDate = :ud",
+    ExpressionAttributeValues: {
+      ":rmi": { S: data.removeMortgageInsurance },
+      ":pi": { S: data.propertyIncraese },
+      ":pc": { N: data.propertyCash },
+      ":pe": { N: data.propertyEquity },
+      ":ud": { N: updatedDate }
+    },
+    ReturnValues: "UPDATED_NEW"
+  }
+
+  dynamoDB.updateItem(paramsUpdate, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, res);
+    }
+  });
+
+}
+
+export const deleteUserAddressSetting = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('ID Required');
+  }
+
+  const params = {
+    Key: { 'Id': { S: id } }, 
+    TableName: tableUserAddressSettings
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
+  });
+
 }

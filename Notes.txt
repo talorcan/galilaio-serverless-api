@@ -68,3 +68,5 @@ Shortlink
 - Short link will link to galilaio with the shortlink id
 - Id will update the analytics and redirect to the correct page
 
+
+

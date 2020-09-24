@@ -1,8 +1,8 @@
-import { Address } from '../entities/address';
+import { Address, AddressSetting } from '../entities/address';
 
 export default class AddressService {
   
-  static convertToEntity = (addressDb: any): Address => {
+  static getAddressEntity = (addressDb: any): Address => {
     return {
       id: AddressService.getString(addressDb.Id),
       propertyId: AddressService.getString(addressDb.PropertyId),
@@ -27,12 +27,30 @@ export default class AddressService {
     }
   }
 
+  static getAddressSettingEntity = (addressDb: any): AddressSetting => {
+    return {
+      id: AddressService.getString(addressDb.Id),
+      userId: AddressService.getString(addressDb.UserId),
+      addressId: AddressService.getString(addressDb.AddressId),
+      removeMortgageInsurance: AddressService.getBool(addressDb.RemoveMortgageInsurance),
+      propertyIncraese: AddressService.getNumber(addressDb.PropertyIncraese),
+      propertyCash: AddressService.getNumber(addressDb.PropertyCash),
+      propertyEquity: AddressService.getNumber(addressDb.PropertyEquity),
+      createdDate: AddressService.getNumber(addressDb.CreatedDate),
+      updatedDate: AddressService.getNumber(addressDb.UpdatedDate),
+    }
+  }
+
   static getNumber = (value): number => {
     return (value ? parseFloat(value.N) : 0);
   }
 
   static getString = (value): string => {
     return (value ? value.S : '');
+  }
+
+  static getBool = (value): boolean => {
+    return (value && value.BOOL !== "null" ? value.BOOL : false);
   }
 
 }

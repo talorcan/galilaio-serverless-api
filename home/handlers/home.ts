@@ -21,8 +21,6 @@ export const getHomes = (event, context, callback) => {
   const lastKey = event.query.lastkey || '';
   const count = event.query.count || 0;
 
-  console.log('count', count);
-
   // valid
   if (!payment) {
     callback('Payment amount required', null)
@@ -127,7 +125,7 @@ export const getUserHomes = (event, context, callback) => {
       if (res.Items.length) {
         let homeIds: string[] = [];
         let userHomes: any = [];
-        res.Items.map((item) => {
+        res.Items.forEach((item) => {
           homeIds.push(item.HomeId.S);
           userHomes.push({
             id: item.Id.S, 
@@ -139,7 +137,7 @@ export const getUserHomes = (event, context, callback) => {
         HomeService.getHomesByIds(homeIds)
         .then((homes: Home[]) => {
           // attach primary keys for deleting
-          homes.map((home: Home) => {
+          homes.forEach((home: Home) => {
             // attach options and payment
             const userHome = find(userHomes, { homeId: home.id }) as any;
             const options: Option[] = OptionsService.calculateOptions(userHome.payment);
