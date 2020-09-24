@@ -1,7 +1,6 @@
 export enum TeamType {
   team,
   branch,
-  company,
   organization
 }
 

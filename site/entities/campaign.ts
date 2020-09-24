@@ -16,6 +16,7 @@ export interface Campaign {
   id: string; 
   name: string; 
   type: string; // refinance.....
+  client: string;
   status: string; // new, active, archived
   templateId: string;
   redirectUrl: string;

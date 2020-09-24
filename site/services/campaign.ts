@@ -25,6 +25,7 @@ export default class CampaignService {
       id: CampaignService.getString(db.Id),
       name: CampaignService.getString(db.Name),
       type: CampaignService.getString(db.Type),
+      client: CampaignService.getString(db.Client),
       status: CampaignService.getString(db.Status),
       templateId: CampaignService.getString(db.TemplateId),
       redirectUrl: CampaignService.getString(db.RedirectUrl),
@@ -127,7 +128,7 @@ export default class CampaignService {
         Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Name = :n, #Type = :t, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr",
+        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr",
         ExpressionAttributeNames: {
           "#Name": "Name",
           "#Type": "Type",
@@ -136,6 +137,7 @@ export default class CampaignService {
         ExpressionAttributeValues: {
           ":n": { S: campaign.name },
           ":t": { S: campaign.type },
+          ":c": { S: campaign.client },
           ":s": { S: campaign.status },
           ":tc": { N: campaign.totalContacts.toString() },
           ":ts": { N: campaign.totalSent.toString() },

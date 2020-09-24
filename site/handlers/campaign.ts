@@ -70,6 +70,7 @@ export const createCampaign = (event, context, callback) => {
       'Id': { S: newId },
       'Name': { S: data.name },
       'Type': { S: data.type },
+      'Client': { S: data.client },
       'Status': { S: data.status },
       'TemplateId': { S: data.templateId },
       'RedirectUrl': { S: data.redirectUrl },
