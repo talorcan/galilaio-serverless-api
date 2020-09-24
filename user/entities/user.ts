@@ -18,29 +18,6 @@ export enum UserProps {
   address = 'address'
 }
 
-export interface UserMortgage {
-  id: string;
-  userId: string;
-  reportTitle: string;
-  address: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  originalLoanBalance: number;
-  loanBalance: number;
-  interestRate: number;
-  mortgageInsurance: number;
-  escrow: number;
-  createdDate: number;
-}
-
-export interface UserRate {
-  id: string;
-  userId: string;
-  rate: number;
-  createdDate: number;
-}
-
 export interface Company {
   id: string;
   name: string;
@@ -50,4 +27,13 @@ export interface Company {
   zipCode: string;
   nmlsId: number;
   createdDate: number;
+}
+
+export interface UserSetting {
+  userId: string;
+  rate: number;
+  notifcations: boolean;
+  notifcationType: string;
+  createdDate: number;
+  updatedDate?: number;
 }

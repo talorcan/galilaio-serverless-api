@@ -1,4 +1,4 @@
-import { User, UserMortgage, UserRate, Company } from '../entities/user';
+import { User, Company, UserSetting } from '../entities/user';
 
 export default class UserService {
   
@@ -16,33 +16,6 @@ export default class UserService {
     }
   }
 
-  static convertToUserMortgageEntity = (userMortgageDb: any): UserMortgage => {
-    return {
-      id: UserService.getString(userMortgageDb.Id),
-      userId: UserService.getString(userMortgageDb.UserId),
-      reportTitle: UserService.getString(userMortgageDb.ReportTitle),
-      address: UserService.getString(userMortgageDb.Address), 
-      city: UserService.getString(userMortgageDb.City), 
-      state: UserService.getString(userMortgageDb.State), 
-      zipCode: UserService.getString(userMortgageDb.ZipCode), 
-      originalLoanBalance: UserService.getNumber(userMortgageDb.OriginalLoanBalance),
-      loanBalance: UserService.getNumber(userMortgageDb.LoanBalance),
-      interestRate: UserService.getNumber(userMortgageDb.InterestRate),
-      mortgageInsurance: UserService.getNumber(userMortgageDb.MortgageInsurance),
-      escrow: UserService.getNumber(userMortgageDb.Escrow),
-      createdDate: UserService.getNumber(userMortgageDb.CreatedDate)
-    }
-  }
-
-  static getUserRateEntity = (userRateDB: any): UserRate => {
-    return {
-      id: UserService.getString(userRateDB.Id),    
-      userId: UserService.getString(userRateDB.UserId),
-      rate: UserService.getNumber(userRateDB.Rate), 
-      createdDate: UserService.getNumber(userRateDB.CreatedDate)
-    }
-  }
-
   static getCompanyEntity = (companyDB: any): Company => {
     return {
       id: UserService.getString(companyDB.Id),    
@@ -56,6 +29,15 @@ export default class UserService {
     }
   }
 
+  static getUserSettingEntity = (userSettingDB: any): UserSetting => {
+    return {
+      userId: UserService.getString(userSettingDB.Id),    
+      rate: UserService.getNumber(userSettingDB.Rate),
+      notifcations: UserService.getBool(userSettingDB.Notifications),
+      notifcationType: UserService.getString(userSettingDB.NotificationType), 
+      createdDate: UserService.getNumber(userSettingDB.CreatedDate)
+    }
+  }
 
   static getNumber = (value): number => {
     return (value ? parseFloat(value.N) : 0);
@@ -67,6 +49,10 @@ export default class UserService {
 
   static getImage = (value): string => {
     return (value ? 'https://galilaio-data.s3-us-west-2.amazonaws.com/images/profile/' + value.S : '');
+  }
+
+  static getBool = (value): boolean => {
+    return (value && value.BOOL !== "null" ? value.BOOL : false);
   }
 
 }

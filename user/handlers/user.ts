@@ -1,7 +1,7 @@
 const fetch = require('node-fetch');
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
-import { User, UserProps, UserMortgage, UserRate } from '../entities/user';
+import { User } from '../entities/user';
 import UserService from '../services/user';
 import Auth from '@aws-amplify/auth';
 import Amplify from '@aws-amplify/core';

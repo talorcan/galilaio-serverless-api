@@ -80,40 +80,6 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
-  # user mortgage
-  getUserMortgageByUserId:
-    handler: handler.getUserMortgageByUserId
-    events:
-      - http:
-          path: user/mortgage/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  createUserMortgage:
-    handler: handler.createUserMortgage
-    events:
-      - http:
-          path: user/mortgage
-          method: POST
-          cors: true
-          integration: lambda
-  # user rate
-  createUserRate:
-    handler: handler.createUserRate
-    events:
-      - http:
-          path: user/rate
-          method: POST
-          cors: true
-          integration: lambda
-  getUserRateById:
-    handler: handler.getUserRateById
-    events:
-      - http:
-          path: user/rate/{id}
-          method: GET
-          cors: true
-          integration: lambda
   # user setting
   getUserSettingById:
     handler: handler.getUserSettingById
@@ -137,6 +103,14 @@ functions:
       - http:
           path: user/setting/{id}
           method: PUT
+          cors: true
+          integration: lambda
+  deleteUserSetting:
+    handler: handler.deleteUserSetting
+    events:
+      - http:
+          path: user/setting/{id}
+          method: DELETE
           cors: true
           integration: lambda
   # contact
