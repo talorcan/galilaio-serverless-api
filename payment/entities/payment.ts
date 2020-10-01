@@ -5,6 +5,6 @@ export interface Payment {
   type: string;
   typeId: string;
   chargeId: string;
-  customerId: string;
+  userId: string;
   createdDate: number;
 }

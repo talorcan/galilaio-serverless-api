@@ -10,7 +10,7 @@ export default class PaymentService {
       type: PaymentService.getString(userDB.Type),
       typeId: PaymentService.getString(userDB.TypeId),
       chargeId: PaymentService.getString(userDB.ChargeId),
-      customerId: PaymentService.getString(userDB.CustomerId),
+      userId: PaymentService.getString(userDB.UserId),
       createdDate: PaymentService.getNumber(userDB.CreatedDate)
     }
   }

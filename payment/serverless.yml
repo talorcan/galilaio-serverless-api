@@ -34,32 +34,40 @@ functions:
     handler: handler.createCharge
     events:
       - http:
-        path: payment/charge
-        method: POST
-        cors: true
-        integration: lambda
+          path: payment/charge
+          method: POST
+          cors: true
+          integration: lambda
   refundCharge:
     handler: handler.refundCharge
     events:
       - http:
-        path: payment/refund
-        method: POST
-        cors: true
-        integration: lambda
+          path: payment/refund
+          method: POST
+          cors: true
+          integration: lambda
+  createPayment:
+    handler: handler.createPayment
+    events:
+      - http:
+          path: payment
+          method: POST
+          cors: true
+          integration: lambda
   getPayments:
     handler: handler.getPayments
     events:
       - http:
-        path: payments
-        method: GET
-        cors: true
-        integration: lambda
+          path: payments
+          method: GET
+          cors: true
+          integration: lambda
   getPaymentById:
     handler: handler.getPaymentById
     events:
       - http:
-        path: payment/{id}
-        method: GET
-        cors: true
-        integration: lambda
+          path: payment/{id}
+          method: GET
+          cors: true
+          integration: lambda
     
