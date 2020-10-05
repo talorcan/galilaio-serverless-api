@@ -49,5 +49,6 @@ export interface MessageTemplate {
   name: string;
   description: string;
   rate: number;
+  client: string;
   createdDate: number;
 }

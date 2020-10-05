@@ -21,13 +21,6 @@ export interface Address {
   updatedDate?: number;
 }
 
-export interface UserAddress {
-  id: string;
-  userId: string;
-  addressId: string;
-  createdDate: number;
-}
-
 export interface AddressSetting {
   id: string;
   userId: string;

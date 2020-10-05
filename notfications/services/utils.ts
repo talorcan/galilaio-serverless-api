@@ -16,7 +16,7 @@ export enum DBNames {
 export default class UtilsService {
   
   static getNumber = (value): number => {
-    return (value ? parseFloat(value.N) : 0);
+    return (value && value.N !== "null" ? parseFloat(value.N) : 0);
   }
 
   static getString = (value): string => {

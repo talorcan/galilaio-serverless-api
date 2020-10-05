@@ -53,6 +53,7 @@ export default class MessageService {
       name: UtilsService.getString(messageDB.Name),
       description: UtilsService.getString(messageDB.Description),
       rate: UtilsService.getNumber(messageDB.Rate),
+      client: UtilsService.getString(messageDB.Client),
       createdDate: UtilsService.getNumber(messageDB.CreatedDate)
     }
   }

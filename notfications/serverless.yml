@@ -251,7 +251,7 @@ functions:
     handler: handler.updateMessageTemplate
     events:
       - http:
-          path: message/template
+          path: message/template/{id}
           method: PUT
           cors: true
           integration: lambda

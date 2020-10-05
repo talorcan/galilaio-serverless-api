@@ -67,6 +67,7 @@ export const createMessageTemplate = (event, context, callback) => {
           'Name': { S: data.name },
           'Description': { S: data.description },
           'Rate': { S: (data.rate ? data.rate : '0') },
+          'Client': { S: (data.client ? data.client : 'null') },
           'CreatedDate': { N: new Date().getTime().toString() }
       }
   };
@@ -97,11 +98,15 @@ export const updateMessageTemplate = (event, context, callback) => {
     Key:{
       "Id": { S: id }
     },
-    UpdateExpression: "set Name = :n, Description = :d, Rate = :r",
+    UpdateExpression: "set #Name = :n, Description = :d, Rate = :r, Client = :c",
+    ExpressionAttributeNames: {
+      "#Name": "Name"
+    },
     ExpressionAttributeValues: {
         ":n" : { S: data.name },
         ":d" : { S: data.description },
-        ":r" : { N: data.rate }
+        ":r" : { N: data.rate },
+        ":c" : { S: data.client }
     },
     ReturnValues:"UPDATED_NEW"
   };
