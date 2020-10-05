@@ -40,7 +40,8 @@ export default class CampaignService {
       totalDoNotCall: CampaignService.getNumber(db.TotalDoNotCall),
       totalClicks: CampaignService.getNumber(db.TotalClicks),
       totalOptOuts: CampaignService.getNumber(db.TotalOptOuts),
-      totalNonResponsive: CampaignService.getNumber(db.TotalNonResponsive)
+      totalNonResponsive: CampaignService.getNumber(db.TotalNonResponsive),
+      paymentId: CampaignService.getString(db.PaymentId)
     }
   }
 

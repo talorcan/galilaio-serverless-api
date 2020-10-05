@@ -3,7 +3,8 @@ export enum CampaignStatus {
   complete,
   active,
   archived,
-  deleted
+  deleted,
+  unpaid
 }
 
 export enum CampaignCollaboratorType {
@@ -32,6 +33,7 @@ export interface Campaign {
   totalClicks: number;
   totalOptOuts: number;
   totalNonResponsive: number;
+  paymentId?: string;
 }
 
 export enum CampaignContactStatus {
