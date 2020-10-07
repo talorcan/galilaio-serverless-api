@@ -10,6 +10,10 @@ export const createCharge = (event, context, callback) => {
     callback("POST data required", null);
   }
 
+  if (!data.amount) {
+    callback("Amount required", null);
+  }
+
   if (!data.refId) {
     callback("Ref id required", null);
   }

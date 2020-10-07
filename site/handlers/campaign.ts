@@ -85,7 +85,8 @@ export const createCampaign = (event, context, callback) => {
       'TotalDoNotCall': { N: "0" },
       'TotalClicks': { N: "0" },
       'TotalOptOuts': { N: "0" },
-      'TotalNonResponsive': { N: "0" }
+      'TotalNonResponsive': { N: "0" },
+      'PaymentId': { S: data.paymentId ? data.paymentId : 'null' }
     }
   };
   dynamoDB.putItem(params, (error, res) => {
