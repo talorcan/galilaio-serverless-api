@@ -129,7 +129,7 @@ export default class CampaignService {
         Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr",
+        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr, PaymentId = :p",
         ExpressionAttributeNames: {
           "#Name": "Name",
           "#Type": "Type",
@@ -145,7 +145,8 @@ export default class CampaignService {
           ":tdnc": { N: campaign.totalDoNotCall.toString() },
           ":tcl": { N: campaign.totalClicks.toString() },
           ":too": { N: campaign.totalOptOuts.toString() },
-          ":tnr": { N: campaign.totalNonResponsive.toString() }
+          ":tnr": { N: campaign.totalNonResponsive.toString() },
+          ":p": { S: campaign.paymentId }
         },
         ReturnValues: "UPDATED_NEW"
       }
