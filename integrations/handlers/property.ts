@@ -44,6 +44,7 @@ export const propertyCalculate = (event, context, callback) => {
         });
 
       }).catch((error) => {
+        console.log('error', error);
         callback("Erroring getting property detail", null)
       });
 

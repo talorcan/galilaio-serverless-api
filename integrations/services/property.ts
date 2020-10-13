@@ -92,6 +92,10 @@ export default class PropertyService {
 
   static calculateLoanBalance = (saleDate: string, loanAmount: number): number => {
 
+    if (!loanAmount) {
+      return 0;
+    }
+
     // get months from sale date
     const months = moment().diff(moment(saleDate, 'MM/DD/YYYY'), 'months', false);
 
@@ -190,6 +194,17 @@ export default class PropertyService {
           if (res.data.response.status === "OK") {
             
             const details = res.data.response.data;
+
+            if (!details.FinanceHistory || !details.FinanceHistory.length) {
+              resolve({
+                taxAmount: 0,
+                taxValue: 0,
+                loanAmount: 0,
+                loanType: '',
+                loanDate: ''
+              }) 
+            }
+
             const latestLoan = details.FinanceHistory[0];
 
             let loanAmount = latestLoan['Loan Amount'];
