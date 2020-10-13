@@ -21,6 +21,8 @@ export const propertyCalculate = (event, context, callback) => {
     // get address id
     PropertyService.searchProperty(ttbsid, address, city, state, zip).then((property: SearchPropertyResponse) => {
 
+      console.log('property', property);
+
       // get property details
       PropertyService.getPropertyDetails(ttbsid, property.propertyId, property.stateCode).then((propertyDetail: PropertyDetailsResponse) => {
 
@@ -35,6 +37,9 @@ export const propertyCalculate = (event, context, callback) => {
           callback(null, combined);
 
         }).catch((error) => {
+
+          // if estimate falls, calculate off the last sale price
+
           callback("Erroring getting property estimate", null)
         });
 
@@ -45,7 +50,6 @@ export const propertyCalculate = (event, context, callback) => {
       // get property stats
 
     }).catch((error) => {
-      console.log(error)
       callback("Erroring searching", null)
     });
 

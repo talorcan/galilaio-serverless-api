@@ -44,8 +44,6 @@ export default class PropertyService {
       axios.post(`${process.env.TITLE_TOOLBOX_API}/login.json`, loginData)
         .then((res: any) => {
 
-          console.log('res', res);
-
           if (res.data.response.status === 'OK') {
             resolve(res.data.response.data);
           } else {
@@ -119,6 +117,11 @@ export default class PropertyService {
       address = address.replace("court", "ct");
       address = address.replace("drive", "dr");
       address = address.replace("street", "st");
+      address = address.replace("avenue", "ave");
+      address = address.replace("west", "w");
+      address = address.replace("north", "n");
+      address = address.replace("east", "e");
+      address = address.replace("south", "s");
 
       const searchData = {
         "site_address": address,
@@ -137,6 +140,9 @@ export default class PropertyService {
         .then((res: any) => {
           console.log('searchProperty - res', res.data);
           if (res.data.response.status === "OK" && res.data.response.data) {
+
+            console.log('res.data.response.data', res.data.response.data);
+
             const searchAddressRes = res.data.response.data[0];
             const addressFull = `${searchAddressRes.v_mail_address}, ${searchAddressRes.sa_mail_city}, ${searchAddressRes.sa_mail_state}`;
             const addressRes = {
