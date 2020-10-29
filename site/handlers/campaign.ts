@@ -60,6 +60,18 @@ export const getCampaignById = (event, context, callback) => {
 
 }
 
+export const getCampaignStats = (event, context, callback) => {
+
+  callback(null, {
+    contactSent: 0,
+    ontactClicks: 0,
+    favorites: 0,
+    templates: 0
+  })
+
+}
+
+
 export const createCampaign = (event, context, callback) => {
 
   const data = event.body;

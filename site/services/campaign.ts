@@ -303,7 +303,6 @@ export default class CampaignService {
     try {
       const errors = [];
       const res = [];
-      console.log('start col parsing');
       for (let i = 0; i < output.length; i++) {
         const row = output[i];
 
