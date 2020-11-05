@@ -126,6 +126,7 @@ export default class PropertyService {
       address = address.replace("north", "n");
       address = address.replace("east", "e");
       address = address.replace("south", "s");
+      address = address.replace("boulevard", "blvd");
 
       const searchData = {
         "site_address": address,
