@@ -42,9 +42,13 @@ export enum CampaignContactStatus {
   active,
   clickThrough,
   optOut,
-  nonResponsizve,
-  doNotCall
+  nonResponsive,
+  doNotCall,
+  newMessage,
+  error
 }
+
+// npx create-react-app np-web --template typescript
 
 export interface CampaignContact {
   id: string; 

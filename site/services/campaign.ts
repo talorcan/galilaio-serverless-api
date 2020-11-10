@@ -537,13 +537,23 @@ export default class CampaignService {
 
     return new Promise((resolve, reject) => {
 
+      const updatedContacts: CampaignContact[] = [];
       let phoneNumbers = '';
       // build list
       contacts.map((contact) => {
         const parsedNumber = contact.phoneNumber.trim();
-        if (parsedNumber) {
+        if (parsedNumber && parsedNumber.length >= 10) {
           phoneNumbers += `${parsedNumber},`;
         }
+      });
+
+      // check for valid phone numbers
+      contacts.forEach((contact: CampaignContact) => {
+        contact.status = CampaignContactStatus[CampaignContactStatus.new];
+        if (contact.phoneNumber.length < 10) {
+          contact.status = CampaignContactStatus[CampaignContactStatus.error]
+        }
+        updatedContacts.push(contact);
       });
 
       axios.post(`https://www.dncscrub.com/app/main/rpc/scrub?loginId=${process.env.DNC_KEY}&phoneList=${phoneNumbers}&version=5&output=json`).then((res) => {
@@ -551,23 +561,23 @@ export default class CampaignService {
         // check for do not call status
         let totalDoNotCall = 0;
         res.data.forEach((number: PhoneScrubResponse) => {
-          const contactIndex = findIndex(contacts, { phoneNumber: number.Phone });
+          const contactIndex = findIndex(updatedContacts, { phoneNumber: number.Phone });
           if (number.ResultCode === 'D') {
             totalDoNotCall++;
-            contacts[contactIndex].status = CampaignContactStatus[CampaignContactStatus.doNotCall];
+            updatedContacts[contactIndex].status = CampaignContactStatus[CampaignContactStatus.doNotCall];
           }
         });
 
         resolve({
           error: null,
-          contacts,
+          contacts: updatedContacts,
           totalDoNotCall
         });
 
       }).catch((error) => {
-        reject({
+        resolve({
           error,
-          contacts,
+          contacts: updatedContacts,
           totalDoNotCall: 0
         });
       });
@@ -582,6 +592,10 @@ export default class CampaignService {
 
   static getString = (value): string => {
     return (value && value.S !== "null" ? value.S : '');
+  }
+
+  static isNumeric = (str: any): boolean => {
+    return /^-?\d+$/.test(str);
   }
 
 }

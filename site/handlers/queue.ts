@@ -41,7 +41,7 @@ export const queueCampaignContact = (event, context, callback) => {
               Item: {
                 'Id': { S : uuid() },
                 'CampaignId': { S: campaignId },
-                'FubId': { N: (row.fubId ? row.fubId : '0') },
+                'FubId': { N: (CampaignService.isNumeric(row.fubId) ? row.fubId : '0') },
                 'RefId': { S: (row.refId ? row.refId : 'null') },
                 'FirstName': { S: row.firstName },
                 'MiddleName': { S: (row.middleName ? row.middleName : 'null') },
@@ -54,9 +54,9 @@ export const queueCampaignContact = (event, context, callback) => {
                 'Zip': { S: (row.zip ? row.zip : 'null') },
                 'Agent': { S: (row.agent ? row.agent : 'null') },
                 'Lender': { S: (row.lender ? row.lender : 'null') },
-                'LoanAmount': { N: (row.loanAmount ? row.loanAmount : '0') },
+                'LoanAmount': { N: (CampaignService.isNumeric(row.loanAmount) ? row.loanAmount : '0') },
                 'LoanType': { S: (row.loanType ? row.loanType : 'null') },
-                'HomeValue': { N: (row.homeValue ? row.homeValue : '0') },
+                'HomeValue': { N: (CampaignService.isNumeric(row.homeValue) ? row.homeValue : '0') },
                 'Status': { S: (row.status ? row.status : CampaignContactStatus[CampaignContactStatus.new]) },
                 'CreatedDate': { N: new Date().getTime().toString() }
               }
