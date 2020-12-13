@@ -1,4 +1,5 @@
 const fetch = require('node-fetch');
+const log = require('lambda-log');
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 import { User } from '../entities/user';
@@ -20,6 +21,20 @@ const dynamoDB = new AWS.DynamoDB({
 });
 
 const table = 'GalilaioUser';
+
+export const preSignup = (event, context, callback) => {
+
+  log.options.meta.event = event;
+  log.info('Pre signup hook');
+
+  const metaData = event.request;
+  if (metaData.clientMetadata && metaData.clientMetadata.autoConfirmUser && metaData.clientMetadata.autoConfirmUser === 'true') {
+    event.response.autoConfirmUser = true;
+  }
+
+  callback(null, event);
+
+}
 
 export const getUsers = (event, context, callback) => {
 

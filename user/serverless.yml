@@ -31,6 +31,13 @@ custom:
 functions:
   auth:
     handler: handler.auth
+  # cognito
+  preSignup:
+    handler: handler.preSignup
+    events:
+      - cognitoUserPool:
+          pool: us-west-2_Isb1niR4R
+          trigger: PreSignUp
   # user
   getUsers:
     handler: handler.getUsers
