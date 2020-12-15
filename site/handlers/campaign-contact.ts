@@ -153,7 +153,6 @@ export const queryCampaignContacts = (event, context, callback) => {
       result.Items.forEach((c) => {
         contacts.push(CampaignService.getCampaignContactEntity(c))
       })
-      console.log('result', result);
       callback(null, { 
         results: contacts, 
         lastKey: (result.LastEvaluatedKey ? { 
@@ -301,6 +300,38 @@ export const parseCampaignContacts = (event, context, callback) => {
       };
 
       callback(null, res);
+
+    });
+
+  } catch (error) {
+    console.log('parse error', error);
+    callback(error, null)
+  }
+
+}
+
+export const parseHeadersCampaignContacts = (event, context, callback) => {
+
+  try {
+
+    const parts = event.body.file.file.split(',');
+    const data = new Buffer(parts[1], 'base64').toString();
+
+    parse(data, (err, output) => {
+
+      if (!output) {
+        callback('No data to parse', null);
+      }
+
+      // remove headers
+      let headers = output.splice(0, 1);
+      headers = headers[0];
+
+      if (!headers.length) {
+        callback('No headers found', null);
+      }
+
+      callback(null, headers);
 
     });
 

@@ -278,6 +278,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  parseHeadersCampaignContacts:
+    handler: handler.parseHeadersCampaignContacts
+    events:
+      - http:
+          path: campaign/contacts/parse/headers
+          method: POST
+          cors: true
+          integration: lambda
   importCampaignContacts:
     handler: handler.importCampaignContacts
     events:

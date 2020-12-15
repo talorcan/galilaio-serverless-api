@@ -88,8 +88,6 @@ export const createTeam = (event, context, callback) => {
     callback('Team data required', null);
   }
 
-  console.log('data', data);
-
   const newId = uuid();
   const params = {
     TableName: UtilsService.getDBName(DBNames.GalilaioTeam),

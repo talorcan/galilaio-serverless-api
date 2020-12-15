@@ -129,7 +129,6 @@ export default class TeamService {
           if (error) {
             cb(error, null);
           } else {
-            console.log('result.Item', result.Item)
             if (!result.Item) {
               cb(null, null);
             } else {

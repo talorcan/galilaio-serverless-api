@@ -300,6 +300,7 @@ export default class CampaignService {
 
 
   static parseContactImport = (cols: any, output: any, headers: string[]) => {
+
     try {
       const errors = [];
       const res = [];
@@ -308,7 +309,7 @@ export default class CampaignService {
 
         const result: any = {};
         for (const col of cols) {
-          if (col.name === 'phoneNumber') {
+          if (col.supportedColumn === 'phoneNumber') {
             let numberFomatted = row[col.index].trim();
 
             if (!numberFomatted) {
@@ -323,8 +324,8 @@ export default class CampaignService {
                 numberFomatted = numberFomatted.replace('+', '+1');
               }
             }
-            result[col.name] = numberFomatted;
-          } else if (col.name === 'firstName') {
+            result[col.supportedColumn] = numberFomatted;
+          } else if (col.supportedColumn === 'firstName') {
             let firstName = row[col.index].trim();
 
             if (!firstName) {
@@ -332,8 +333,8 @@ export default class CampaignService {
               result.errors = !result.errors ? [] : result.errors;
               result.errors.push('Empty first name');
             }
-            result[col.name] = firstName;
-          } else if (col.name === 'lastName') {
+            result[col.supportedColumn] = firstName;
+          } else if (col.supportedColumn === 'lastName') {
             let lastName = row[col.index].trim();
 
             if (!lastName) {
@@ -341,9 +342,9 @@ export default class CampaignService {
               result.errors = !result.errors ? [] : result.errors;
               result.errors.push('Empty last name');
             }
-            result[col.name] = lastName;
-          } else {
-            result[col.name] = row[col.index].trim();
+            result[col.supportedColumn] = lastName;
+          } else if (col.index !== -1) {
+            result[col.supportedColumn] = row[col.index].trim();
           }
         }
         
