@@ -62,6 +62,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getPaymentsByUserId:
+    handler: handler.getPaymentsByUserId
+    events:
+      - http:
+          path: payments/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
   getPaymentById:
     handler: handler.getPaymentById
     events:

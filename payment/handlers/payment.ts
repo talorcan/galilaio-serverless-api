@@ -56,6 +56,38 @@ export const getPayments = (event, context, callback) => {
 
 }
 
+export const getPaymentsByUserId = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Campaign ID required');
+  }
+
+  const paramsImages = {
+    TableName: table,
+    IndexName: 'UserId-index',
+    ExpressionAttributeValues: { ":u": { S: id } },
+    KeyConditionExpression: "UserId = :u"
+  };
+  dynamoDB.query(paramsImages, (error: any, result: any) => {
+
+    if (error) {
+      callback(error, null);
+    } else {
+      let payments: Payment[] = [];
+      result.Items.forEach((payment) => {
+        payments.push(PaymentService.getPaymentEntity(payment))
+      })
+      callback(null, payments);
+    }
+
+  });
+
+}
+
+
+
+
 export const getPaymentById = (event, context, callback) => {
 
   const id = event.path.id;
