@@ -39,3 +39,15 @@ export interface TeamUser {
   meta: string;
   createdDate: number;
 }
+
+export interface Collaborator {
+  id: string;
+  name: string;
+  type: string;
+}
+
+export enum CollaboratorType {
+  individual,
+  team,
+  branch
+}

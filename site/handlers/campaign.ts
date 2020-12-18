@@ -71,7 +71,6 @@ export const getCampaignStats = (event, context, callback) => {
 
 }
 
-
 export const createCampaign = (event, context, callback) => {
 
   const data = event.body;

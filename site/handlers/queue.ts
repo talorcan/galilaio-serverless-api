@@ -134,11 +134,9 @@ export const queueCampaign = (event, context, callback) => {
     const campaignId = messageBody.id;
     const data = messageBody.data;
 
-    console.log('queueCampaign - messageName', messageName);
-
     if (messageName === 'AddCollaborator') {
 
-      CampaignService.createCampaignCollaborator(data).then((res) => {
+      CampaignService.createCampaignCollaborator(campaignId, data).then((res) => {
         callback(null, res);
       }).catch((error) => {
         callback(error, null);

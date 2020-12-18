@@ -5,6 +5,7 @@ import { findIndex } from 'lodash';
 import { v1 as uuid } from 'uuid';
 // entities
 import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, CampaignCollaborator, CampaignCollaboratorPost } from '../entities/campaign';
+import { Collaborator, TeamUser } from '../entities/team';
 import TeamService from './team';
 // services
 import UtilsService, { SQSNames, DBNames } from '../services/utils';
@@ -370,21 +371,32 @@ export default class CampaignService {
     }
   }
 
-  static getCollaboratorUsers = (campaignId, collaborators: CampaignCollaboratorPost[]): Promise<any> => {
+  static getCollaboratorUsers = (campaignId, collaborators: CampaignCollaboratorPost[]): Promise<Collaborator[]> => {
 
     return new Promise((resolve, reject) => {
 
-      async.map(collaborators, (collaborator, cb) => {
+      async.map(collaborators, (collaborator: Collaborator, cb) => {
 
         if (collaborator.type === 'individual') {
           cb(null, [{
-            campaignId,
-            userId: collaborator.id
+            id: collaborator.id,
+            name: collaborator.name,
+            type: collaborator.type
           }]);
         } else if (collaborator.type === 'team' || collaborator.type === 'branch') {
           // get all users on team
-          TeamService.getUsersByTeamId(collaborator.id).then((res) => {
-            cb(null, res);
+          TeamService.getUsersByTeamId(campaignId).then((res: TeamUser[]) => {
+
+            const collaboratorsFromTeams: Collaborator[] = [];
+            res.forEach((teamUser: TeamUser) => {
+              collaboratorsFromTeams.push({
+                id: teamUser.id,
+                name: teamUser.name,
+                type: 'individual'
+              });
+            })
+
+            cb(null, collaboratorsFromTeams);
           }).catch((err) => {
             cb(err, []);
           });
@@ -400,12 +412,12 @@ export default class CampaignService {
         } else {
 
           // flatten arrays
-          let allUsers = [];
+          let allCollaborators = [];
           results.forEach((res) => {
-            allUsers = allUsers.concat(res);
+            allCollaborators = allCollaborators.concat(res);
           })
 
-          resolve(allUsers);
+          resolve(allCollaborators);
         }
       });
 
@@ -414,18 +426,17 @@ export default class CampaignService {
 
   }
 
-  static sendCollaboratorMessage = (campaignId, body) => {
+  static sendCollaboratorMessage = (campaignId: string, collaborators: Collaborator[]) => {
 
     return new Promise((resolve, reject) => {
 
+      CampaignService.getCollaboratorUsers(campaignId, collaborators).then((collaboratorsExpanded: Collaborator[]) => {
 
-      CampaignService.getCollaboratorUsers(campaignId, body).then((users) => {
-
-        async.map(users, (user, cb) => {
+        async.map(collaboratorsExpanded, (collaborator, cb) => {
 
           const data = {
-            campaignId,
-            data: user
+            id: campaignId,
+            data: collaborator
           };
 
           const params = {
@@ -464,7 +475,7 @@ export default class CampaignService {
 
   }
 
-  static createCampaignCollaborator = (collaborator: any) => {
+  static createCampaignCollaborator = (campaignId: string, collaborator: Collaborator) => {
 
     return new Promise((resolve, reject) => {
 
@@ -473,8 +484,8 @@ export default class CampaignService {
         TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
         Item: {
           'Id': { S: newId },
-          'CampaignId': { S: collaborator.campaignId },
-          'UserId': { S: collaborator.userId },
+          'CampaignId': { S: campaignId },
+          'UserId': { S: collaborator.id },
           'CreatedDate': { N: new Date().getTime().toString() }
         }
       };
