@@ -234,9 +234,15 @@ export default class CampaignService {
             } else {
               if (status) {
                 const filtered = results.filter(f => f.status === status);
-                resolve(results);
+                resolve({
+                  results: filtered,
+                  lastKey: null
+                });
               } else {
-                resolve(results);
+                resolve({
+                  results: results,
+                  lastKey: null
+                });
               }
             }
 
@@ -249,7 +255,7 @@ export default class CampaignService {
 
   }
 
-  static getCampaigns = (status: string) => {
+  static getCampaigns = (status: string, limit?: number) => {
 
     return new Promise((resolve, reject) => {
 
@@ -263,6 +269,7 @@ export default class CampaignService {
           ExpressionAttributeNames: {
             "#Status": "Status"
           },
+          Limit: limit ? limit : 50
         };
         dynamoDB.query(params, (error, result) => {
           if (error) {
@@ -272,7 +279,13 @@ export default class CampaignService {
             result.Items.forEach((c) => {
               campaigns.push(CampaignService.getCampaignEntity(c))
             })
-            resolve(campaigns);
+            resolve({
+              results: campaigns, 
+              lastKey: (result.LastEvaluatedKey ? { 
+                keyId: result.LastEvaluatedKey.Id.S, 
+                keyStatus: result.LastEvaluatedKey.Status.S
+              } : null) 
+            });
           }
         });
 
@@ -289,7 +302,13 @@ export default class CampaignService {
             result.Items.forEach((c) => {
               campaigns.push(CampaignService.getCampaignEntity(c))
             })
-            resolve(campaigns);
+            resolve({
+              results: campaigns, 
+              lastKey: (result.LastEvaluatedKey ? { 
+                keyId: result.LastEvaluatedKey.Id.S, 
+                keyStatus: result.LastEvaluatedKey.Status.S
+              } : null) 
+            });
           }
         });
 
@@ -553,7 +572,7 @@ export default class CampaignService {
       let phoneNumbers = '';
       // build list
       contacts.map((contact) => {
-        const parsedNumber = contact.phoneNumber.trim();
+        const parsedNumber = contact.phoneNumber ? contact.phoneNumber.trim() : null;
         if (parsedNumber && parsedNumber.length >= 10) {
           phoneNumbers += `${parsedNumber},`;
         }

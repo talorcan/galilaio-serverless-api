@@ -144,7 +144,7 @@ export const queryCampaignContacts = (event, context, callback) => {
       Status: { S: query.keyStatus }
     }
   }
-
+  
   dynamoDB.query(params, (error, result) => {
     if (error) {
       callback(error, null);

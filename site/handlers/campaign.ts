@@ -25,24 +25,24 @@ export const getCampaigns = (event, context, callback) => {
 
   // filters
   const status = query.status ? query.status : '';
-  
+
   console.log('principalId', principalId);
 
   // get campaigns by userid
   if (AuthService.hasRole(event, ['admin', 'superadmin'])) {
-    CampaignService.getCampaigns(status).then((campaigns) => {
-      callback(null, campaigns);
+    CampaignService.getCampaigns(status).then((results) => {
+      callback(null, results);
     }).catch((error) => {
       callback(error, null);
     });
   } else {
-    CampaignService.getCampaignsByUserId(principalId, status).then((campaigns) => {
-      callback(null, campaigns);
+    CampaignService.getCampaignsByUserId(principalId, status).then((results) => {
+      callback(null, results);
     }).catch((error) => {
       callback(error, null);
     });
   }
-  
+
 }
 
 export const getCampaignById = (event, context, callback) => {
@@ -62,11 +62,163 @@ export const getCampaignById = (event, context, callback) => {
 
 export const getCampaignStats = (event, context, callback) => {
 
-  callback(null, {
-    contactSent: 0,
-    ontactClicks: 0,
-    favorites: 0,
-    templates: 0
+  const id = event.path.id;
+
+  if (!id) {
+    callback('Campaign ID required');
+  }
+
+  const statusParams: AWS.DynamoDB.Types.QueryInput = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+    IndexName: 'CampaignId-Status-index',
+    ExpressionAttributeNames: {
+      "#Status": "Status"
+    },
+    KeyConditionExpression: "#Status = :s and CampaignId = :i",
+    Select: "COUNT"
+  }; 
+
+  const promises = [
+    new Promise((resolve, reject) => {
+      // total
+      const campaignTotalParams: AWS.DynamoDB.Types.QueryInput = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+        IndexName: 'CampaignId-index',
+        ExpressionAttributeValues: { ":i": { S: id } },
+        KeyConditionExpression: "CampaignId = :i",
+        Select: "COUNT",
+      };
+      dynamoDB.query(campaignTotalParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ total: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalNew
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'new' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalNew: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalSent
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'sent' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalSent: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalActive
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'active' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalActive: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalDoNotCalls
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'doNotCall' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalDoNotCalls: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalOptOuts
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'optOut' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalOptOuts: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalClickThroughs
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'clickThrough' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalClickThroughs: result });
+        }
+      });
+
+    }),
+    new Promise((resolve, reject) => {
+      // totalNonResponsive
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'nonResponsive' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalNonResponsive: result });
+        }
+      });
+
+    })
+  ];
+
+  Promise.all(promises).then((res: any) => {
+
+    console.log(res);
+
+    callback(null, {
+      total: res[0].total.Count,
+      totalNew: res[1].totalNew.Count,
+      totalSent: res[2].totalSent.Count,
+      totalActive: res[3].totalActive.Count,
+      totalDoNotCalls: res[4].totalDoNotCalls.Count,
+      totalOptOuts: res[5].totalOptOuts.Count,
+      totalClickThroughs: res[6].totalClickThroughs.Count,
+      totalNonResponsive: res[7].totalNonResponsive.Count
+    })
+
   })
 
 }
@@ -130,7 +282,7 @@ export const deleteCampaign = (event, context, callback) => {
   }
 
   const params = {
-    Key: { 'Id': { S: id } }, 
+    Key: { 'Id': { S: id } },
     TableName: UtilsService.getDBName(DBNames.GalilaioCampaign)
   };
   dynamoDB.deleteItem(params, (err, data) => {
