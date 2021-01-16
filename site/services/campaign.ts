@@ -93,7 +93,7 @@ export default class CampaignService {
         if (error) {
           reject(error);
         } else {
-          resolve(CampaignService.getCampaignEntity(result.Item));
+          resolve(result.Item ? CampaignService.getCampaignEntity(result.Item) : null);
         }
       });
 
@@ -232,15 +232,18 @@ export default class CampaignService {
             if (error) {
               reject(error);
             } else {
+              
+              let filtered = results.filter(f => f !== null);
+
               if (status) {
-                const filtered = results.filter(f => f.status === status);
+                filtered = filtered.filter(f => f.status === status);
                 resolve({
                   results: filtered,
                   lastKey: null
                 });
               } else {
                 resolve({
-                  results: results,
+                  results: filtered,
                   lastKey: null
                 });
               }
