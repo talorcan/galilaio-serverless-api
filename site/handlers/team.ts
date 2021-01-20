@@ -271,7 +271,7 @@ export const getTeamUsersByUserId = (event, context, callback) => {
 
       let teamUsers: TeamUser[] = [];
       result.Items.forEach((teamUser) => {
-        teamUsers.push(TeamService.getTeamUserEntity(teamUser))
+        teamUsers.push(TeamService.getTeamUserEntity(teamUser));
       });
 
       TeamService.getUsersByTeamUsers(teamUsers).then((teamUsersRes) => {

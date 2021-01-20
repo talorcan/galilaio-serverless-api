@@ -100,12 +100,17 @@ export default class TeamService {
 
           const teamUsersRes = [];
           res.forEach((team: TeamUser[]) => {
-            team.forEach((teamUser) => {
-              teamUsersRes.push(TeamService.getTeamUserEntity(teamUser));
+            team.forEach((teamUser: any) => {
+              // console.log('teamUser', teamUser);
+              // const found = teamUsers.find(tu => tu.userId === teamUser.UserId.S);
+              // console.log('found', found);
+              // if (!found) {
+                teamUsersRes.push(TeamService.getTeamUserEntity(teamUser));
+              // }
             });
           });
 
-          resolve(uniqBy(teamUsersRes, 'id'));
+          resolve(uniqBy(teamUsersRes, 'userId'));
 
         }
         
