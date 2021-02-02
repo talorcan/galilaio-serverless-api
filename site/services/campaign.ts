@@ -40,6 +40,7 @@ export default class CampaignService {
       totalSent: CampaignService.getNumber(db.TotalSent),
       totalDoNotCall: CampaignService.getNumber(db.TotalDoNotCall),
       totalClicks: CampaignService.getNumber(db.TotalClicks),
+      totalActive: CampaignService.getNumber(db.TotalActive),
       totalOptOuts: CampaignService.getNumber(db.TotalOptOuts),
       totalNonResponsive: CampaignService.getNumber(db.TotalNonResponsive),
       paymentId: CampaignService.getString(db.PaymentId)
@@ -50,6 +51,7 @@ export default class CampaignService {
     return {
       id: CampaignService.getString(db.Id),
       campaignId: CampaignService.getString(db.CampaignId),
+      campaignName: CampaignService.getString(db.campaignName),
       fubId: CampaignService.getNumber(db.FubId),
       refId: CampaignService.getString(db.RefId),
       firstName: CampaignService.getString(db.FirstName),
@@ -109,7 +111,7 @@ export default class CampaignService {
 
       // get campaign
       const campaign = await CampaignService.getCampaignById(campaignId);
-      
+
       // update stat value
       campaign[statName] = campaign[statName] + value;
 
@@ -118,6 +120,34 @@ export default class CampaignService {
     } catch (error) {
       return error;
     }
+
+  }
+
+  static updateAllCampaigns = (campaigns: Campaign[], newStatus: string) => {
+
+    return new Promise((resolve, reject) => {
+
+      async.map(campaigns, (campaign: Campaign, cb) => {
+
+        const updateCampaign = campaign;
+        updateCampaign.status = newStatus;
+        CampaignService.updateCampaign(updateCampaign).then((res) => {
+          cb(null, res);
+        }).catch((error) => {
+          cb(error, null);
+        })
+
+      }, (errorAsync, results: any) => {
+
+        if (errorAsync) {
+          reject(errorAsync);
+        } else {
+          resolve(results);
+        }
+
+      });
+
+    });
 
   }
 
@@ -130,7 +160,7 @@ export default class CampaignService {
         Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalOptOuts = :too, TotalNonResponsive = :tnr, PaymentId = :p",
+        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalActive = :ta, TotalOptOuts = :too, TotalNonResponsive = :tnr, PaymentId = :p",
         ExpressionAttributeNames: {
           "#Name": "Name",
           "#Type": "Type",
@@ -145,6 +175,7 @@ export default class CampaignService {
           ":ts": { N: campaign.totalSent.toString() },
           ":tdnc": { N: campaign.totalDoNotCall.toString() },
           ":tcl": { N: campaign.totalClicks.toString() },
+          ":ta": { N: campaign.totalActive ? campaign.totalActive.toString() : "0" },
           ":too": { N: campaign.totalOptOuts.toString() },
           ":tnr": { N: campaign.totalNonResponsive.toString() },
           ":p": { S: campaign.paymentId }
@@ -232,7 +263,7 @@ export default class CampaignService {
             if (error) {
               reject(error);
             } else {
-              
+
               let filtered = results.filter(f => f !== null);
 
               if (status) {
@@ -283,11 +314,11 @@ export default class CampaignService {
               campaigns.push(CampaignService.getCampaignEntity(c))
             })
             resolve({
-              results: campaigns, 
-              lastKey: (result.LastEvaluatedKey ? { 
-                keyId: result.LastEvaluatedKey.Id.S, 
+              results: campaigns,
+              lastKey: (result.LastEvaluatedKey ? {
+                keyId: result.LastEvaluatedKey.Id.S,
                 keyStatus: result.LastEvaluatedKey.Status.S
-              } : null) 
+              } : null)
             });
           }
         });
@@ -306,11 +337,11 @@ export default class CampaignService {
               campaigns.push(CampaignService.getCampaignEntity(c))
             })
             resolve({
-              results: campaigns, 
-              lastKey: (result.LastEvaluatedKey ? { 
-                keyId: result.LastEvaluatedKey.Id.S, 
+              results: campaigns,
+              lastKey: (result.LastEvaluatedKey ? {
+                keyId: result.LastEvaluatedKey.Id.S,
                 keyStatus: result.LastEvaluatedKey.Status.S
-              } : null) 
+              } : null)
             });
           }
         });
@@ -370,7 +401,7 @@ export default class CampaignService {
             result[col.supportedColumn] = row[col.index].trim();
           }
         }
-        
+
         if (result.status === 'error') {
           errors.push(result);
         } else {
@@ -379,7 +410,7 @@ export default class CampaignService {
         }
 
       }
-      
+
       return {
         results: res,
         errors: errors
@@ -523,7 +554,7 @@ export default class CampaignService {
 
   }
 
-  static sendContactMessages = (campaignId, chunks) => {
+  static sendContactMessages = (campaignId, campaignName, chunks) => {
 
     return new Promise((resolve, reject) => {
 
@@ -531,6 +562,7 @@ export default class CampaignService {
 
         const data = {
           campaignId,
+          campaignName,
           data: chunk
         };
 

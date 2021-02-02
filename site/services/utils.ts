@@ -20,6 +20,8 @@ export default class UtilsService {
       
       const env = process.env.ENVIRONMENT;
 
+      console.log('queue env', env);
+
       if (env === 'dev') {
         return url + '-dev';
       }
@@ -32,7 +34,7 @@ export default class UtilsService {
       
       const env = process.env.ENVIRONMENT;
 
-      console.log('env', env);
+      console.log('db env', env);
 
       if (env === 'dev') {
         return name + 'Dev';

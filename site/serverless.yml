@@ -39,6 +39,7 @@ custom:
       - M_CLOUDFRONT
       - M_SQS_URL
       - DNC_KEY
+      - ELASTIC_SEARCH_URL
 
 functions:
   auth:
@@ -163,6 +164,14 @@ functions:
           cors: true
           integration: lambda
   # campaigns
+  updateAllCampaigns:
+    handler: handler.updateAllCampaigns
+    events:
+      - http:
+          path: campaigns/update
+          method: GET
+          cors: true
+          integration: lambda
   getCampaigns:
     handler: handler.getCampaigns
     events:
@@ -299,6 +308,56 @@ functions:
     events:
       - http:
           path: campaign/contacts/scrub
+          method: POST
+          cors: true
+          integration: lambda
+  # campaigns es
+  campaignStream:
+    handler: handler.campaignStream
+    events:
+      - stream:
+          arn: arn:aws:dynamodb:us-west-2:184417857087:table/GalilaioCampaign/stream/2021-01-28T20:39:38.882
+          batchSize: 100
+          startingPosition: LATEST
+          enabled: true
+  campaignQuery:
+    handler: handler.campaignQuery
+    events:
+      - http:
+          path: campaigns/_search
+          method: GET
+          cors: true
+          integration: lambda
+  campaignQueryPost:
+    handler: handler.campaignQueryPost
+    events:
+      - http:
+          path: campaigns/_search
+          method: POST
+          cors: true
+          integration: lambda
+  # campaigns contact es
+  campaignContactStream:
+    handler: handler.campaignContactStream
+    events:
+      - stream:
+          arn: arn:aws:dynamodb:us-west-2:184417857087:table/GalilaioCampaignContact/stream/2021-01-29T17:12:00.809
+          batchSize: 100
+          startingPosition: LATEST
+          enabled: true
+  campaignContactQuery:
+    handler: handler.campaignContactQuery
+    events:
+      - http:
+          path: campaign/contacts/_search
+          method: GET
+          cors: true
+          integration: lambda
+  campaignContactQueryPost:
+    handler: handler.campaignContactQueryPost
+    events:
+      - http:
+          path: campaign/contacts/_search
           method: POST
           cors: true
           integration: lambda

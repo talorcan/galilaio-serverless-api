@@ -13,6 +13,26 @@ const dynamoDB = new AWS.DynamoDB({
   secretAccessKey: process.env.M_AWS_SECRET
 });
 
+export const updateAllCampaigns = (event, context, callback) => {
+
+  const query = event.query;
+  const status = query.status ? query.status : 'active';
+  const newStatus = query.newStatus ? query.newStatus : 'archived';
+
+  CampaignService.getCampaigns(status, 100).then((campaignRes: any) => {
+    
+    CampaignService.updateAllCampaigns(campaignRes.results, newStatus).then((results) => {
+      callback(null, results);
+    }).catch((error) => {
+      callback(error, null);
+    });
+
+  }).catch((getError) => {
+    callback(getError, null);
+  });
+
+}
+
 export const getCampaigns = (event, context, callback) => {
 
   // check role
@@ -247,6 +267,7 @@ export const createCampaign = (event, context, callback) => {
       'TotalSent': { N: "0" },
       'TotalDoNotCall': { N: "0" },
       'TotalClicks': { N: "0" },
+      'TotalActive': { N: "0" },
       'TotalOptOuts': { N: "0" },
       'TotalNonResponsive': { N: "0" },
       'PaymentId': { S: data.paymentId ? data.paymentId : 'null' }

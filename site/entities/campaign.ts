@@ -31,6 +31,7 @@ export interface Campaign {
   totalSent: number;
   totalDoNotCall: number;
   totalClicks: number;
+  totalActive: number;
   totalOptOuts: number;
   totalNonResponsive: number;
   paymentId?: string;
@@ -53,6 +54,7 @@ export enum CampaignContactStatus {
 export interface CampaignContact {
   id: string; 
   campaignId: string;
+  campaignName: string;
   fubId: number;
   refId: string;
   firstName: string; 

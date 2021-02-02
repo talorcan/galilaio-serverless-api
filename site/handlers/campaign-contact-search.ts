@@ -1,0 +1,78 @@
+import axios from 'axios';
+
+import CampaignService from '../services/campaign';
+
+export const campaignContactStream = async (event, context) => {
+
+    const url = `${process.env.ELASTIC_SEARCH_URL}/campaign-contacts/contact/`;
+
+    let count = 0;
+    for (const record of event.Records) {
+        console.log(record.eventID);
+        console.log(record.eventName);
+        
+        const id = record.dynamodb.Keys.Id.S;
+        if (record.eventName == 'REMOVE') {
+            await axios.delete(url + id);
+            return 'Item removed'
+        } else {
+
+            const document = record.dynamodb.NewImage;
+            console.log('DB document', document);
+
+            const newCampaign = CampaignService.getCampaignContactEntity(document);
+
+            console.log('New DB document', newCampaign)
+            await axios.put(url + id, newCampaign)
+        }
+        count += 1;
+    }
+
+    return `Successfully processed ${count} records.`;
+
+}
+
+/*
+q=type:heartRate&sort=createdDate:desc
+q=type:(heartRate OR gyroscope)&sort=createdDate:desc
+q=type:in heart
+*/
+export const campaignContactQuery = async (event, context) => {
+
+    const query = event.query;
+    const url = `${process.env.VITAL_ES}/campaign-contacts/contact/_search`;
+
+    if (!query.q) {
+        return { error: 'Search query required' };
+    }
+
+    const searchRes = await axios.get(`${url}?q=${query.q}`);
+
+    return searchRes.data;
+}
+
+/*
+{
+    "query": {
+        "multi_match": {
+            "query": "",
+            "fields": ["id", "type"]
+        }
+    },
+    "_source": ["id", "type", "createdDate"]
+}
+*/
+export const campaignContactQueryPost = async (event, context) => {
+
+    const data = event.body;
+    const url = `${process.env.VITAL_ES}/campaign-contacts/contact/_search`;
+
+    if (!data) {
+        return { error: 'Search body required' };
+    }
+    
+    const searchRes = await axios.post(url, data);
+
+    return searchRes.data;
+
+}

@@ -27,6 +27,7 @@ export const queueCampaignContact = (event, context, callback) => {
     if (messageName === 'ImportCampaignContacts') { 
 
       const campaignId = messageBody.campaignId;
+      const campaignName = messageBody.campaignName || 'null';
 
       // run through dncscrub
       CampaignService.scrubNumbers(data).then((scrubRes) => {
@@ -41,6 +42,7 @@ export const queueCampaignContact = (event, context, callback) => {
               Item: {
                 'Id': { S : uuid() },
                 'CampaignId': { S: campaignId },
+                'CampaignName': { S: campaignName },
                 'FubId': { N: (CampaignService.isNumeric(row.fubId) ? row.fubId : '0') },
                 'RefId': { S: (row.refId ? row.refId : 'null') },
                 'FirstName': { S: row.firstName },
