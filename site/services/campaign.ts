@@ -556,6 +556,9 @@ export default class CampaignService {
 
   static sendContactMessages = (campaignId, campaignName, chunks) => {
 
+    console.log('sendContactMessages: chunks - ', chunks.length);
+
+    let counter = 0;  
     return new Promise((resolve, reject) => {
 
       async.map(chunks, (chunk, cb) => {
@@ -578,10 +581,14 @@ export default class CampaignService {
           }
         };
 
+        console.log('sendContactMessages: message - ', params);
+
         sqs.sendMessage(params, (err, res) => {
           if (err) {
             cb(err, null);
           } else {
+            counter++;
+            console.log('sendContactMessages: chunk sent - ', counter);
             cb(null, res);
           }
         });
