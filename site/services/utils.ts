@@ -10,7 +10,8 @@ export enum DBNames {
   GalilaioCampaignContact = "GalilaioCampaignContact",
   GalilaioCampaignCollaborator = "GalilaioCampaignCollaborator",
   GalilaioTeam = "GalilaioTeam",
-  GalilaioTeamUser = "GalilaioTeamUser"
+  GalilaioTeamUser = "GalilaioTeamUser",
+  GalilaioStat = "GalilaioStat"
 }
 
 export default class UtilsService {

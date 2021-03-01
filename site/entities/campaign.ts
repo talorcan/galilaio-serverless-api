@@ -1,10 +1,11 @@
 export enum CampaignStatus {
   new,
-  complete,
+  started,
   active,
   archived,
   deleted,
-  unpaid
+  unpaid,
+  error
 }
 
 export enum CampaignCollaboratorType {
@@ -72,6 +73,7 @@ export interface CampaignContact {
   loanType: string;
   homeValue: number;
   status: string;
+  sentDate?: string;
   createdDate: number;
 }
 
@@ -105,6 +107,15 @@ export interface CampaignCollaborator{
 export interface CampaignCollaboratorPost{
   id: string;
   type: string;
+}
+
+export interface MessageTemplate {
+  id: string;
+  name: string;
+  description: string;
+  rate: number;
+  client: string;
+  createdDate: number;
 }
 
 /*

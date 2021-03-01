@@ -40,6 +40,7 @@ custom:
       - M_SQS_URL
       - DNC_KEY
       - ELASTIC_SEARCH_URL
+      - API_NOTIFICATION
 
 functions:
   auth:
@@ -48,15 +49,21 @@ functions:
   queueCampaignContact:
      handler: handler.queueCampaignContact
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
+      - sqs: 
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-dev
+          batchSize: 1
   queueCampaign:
      handler: handler.queueCampaign
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
+      - sqs: 
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-dev
+          batchSize: 1
   queueTeam:
      handler: handler.queueTeam
      events:
-      - sqs: arn:aws:sqs:us-west-2:184417857087:qalilaio-team
+      - sqs: 
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-team-dev
+          batchSize: 1
   # team
   getTeams:
     handler: handler.getTeams
@@ -300,6 +307,14 @@ functions:
     events:
       - http:
           path: campaign/contacts/import
+          method: POST
+          cors: true
+          integration: lambda
+  sendCampaignContacts:
+    handler: handler.sendCampaignContacts
+    events:
+      - http:
+          path: campaign/contact/send
           method: POST
           cors: true
           integration: lambda

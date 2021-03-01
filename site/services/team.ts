@@ -3,6 +3,8 @@ import * as AWS from 'aws-sdk';
 import { uniqBy } from 'lodash';
 // entities
 import { Team, TeamUser } from '../entities/team';
+// services 
+import UtilsService, { DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -51,7 +53,7 @@ export default class TeamService {
     return new Promise((resolve, reject) => {
     
         const paramsImages = {
-          TableName: 'GalilaioTeamUser',
+          TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
           IndexName: 'TeamId-index',
           ExpressionAttributeValues: { ":t": { S: teamId }}, 
           KeyConditionExpression: "TeamId = :t"
@@ -79,7 +81,7 @@ export default class TeamService {
       async.map(teamUsers, (team, cb) => {
 
         const paramsTeamUser = {
-          TableName: 'GalilaioTeamUser',
+          TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
           IndexName: 'TeamId-index',
           ExpressionAttributeValues: { ":t": { S: team.teamId }}, 
           KeyConditionExpression: "TeamId = :t"
@@ -127,7 +129,7 @@ export default class TeamService {
       async.map(teamUsers, (team: TeamUser, cb) => {
 
         const params = {
-          TableName: 'GalilaioTeam',
+          TableName: UtilsService.getDBName(DBNames.GalilaioTeam),
           Key: { 'Id': { S: team.teamId } }
         };
         dynamoDB.getItem(params, (error, result) => {

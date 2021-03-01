@@ -6,6 +6,8 @@ import * as moment from 'moment';
 import { CampaignContact } from '../entities/campaign';
 // serives
 import CampaignService from '../services/campaign';
+import CampaignContactService from '../services/campaign-contact';
+import QueueService from '../services/queue';
 import UtilsService, { SQSNames, DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
@@ -58,7 +60,7 @@ export const getCampaignContacts = (event, context, callback) => {
       } else {
         let contacts: CampaignContact[] = [];
         result.Items.forEach((c) => {
-          contacts.push(CampaignService.getCampaignContactEntity(c))
+          contacts.push(CampaignContactService.getCampaignContactEntity(c))
         })
         callback(null, { 
           results: contacts, 
@@ -97,7 +99,7 @@ export const getCampaignContacts = (event, context, callback) => {
       } else {
         let contacts: CampaignContact[] = [];
         result.Items.forEach((c) => {
-          contacts.push(CampaignService.getCampaignContactEntity(c))
+          contacts.push(CampaignContactService.getCampaignContactEntity(c))
         })
         callback(null, { results: contacts, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S, campaignId: result.LastEvaluatedKey.CampaignId.S } : null) });
       }
@@ -151,7 +153,7 @@ export const queryCampaignContacts = (event, context, callback) => {
     } else {
       let contacts: CampaignContact[] = [];
       result.Items.forEach((c) => {
-        contacts.push(CampaignService.getCampaignContactEntity(c))
+        contacts.push(CampaignContactService.getCampaignContactEntity(c))
       })
       callback(null, { 
         results: contacts, 
@@ -163,58 +165,6 @@ export const queryCampaignContacts = (event, context, callback) => {
       });
     }
   });
-
-
-  // let createdDate = moment().subtract(1, 'year').valueOf();
-  
-  // if (!query.limit) {
-  //   callback('Limit required');
-  // }
-
-  // if (query.limit > 500) {
-  //   callback('Limit to high');
-  // }
-
-  // if (!query.status) {
-  //   callback('Status required');
-  // }
-
-  // if (query.startDate) {
-  //   createdDate = query.startDate;
-  // }
-
-  // const scanParams: AWS.DynamoDB.Types.ScanInput = {
-  //   TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
-  //   FilterExpression: "#Status = :s and CreatedDate >= :cd",
-  //   ExpressionAttributeNames: {
-  //     "#Status": "Status"
-  //   },
-  //   ExpressionAttributeValues: {
-  //     ":s": { S: query.status },
-  //     ":cd": { N: query.startDate.toString() }
-  //   },
-  //   // Limit: query.limit
-  // };
-
-  // console.log(scanParams);
-
-  // if (query.id) {
-  //   scanParams.ExclusiveStartKey = {
-  //     Id: { S: query.id }
-  //   }
-  // }
-
-  // dynamoDB.scan(scanParams, (error, result) => {
-  //   if (error) {
-  //     callback(error, null);
-  //   } else {
-  //     let contacts: CampaignContact[] = [];
-  //     result.Items.forEach((c) => {
-  //       contacts.push(CampaignService.getCampaignContactEntity(c))
-  //     })
-  //     callback(null, { results: contacts, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S } : null) });
-  //   }
-  // });
 
 }
 
@@ -279,7 +229,7 @@ export const parseCampaignContacts = (event, context, callback) => {
       let headers = output.splice(0, 1);
       headers = headers[0];
 
-      const parsedRes = CampaignService.parseContactImport(cols, output, headers);
+      const parsedRes = CampaignContactService.parseContactImport(cols, output, headers);
       const total = parsedRes.results.length;
 
       parsed = parsedRes.results;
@@ -357,6 +307,26 @@ export const importCampaignContacts = (event, context, callback) => {
 
   CampaignService.sendContactMessages(event.body.campaignId, campaignName, event.body.chucks).then((res) => {
     callback(null, true);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
+export const sendCampaignContacts = (event, context, callback) => {
+  
+  
+
+  if (!event.body.data.campaignId) {
+    callback('Campign ID required', null);
+  }
+
+  if (!event.body.data.campaignContact) {
+    callback('Campign Contact required', null);
+  }
+
+  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), event.body.type, event.body.data.campaignId, event.body.data, '').then((res) => {
+    callback(null, res);
   }).catch((error) => {
     callback(error, null);
   });

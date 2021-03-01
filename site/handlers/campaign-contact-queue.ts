@@ -2,6 +2,7 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 // services
 import CampaignService from '../services/campaign';
+import CampaignContactService from '../services/campaign-contact';
 import UtilsService, { DBNames } from '../services/utils'
 // entities
 import { CampaignContactStatus } from '../entities/campaign';
@@ -12,6 +13,8 @@ const dynamoDB = new AWS.DynamoDB({
 });
 
 export const queueCampaignContact = (event, context, callback) => {
+
+  console.log('queueCampaignContact: records - ', event.Records);
 
   if (event.Records && event.Records.length) {
 
@@ -60,6 +63,7 @@ export const queueCampaignContact = (event, context, callback) => {
                 'LoanType': { S: (row.loanType ? row.loanType : 'null') },
                 'HomeValue': { N: (CampaignService.isNumeric(row.homeValue) ? row.homeValue : '0') },
                 'Status': { S: (row.status ? row.status : CampaignContactStatus[CampaignContactStatus.new]) },
+                'SentDate': { S: (row.sentDate ? row.sentDate : 'null') },
                 'CreatedDate': { N: new Date().getTime().toString() }
               }
             }
@@ -114,72 +118,26 @@ export const queueCampaignContact = (event, context, callback) => {
     if (messageName === 'UpdateCampaignContact') {
       const campaignContactId = messageBody.id;
 
-      CampaignService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
+      CampaignContactService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
         callback(null, res);
       }).catch((error) => {
         callback(error, null);
       });
     }
 
-  }
+    if (messageName === 'CampaignContactMessage') {
 
-}
+      const campaignId = data.campaignId;
+      const campaignContact = data.campaignContact;
+      const token = data.token;
+      const messageTemplate = data.messageTemplate;
+      const user = data.user;
 
-
-export const queueCampaign = (event, context, callback) => {
-
-  if (event.Records && event.Records.length) {
-    // importing one message at a time right now
-    const message = event.Records[0];
-    const messageName = message.messageAttributes.msgStr.stringValue;
-    const messageBody = JSON.parse(message.body);
-    const campaignId = messageBody.id;
-    const data = messageBody.data;
-
-    if (messageName === 'AddCollaborator') {
-
-      CampaignService.createCampaignCollaborator(campaignId, data).then((res) => {
+      CampaignContactService.sendContactTextMessage(campaignId, campaignContact, messageTemplate, user, token).then((res) => {
         callback(null, res);
-      }).catch((error) => {
-        callback(error, null);
       });
-
+    
     }
-
-    if (messageName === 'UpdateCampaign') {
-
-      CampaignService.updateCampaign(data).then((res) => {
-        callback(null, res);
-      }).catch((error) => {
-        callback(error, null);
-      });
-
-    }
-
-    if (messageName === 'CampaignStat') {
-
-      CampaignService.updateCampaignStat(campaignId, messageBody.data.name, messageBody.data.value).then((res) => {
-        callback(null, res);
-      }).catch((error) => {
-        callback(error, null);
-      });
-
-    }
-
-  }
-
-}
-
-
-export const queueTeam = (event, context, callback) => {
-
-  if (event.Records && event.Records.length) {
-    // importing one message at a time right now
-    const message = event.Records[0];
-    const messageBody = JSON.parse(message.body);
-    const campaignId = messageBody.id;
-    const data = messageBody.data;
-
 
   }
 

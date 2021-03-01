@@ -36,7 +36,7 @@ export const updateAllCampaigns = (event, context, callback) => {
 export const getCampaigns = (event, context, callback) => {
 
   // check role
-  if (AuthService.hasRole(event, ['user', 'admin', 'super-admin']) === null || !event.principalId) {
+  if (AuthService.hasRole(event, ['user', 'admin', 'superadmin']) === null || !event.principalId) {
     callback('Unauthorized');
   }
 
@@ -331,7 +331,7 @@ export const updateCampaignStat = (event, context, callback) => {
     callback('Message body required', null);
   }
 
-  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), event.body.type, event.path.id, event.body.data).then((res) => {
+  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), event.body.type, event.path.id, event.body.data, '').then((res) => {
     callback(null, res);
   }).catch((error) => {
     callback(error, null);

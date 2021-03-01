@@ -7,7 +7,7 @@ const dynamoDB = new AWS.DynamoDB({
 
 export default class CampaignService {
 
-  static sendQueueMessage = (queueName, messageName, id, body) => {
+  static sendQueueMessage = (queueName, messageName, id, body, token) => {
 
     return new Promise((resolve, reject) => {
 
@@ -18,6 +18,7 @@ export default class CampaignService {
 
         const data = {
           id,
+          token,
           data: body
         };
 

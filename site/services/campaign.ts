@@ -47,32 +47,6 @@ export default class CampaignService {
     }
   }
 
-  static getCampaignContactEntity = (db: any): CampaignContact => {
-    return {
-      id: CampaignService.getString(db.Id),
-      campaignId: CampaignService.getString(db.CampaignId),
-      campaignName: CampaignService.getString(db.campaignName),
-      fubId: CampaignService.getNumber(db.FubId),
-      refId: CampaignService.getString(db.RefId),
-      firstName: CampaignService.getString(db.FirstName),
-      middleName: CampaignService.getString(db.MiddleName),
-      lastName: CampaignService.getString(db.LastName),
-      phoneNumber: CampaignService.getString(db.PhoneNumber),
-      email: CampaignService.getString(db.Email),
-      address: CampaignService.getString(db.Address),
-      city: CampaignService.getString(db.City),
-      state: CampaignService.getString(db.State),
-      zip: CampaignService.getString(db.Zip),
-      agent: CampaignService.getString(db.Agent),
-      lender: CampaignService.getString(db.Lender),
-      loanAmount: CampaignService.getNumber(db.LoanAmount),
-      loanType: CampaignService.getString(db.LoanType),
-      homeValue: CampaignService.getNumber(db.HomeValue),
-      status: CampaignService.getString(db.Status),
-      createdDate: CampaignService.getNumber(db.CreatedDate)
-    }
-  }
-
   static getCampaignCollaboratorEntity = (db: any): CampaignCollaborator => {
     return {
       id: CampaignService.getString(db.Id),
@@ -179,37 +153,6 @@ export default class CampaignService {
           ":too": { N: campaign.totalOptOuts.toString() },
           ":tnr": { N: campaign.totalNonResponsive.toString() },
           ":p": { S: campaign.paymentId }
-        },
-        ReturnValues: "UPDATED_NEW"
-      }
-
-      dynamoDB.updateItem(paramsUpdate, (error, res) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve(res);
-        }
-      });
-
-    });
-
-  }
-
-  static updateCampaignContactStatus = (campaignContactId: string, status: string) => {
-
-    return new Promise((resolve, reject) => {
-
-      const paramsUpdate = {
-        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
-        Key: {
-          "Id": { S: campaignContactId }
-        },
-        UpdateExpression: "set #Status = :s",
-        ExpressionAttributeNames: {
-          "#Status": "Status"
-        },
-        ExpressionAttributeValues: {
-          ":s": { S: status }
         },
         ReturnValues: "UPDATED_NEW"
       }
@@ -350,78 +293,6 @@ export default class CampaignService {
 
     });
 
-  }
-
-
-  static parseContactImport = (cols: any, output: any, headers: string[]) => {
-
-    try {
-      const errors = [];
-      const res = [];
-      for (let i = 0; i < output.length; i++) {
-        const row = output[i];
-
-        const result: any = {};
-        for (const col of cols) {
-          if (col.supportedColumn === 'phoneNumber') {
-            let numberFomatted = row[col.index].trim();
-
-            if (!numberFomatted) {
-              result.status = 'error';
-              result.errors = !result.errors ? [] : result.errors;
-              result.errors.push('Empty phone number');
-            } else {
-              if (numberFomatted.indexOf('+') === -1) {
-                numberFomatted = '+' + numberFomatted;
-              }
-              if (numberFomatted.indexOf('+1') === -1) {
-                numberFomatted = numberFomatted.replace('+', '+1');
-              }
-            }
-            result[col.supportedColumn] = numberFomatted;
-          } else if (col.supportedColumn === 'firstName') {
-            let firstName = row[col.index].trim();
-
-            if (!firstName) {
-              result.status = 'error';
-              result.errors = !result.errors ? [] : result.errors;
-              result.errors.push('Empty first name');
-            }
-            result[col.supportedColumn] = firstName;
-          } else if (col.supportedColumn === 'lastName') {
-            let lastName = row[col.index].trim();
-
-            if (!lastName) {
-              result.status = 'error';
-              result.errors = !result.errors ? [] : result.errors;
-              result.errors.push('Empty last name');
-            }
-            result[col.supportedColumn] = lastName;
-          } else if (col.index !== -1) {
-            result[col.supportedColumn] = row[col.index].trim();
-          }
-        }
-
-        if (result.status === 'error') {
-          errors.push(result);
-        } else {
-          result.status = 'new';
-          res.push(result);
-        }
-
-      }
-
-      return {
-        results: res,
-        errors: errors
-      }
-
-    } catch (error) {
-      return {
-        results: [],
-        errors: ['Unable to parse upload']
-      }
-    }
   }
 
   static getCollaboratorUsers = (campaignId, collaborators: CampaignCollaboratorPost[]): Promise<Collaborator[]> => {
