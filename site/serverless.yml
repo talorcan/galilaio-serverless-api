@@ -50,19 +50,19 @@ functions:
      handler: handler.queueCampaignContact
      events:
       - sqs: 
-          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact-dev
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-contact
           batchSize: 1
   queueCampaign:
      handler: handler.queueCampaign
      events:
       - sqs: 
-          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign-dev
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-campaign
           batchSize: 1
   queueTeam:
      handler: handler.queueTeam
      events:
       - sqs: 
-          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-team-dev
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-team
           batchSize: 1
   # team
   getTeams:
@@ -95,6 +95,14 @@ functions:
       - http:
           path: team
           method: POST
+          cors: true
+          integration: lambda
+  updateTeam:
+    handler: handler.updateTeam
+    events:
+      - http:
+          path: team/{id}
+          method: PUT
           cors: true
           integration: lambda
   getTeamsByUserId:

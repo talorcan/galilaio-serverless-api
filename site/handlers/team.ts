@@ -118,7 +118,12 @@ export const createTeam = (event, context, callback) => {
 
 export const updateTeam = (event, context, callback) => {
 
+  const teamId = event.path.id;
   const team = event.body;
+
+  if (!teamId) {
+    callback('Team ID required');
+  }
 
   if (!team) {
     callback('Team data required', null);
@@ -127,15 +132,17 @@ export const updateTeam = (event, context, callback) => {
   const paramsUpdate = {
     TableName: UtilsService.getDBName(DBNames.GalilaioTeam),
     Key: {
-      "Id": { S: team.id }
+      "Id": { S: teamId }
     },
-    UpdateExpression: "set #Name = :n, Description = :d, Type = :t, Address = :a, City = :c, State = :s, ZipCode = :zc",
+    UpdateExpression: "set #Name = :n, Description = :d, #Type = :t, Address = :a, City = :c, #State = :s, ZipCode = :zc",
     ExpressionAttributeNames: {
-      "#Name": "Name"
+      "#Name": "Name",
+      "#Type": "Type",
+      "#State": "State"
     },
     ExpressionAttributeValues: {
       ":n": { S: team.name },
-      ":d": { S: team.discription },
+      ":d": { S: team.description },
       ":t": { S: team.type },
       ":a": { S: team.address },
       ":c": { S: team.city },
