@@ -1,6 +1,6 @@
 import axios from 'axios';
 import * as convert from 'xml-js';
-import { isEmpty } from 'lodash';
+import { isEmpty, find } from 'lodash';
 import * as moment from 'moment';
 
 export interface ProperyEstimateResponse {
@@ -148,7 +148,11 @@ export default class PropertyService {
 
             console.log('res.data.response.data', res.data.response.data);
 
-            const searchAddressRes = res.data.response.data[0];
+            // const searchAddressRes = res.data.response.data[0];
+            const searchAddressRes = find(res.data.response.data, { sa_site_city: city } );
+            
+            console.log('searchAddressRes', searchAddressRes);
+            
             const addressFull = `${searchAddressRes.v_mail_address}, ${searchAddressRes.sa_mail_city}, ${searchAddressRes.sa_mail_state}`;
             const addressRes = {
               id: "",
@@ -248,6 +252,7 @@ export default class PropertyService {
       // Seattle%2C+WA
 
       const url = `https://www.zillow.com/webservice/GetSearchResults.htm?zws-id=${process.env.ZILLOW_ID}&address=${address}&citystatezip=${cityStateZip}`;
+      console.log('zillow url', url);
       axios.get(url)
         .then((res) => {
           let estimate = 0;
