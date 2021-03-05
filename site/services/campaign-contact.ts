@@ -231,17 +231,17 @@ export default class CampaignContactService {
       }
 
       // send message
-      // const messageBody = {
-      //   toPhoneNumber: campaignContact.phoneNumber,
-      //   fromPhoneNumber: fromNumber,
-      //   message,
-      //   user
-      // };
-      // const messageSendRes = await axios.post(`${notificationApiUrl}/message/send`, messageBody);
-      // console.log('messageRes', messageSendRes.data);
-      // if (messageSendRes.data.errorMessage) {
-      //   throw messageSendRes.data;
-      // }
+      const messageBody = {
+        toPhoneNumber: campaignContact.phoneNumber,
+        fromPhoneNumber: fromNumber,
+        message,
+        user
+      };
+      const messageSendRes = await axios.post(`${notificationApiUrl}/message/send`, messageBody);
+      console.log('messageRes', messageSendRes.data);
+      if (messageSendRes.data.errorMessage) {
+        throw messageSendRes.data;
+      }
 
       // create message group
       const messageGroupData = {
@@ -260,18 +260,11 @@ export default class CampaignContactService {
       }
 
       // add first message
-      // const messageData = {
-      //   groupId: messageGroupRes.data.id,
-      //   messageId: messageSendRes.data.id,
-      //   fromPhoneNumber: messageSendRes.data.fromPhoneNumber,
-      //   toPhoneNumber: messageSendRes.data.toPhoneNumber,
-      //   message
-      // };
       const messageData = {
         groupId: messageGroupRes.data.id,
-        messageId: '5a250580-6cdd-11eb-a12c-c50d04d93269',
-        fromPhoneNumber: '+19165623651',
-        toPhoneNumber: '+17609852619',
+        messageId: messageSendRes.data.id,
+        fromPhoneNumber: messageSendRes.data.fromPhoneNumber,
+        toPhoneNumber: messageSendRes.data.toPhoneNumber,
         message
       };
 
@@ -302,10 +295,13 @@ export default class CampaignContactService {
       if (errorResponse.errorMessage && errorResponse.errorMessage === 'ER-M360-SHC-110') {
         // update contact status
         await CampaignContactService.updateCampaignContactStatus(campaignContact.id, 'optOut');
+        // update opt out stat 
+        campaign.totalOptOuts = campaign.totalOptOuts + 1;
+        await CampaignService.updateCampaign(campaign);
+      } else {
+        // log as error
+        await CampaignContactService.updateCampaignContactStatus(campaignContact.id, 'error');
       }
-
-      campaign.totalOptOuts = campaign.totalOptOuts + 1;
-      await CampaignService.updateCampaign(campaign);
 
       return {
         error: errorResponse,
