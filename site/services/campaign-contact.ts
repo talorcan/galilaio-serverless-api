@@ -239,7 +239,7 @@ export default class CampaignContactService {
       };
       const messageSendRes = await axios.post(`${notificationApiUrl}/message/send`, messageBody);
       console.log('messageRes', messageSendRes.data);
-      if (messageSendRes.data.errorMessage) {
+      if (!messageSendRes.data || messageSendRes.data.errorMessage) {
         throw messageSendRes.data;
       }
 
@@ -255,7 +255,7 @@ export default class CampaignContactService {
       console.log('messageGroupData', messageGroupData);
       const messageGroupRes = await axios.post(`${notificationApiUrl}/message/group`, messageGroupData);
       console.log('messageGroupRes', messageGroupRes.data);
-      if (messageGroupRes.data.errorMessage) {
+      if (!messageSendRes.data || messageGroupRes.data.errorMessage) {
         throw messageGroupRes.data;
       }
 
@@ -271,7 +271,7 @@ export default class CampaignContactService {
       console.log('messageData', messageData);
       const messageRes = await axios.post(`${notificationApiUrl}/message`, messageData);
       console.log('messageRes', messageRes.data);
-      if (messageRes.data.errorMessage) {
+      if (!messageSendRes.data || messageRes.data.errorMessage) {
         throw messageRes.data;
       }
 
@@ -289,7 +289,7 @@ export default class CampaignContactService {
 
     } catch (errorResponse) {
 
-      console.log('catch', errorResponse.errorMessage);
+      console.log('catch', errorResponse);
       // check for error codes
       // ytel has there own DNC list
       if (errorResponse.errorMessage && errorResponse.errorMessage === 'ER-M360-SHC-110') {
@@ -344,7 +344,8 @@ export default class CampaignContactService {
       }
 
       // create short link
-      axios.post(`${process.env.API_NOTIFICATION}/shortlink`, {
+      const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
+      axios.post(`${notificationApiUrl}/shortlink`, {
         domain: CampaignContactService.getDomain(campaign),
         redirect: campaign.redirectUrl,
         title: campaign.name,
@@ -362,6 +363,7 @@ export default class CampaignContactService {
         resolve(message);
 
       }).catch((error) => {
+        console.log('buildMessage - error', error);
         reject(null);
       });
 

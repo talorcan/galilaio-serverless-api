@@ -101,6 +101,7 @@ export interface CampaignCollaborator{
   id: string; 
   campaignId: string;
   userId: string;
+  name: string;
   createdDate: number;
 }
 

@@ -61,6 +61,7 @@ export const createCampaignCollaborators = (event, context, callback) => {
       'Id': { S: newId },
       'CampaignId': { S: data.campaignId },
       'UserId': { S: data.userId },
+      'Name': { S: data.name },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };

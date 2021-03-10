@@ -52,6 +52,7 @@ export default class CampaignService {
       id: CampaignService.getString(db.Id),
       campaignId: CampaignService.getString(db.CampaignId),
       userId: CampaignService.getString(db.UserId),
+      name: CampaignService.getString(db.Name),
       createdDate: CampaignService.getNumber(db.CreatedDate)
     }
   }
@@ -410,6 +411,7 @@ export default class CampaignService {
           'Id': { S: newId },
           'CampaignId': { S: campaignId },
           'UserId': { S: collaborator.id },
+          'Name': { S: (collaborator.name ? collaborator.name : 'null') },
           'CreatedDate': { N: new Date().getTime().toString() }
         }
       };

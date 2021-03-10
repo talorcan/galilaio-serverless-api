@@ -40,7 +40,7 @@ q=type:in heart
 export const campaignQuery = async (event, context) => {
 
     const query = event.query;
-    const url = `${process.env.VITAL_ES}/campaigns/campaign/_search`;
+    const url = `${process.env.ELASTIC_SEARCH_URL}/campaigns/campaign/_search`;
 
     if (!query.q) {
         return { error: 'Search query required' };
