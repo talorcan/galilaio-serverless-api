@@ -58,6 +58,10 @@ export const sendMessage = (event, context, callback) => {
   axios.post('https://api.ytel.com/api/v3/sms/sendsms.json', messageData, config).then((res) => {
 
     if (!res.data.Message360 || !res.data.Message360.ResponseStatus) {
+      if (res.data.Message360.Errors.Error.length) {
+        callback(res.data.Message360.Errors.Error[0].Code, null);
+      }
+      console.log('sendMessage - Error', res.data.Message360.Errors);
       callback('Failed sending message', null);
     }
 

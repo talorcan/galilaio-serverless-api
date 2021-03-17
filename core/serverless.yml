@@ -34,11 +34,35 @@ functions:
   auth:
     handler: handler.auth
   # core 
+  testing:
+    handler: handler.testing
+    events:
+      - http:
+          path: testing
+          method: GET
+          cors: true
+          integration: lambda
+  createEmailTemplate:
+    handler: handler.createEmailTemplate
+    events:
+      - http:
+          path: sendemail/createTemplate
+          method: POST
+          cors: true
+          integration: lambda
   sendEmail:
     handler: handler.sendEmail
     events:
       - http:
-          path: core/sendemail
+          path: sendemail
+          method: POST
+          cors: true
+          integration: lambda
+  sendEmailSMTP:
+    handler: handler.sendEmailSMTP
+    events:
+      - http:
+          path: sendemail/smtp
           method: POST
           cors: true
           integration: lambda

@@ -7,7 +7,14 @@ export interface User {
   role: string;
   externalId: string;
   image: string;
+  status: string;
   createdDate: number;
+}
+
+export enum UserStatus {
+  active = 'active',
+  deleted = 'deleted',
+  reset = 'reset'
 }
 
 export enum UserProps {

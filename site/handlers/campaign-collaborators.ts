@@ -45,7 +45,7 @@ export const getCampaignCollaborators = (event, context, callback) => {
       result.Items.forEach((c) => {
         collaborators.push(CampaignService.getCampaignCollaboratorEntity(c))
       })
-      callback(null, { results: collaborators, lastKey: ( result.LastEvaluatedKey ? { id : result.LastEvaluatedKey.Id.S, campaignId: result.LastEvaluatedKey.CampaignId.S } : null ) });
+      callback(null, { results: collaborators, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S, campaignId: result.LastEvaluatedKey.CampaignId.S } : null) });
     }
   });
 
@@ -76,7 +76,7 @@ export const createCampaignCollaborators = (event, context, callback) => {
 }
 
 export const importCampaignCollaborators = (event, context, callback) => {
-  
+
   // loop chucks and fire off sqs message
   if (!event.body.campaignId) {
     callback('Campaign ID required', null);
@@ -90,6 +90,27 @@ export const importCampaignCollaborators = (event, context, callback) => {
     callback(null, true);
   }).catch((error) => {
     callback(error, null);
+  });
+
+}
+
+export const deleteCampaignCollaborator = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Message Campaign Collaborator ID Required');
+  }
+
+  const params = {
+    Key: { 'Id': { S: id } },
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator)
+  };
+  dynamoDB.deleteItem(params, (err, data) => {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, data);
+    }
   });
 
 }

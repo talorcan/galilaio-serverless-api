@@ -153,7 +153,7 @@ export default class PropertyService {
             
             console.log('searchAddressRes', searchAddressRes);
             
-            const addressFull = `${searchAddressRes.v_mail_address}, ${searchAddressRes.sa_mail_city}, ${searchAddressRes.sa_mail_state}`;
+            const addressFull = `${searchAddressRes.v_site_address}, ${searchAddressRes.sa_site_city}, ${searchAddressRes.sa_site_state}`;
             const addressRes = {
               id: "",
               propertyId: searchAddressRes.sa_property_id,

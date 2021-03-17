@@ -16,8 +16,8 @@ Amplify.configure({
 });
 
 const dynamoDB = new AWS.DynamoDB({
-    accessKeyId: process.env.M_AWS_KEY,
-    secretAccessKey: process.env.M_AWS_SECRET
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
 });
 
 const table = 'GalilaioUser';
@@ -43,7 +43,7 @@ export const getUsers = (event, context, callback) => {
     const paramsImages = {
       TableName: table,
       IndexName: 'Email-index',
-      ExpressionAttributeValues: { ":e": { S: event.query.email }}, 
+      ExpressionAttributeValues: { ":e": { S: event.query.email } },
       KeyConditionExpression: "Email = :e"
     };
     dynamoDB.query(paramsImages, (error: any, res: any) => {
@@ -54,7 +54,12 @@ export const getUsers = (event, context, callback) => {
         res.Items.map((user) => {
           users.push(UserService.getUserEntity(user));
         });
-        callback(null, users);
+        callback(null, {
+          results: users,
+          lastKey: (res.LastEvaluatedKey ? {
+            keyId: res.LastEvaluatedKey.UserId.S,
+          } : null)
+        });
       }
     });
 
@@ -70,13 +75,19 @@ export const getUsers = (event, context, callback) => {
         let users: User[] = [];
         result.Items.forEach((user) => {
           users.push(UserService.getUserEntity(user))
-        })
-        callback(null, users);
+        });
+        console.log('users', users);
+        callback(null, {
+          results: users,
+          lastKey: (result.LastEvaluatedKey ? {
+            keyId: result.LastEvaluatedKey.UserId.S,
+          } : null)
+        });
       }
     });
 
   }
-	
+
 }
 
 export const getUserById = (event, context, callback) => {
@@ -130,6 +141,7 @@ export const createUser = (event, context, callback) => {
       'Role': { S: (data.role ? data.role : 'user') },
       'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
       'Image': { S: (data.image ? data.image : 'null') },
+      'Status': { S: (data.status ? data.status : 'active') },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -144,7 +156,7 @@ export const createUser = (event, context, callback) => {
 }
 
 export const createAuthUser = (event, context, callback) => {
-  
+
   const data = event.body;
 
   if (!data) {
@@ -181,7 +193,7 @@ export const createAuthUser = (event, context, callback) => {
         if (error) {
           callback(error, null);
         } else {
-          callback(null, { 
+          callback(null, {
             id: res.userSub,
             email: data.email
           });
@@ -211,22 +223,28 @@ export const updateUser = (event, context, callback) => {
   const paramsUpdate = {
     TableName: table,
     Key: {
-      "Id": { S: userId }
+      "UserId": { S: userId }
     },
-    UpdateExpression: "set Name = :n, Email = :e, Phone = :p, Role = :r, ExternalId = :ei, Image = :i",
+    UpdateExpression: "set AuthId = :a, #Name = :n, Email = :e, Phone = :p, #Role = :r, ExternalId = :ei, Image = :i, #Status = :s",
     ExpressionAttributeNames: {
-      "#Status": "Status"
+      "#Status": "Status",
+      "#Name": "Name",
+      "#Role": "Role"
     },
     ExpressionAttributeValues: {
+      ":a": { S: (data.authId ? data.authId : 'null') },
       ":n": { S: data.name },
       ":e": { S: data.email },
-      ":p": { N: data.phone },
-      ":r": { N: data.role },
-      ":ei": { N: data.externalId },
-      ":i": { N: data.image }
+      ":p": { S: data.phone },
+      ":r": { S: data.role },
+      ":ei": { S: (data.externalId ? data.externalId : 'null') },
+      ":i": { S: data.image },
+      ":s": { S: (data.status ? data.status : 'active') }
     },
     ReturnValues: "UPDATED_NEW"
   }
+
+  console.log('paramsUpdate', paramsUpdate);
 
   dynamoDB.updateItem(paramsUpdate, (error, res) => {
     if (error) {
@@ -246,7 +264,7 @@ export const deleteUser = (event, context, callback) => {
   }
 
   const params = {
-    Key: { 'Id': { S: id } }, 
+    Key: { 'Id': { S: id } },
     TableName: table
   };
   dynamoDB.deleteItem(params, (err, data) => {

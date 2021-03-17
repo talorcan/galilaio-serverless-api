@@ -28,6 +28,11 @@ export const propertyCalculate = (event, context, callback) => {
 
         console.log('propertyDetail', propertyDetail);
 
+        const estimatedLoanBalance = PropertyService.calculateLoanBalance(propertyDetail.loanDate, propertyDetail.loanAmount);
+        const combined = Object.assign(property, propertyDetail, { estimate: propertyDetail.taxValue }, { loanBalance: estimatedLoanBalance });
+        callback(null, combined);
+
+        /*
         // get estimate
         PropertyService.getPropertyEstimate(address, city, state, zip).then((estimateRes: ProperyEstimateResponse) => {
 
@@ -44,6 +49,7 @@ export const propertyCalculate = (event, context, callback) => {
           callback(null, combined);
           // callback("Erroring getting property estimate", null)
         });
+        */
 
       }).catch((error) => {
         console.log('error - getPropertyDetails', error);

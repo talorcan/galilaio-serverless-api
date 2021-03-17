@@ -27,6 +27,7 @@ custom:
       - M_CLOUDFRONT
       - M_USER_POOL_ID
       - M_USER_POOL_CLIENT_ID
+      - ELASTIC_SEARCH_URL
 
 functions:
   auth:
@@ -169,5 +170,39 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  # user es
+  userStream:
+    handler: handler.userStream
+    events:
+      - stream:
+          arn: arn:aws:dynamodb:us-west-2:184417857087:table/GalilaioUser/stream/2021-03-10T00:31:39.104
+          batchSize: 100
+          startingPosition: LATEST
+          enabled: true
+  userQuery:
+    handler: handler.userQuery
+    events:
+      - http:
+          path: users/_search
+          method: GET
+          cors: true
+          integration: lambda
+  userQueryPost:
+    handler: handler.userQueryPost
+    events:
+      - http:
+          path: users/_search
+          method: POST
+          cors: true
+          integration: lambda
+  userStreamImport:
+    handler: handler.userStreamImport
+    events:
+      - http:
+          path: users/stream/import
+          method: GET
+          cors: true
+          integration: lambda
+
   
 

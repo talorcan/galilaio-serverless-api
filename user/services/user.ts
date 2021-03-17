@@ -11,7 +11,8 @@ export default class UserService {
       phone: UserService.getString(userDB.Phone),  
       role: UserService.getString(userDB.Role),  
       externalId: UserService.getString(userDB.ExternalId),  
-      image: UserService.getImage(userDB.Image),  
+      image: UserService.getImage(userDB.Image),
+      status: UserService.getString(userDB.Status),  
       createdDate: UserService.getNumber(userDB.CreatedDate)
     }
   }

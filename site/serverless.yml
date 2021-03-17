@@ -269,6 +269,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  deleteCampaignCollaborator:
+    handler: handler.deleteCampaignCollaborator
+    events:
+      - http:
+          path: campaign/collaborator/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
   # campaigns contacts
   getCampaignContacts:
     handler: handler.getCampaignContacts
