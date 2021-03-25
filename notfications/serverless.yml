@@ -231,6 +231,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getMessageTemplatesByUserId:
+    handler: handler.getMessageTemplatesByUserId
+    events:
+      - http:
+          path: message/templates/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
   getMessageTemplateById:
     handler: handler.getMessageTemplateById
     events:
