@@ -299,7 +299,7 @@ export const deleteCampaign = (event, context, callback) => {
 
   const id = event.path.id;
   if (!id) {
-    callback('Message Template ID Required');
+    callback('Message Campaign ID Required');
   }
 
   const params = {

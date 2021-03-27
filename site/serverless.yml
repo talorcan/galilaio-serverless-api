@@ -254,7 +254,7 @@ functions:
           cors: true
           integration: lambda
   createCampaignCollaborator:
-    handler: handler.getCampaignCollaborator
+    handler: handler.createCampaignCollaborator
     events:
       - http:
           path: campaign/{id}/collaborator

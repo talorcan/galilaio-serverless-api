@@ -51,7 +51,7 @@ export const getCampaignCollaborators = (event, context, callback) => {
 
 }
 
-export const createCampaignCollaborators = (event, context, callback) => {
+export const createCampaignCollaborator = (event, context, callback) => {
 
   const data = event.body;
   const newId = uuid();
