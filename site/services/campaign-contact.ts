@@ -317,26 +317,24 @@ export default class CampaignContactService {
     return new Promise((resolve, reject) => {
       // base
       let message = messageTemplate.description;
+
+      // look for replacement values
       if (contact && contact.firstName) {
         message = message.replace('%contact_first_name%', contact.firstName);
         message = message.replace('%first_name%', contact.firstName);
       }
-      // replace one-offs
-      if (messageTemplate.id === '5fd96a15-cb75-494d-80c9-c68acf498826' ||
-        messageTemplate.id === '487ce960-ec86-11ea-9821-47a5e4f981e2' ||
-        messageTemplate.id === 'b76847a0-960c-11ea-bc39-ed1e807cf15e' ||
-        messageTemplate.id === 'bd54bbe0-fd1c-11ea-ba2b-2d997aacf9ad' ||
-        messageTemplate.id === 'c9e19fe0-fd1c-11ea-ba2b-2d997aacf9ad' ||
-        messageTemplate.id === 'd6509ba0-fd1c-11ea-ba2b-2d997aacf9ad'
-      ) {
+      
+      if (contact && contact.address) {
+        message = message.replace('%street_address%', contact.address);
         message = message.replace('%inquiry_address%', contact.address);
-        message = message.replace('%agent_first_name%', campaign.contactName);
       }
-      if (messageTemplate.id === '23dec900-947c-11ea-b566-35a4c4645b20') {
+
+      if (contact && contact.refId) {
         message = message.replace('%ref_id%', contact.refId);
       }
-      if (messageTemplate.id === '0fc7f190-d369-11ea-9c47-f7cce666be3c' || messageTemplate.id === '4c738f50-d369-11ea-9c47-f7cce666be3c') {
-        message = message.replace('%street_address%', contact.address);
+
+      if (contact && campaign.contactName) {
+        message = message.replace('%agent_first_name%', campaign.contactName);
       }
 
       if (!campaign.redirectUrl) {
