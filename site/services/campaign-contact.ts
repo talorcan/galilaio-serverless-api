@@ -3,7 +3,7 @@ import * as AWS from 'aws-sdk';
 import axios from 'axios';
 import * as moment from 'moment';
 // entities
-import { Campaign, CampaignContact, MessageTemplate } from '../entities/campaign';
+import { Campaign, CampaignContact, MessageTemplate, CampignContactFavorite } from '../entities/campaign';
 // services
 import UtilsService, { SQSNames, DBNames } from './utils';
 import CampaignService from './campaign';
@@ -43,6 +43,23 @@ export default class CampaignContactService {
       homeValue: CampaignContactService.getNumber(db.HomeValue),
       status: CampaignContactService.getString(db.Status),
       sentDate: CampaignContactService.getString(db.SentDate),
+      newMessage: CampaignContactService.getBool(db.NewMessage),
+      favoriteId: CampaignContactService.getString(db.FavoriteId),
+      createdDate: CampaignContactService.getNumber(db.CreatedDate)
+    }
+  }
+
+  static getCampaignContactFavoriteEntity = (db: any): CampignContactFavorite => {
+    return {
+      id: CampaignContactService.getString(db.Id),
+      userId: CampaignContactService.getString(db.UserId),
+      campaignId: CampaignContactService.getString(db.CampaignId),
+      campaignName: CampaignContactService.getString(db.CampaignName),
+      contactId: CampaignContactService.getString(db.ContactId),
+      contactName: CampaignContactService.getString(db.ContactName),
+      contactEmail: CampaignContactService.getString(db.ContactEmail),
+      contactPhone: CampaignContactService.getString(db.ContactPhone),
+      updatedDate: CampaignContactService.getNumber(db.UpdatedDate),
       createdDate: CampaignContactService.getNumber(db.CreatedDate)
     }
   }
@@ -57,13 +74,14 @@ export default class CampaignContactService {
         Key: {
           "Id": { S: campaignContactId }
         },
-        UpdateExpression: "set #Status = :s, SentDate = :sd",
+        UpdateExpression: "set #Status = :s, SentDate = :sd, NewMessage = :nm",
         ExpressionAttributeNames: {
           "#Status": "Status"
         },
         ExpressionAttributeValues: {
           ":s": { S: status },
-          ":sd": { S: sentDate }
+          ":sd": { S: sentDate },
+          ":nm": { BOOL: (status === 'active' ? true : false) }
         },
         ReturnValues: "UPDATED_NEW"
       }
@@ -389,6 +407,10 @@ export default class CampaignContactService {
 
   static isNumeric = (str: any): boolean => {
     return /^-?\d+$/.test(str);
+  }
+
+  static getBool = (value): boolean => {
+    return (value && value.BOOL !== "null" ? value.BOOL : false);
   }
 
 }

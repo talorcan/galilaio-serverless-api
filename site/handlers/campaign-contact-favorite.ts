@@ -1,0 +1,127 @@
+import * as AWS from 'aws-sdk';
+import { v1 as uuid } from 'uuid';
+// entities
+import { CampignContactFavorite } from '../entities/campaign';
+// serives
+import CampaignContactService from '../services/campaign-contact';
+import UtilsService, { DBNames } from '../services/utils';
+
+const dynamoDB = new AWS.DynamoDB({
+    accessKeyId: process.env.M_AWS_KEY,
+    secretAccessKey: process.env.M_AWS_SECRET
+});
+
+export const getCampaignContactFavoritesByUserId = (event, context, callback) => {
+
+    const userId = event.path.id;
+
+    if (!userId) {
+        callback('User ID required');
+    }
+
+    const params: AWS.DynamoDB.Types.QueryInput = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioContactFavorite),
+        IndexName: 'UserId-UpdatedDate-index',
+        ExpressionAttributeValues: { ":u": { S: userId } },
+        KeyConditionExpression: "UserId = :u",
+        ScanIndexForward: false
+    };
+
+    dynamoDB.query(params, (error, result) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            let contactFavorites: CampignContactFavorite[] = [];
+            result.Items.forEach((c) => {
+                contactFavorites.push(CampaignContactService.getCampaignContactFavoriteEntity(c))
+            })
+            callback(null, { results: contactFavorites, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S, userId: result.LastEvaluatedKey.UserId.S } : null) });
+        }
+    });
+
+}
+
+export const createCampaignContactFavorite = (event, context, callback) => {
+
+    const data = event.body;
+    const newId = uuid();
+    const params = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioContactFavorite),
+        Item: {
+            'Id': { S: newId },
+            'UserId': { S: data.userId },
+            'CampaignId': { S: data.campaignId },
+            'CampaignName': { S: data.campaignName },
+            'ContactId': { S: data.contactId },
+            'ContactName': { S: data.contactName },
+            'ContactEmail': { S: data.contactEmail },
+            'ContactPhone': { S: data.contactPhone },
+            'UpdatedDate': { N: new Date().getTime().toString() },
+            'CreatedDate': { N: new Date().getTime().toString() },
+        }
+    };
+    dynamoDB.putItem(params, (error, res) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            callback(null, { id: newId });
+        }
+    });
+
+}
+
+export const updateCampaignContactFavorite = (event, context, callback) => {
+
+    const contactId = event.path.id;
+    const contact = event.body;
+
+    if (!contactId) {
+        callback('Contact ID required');
+    }
+
+    if (!contact) {
+        callback('Contact data required', null);
+    }
+
+    const paramsUpdate = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioContactFavorite),
+        Key: {
+            "Id": { S: contactId }
+        },
+        UpdateExpression: "set UpdatedDate = :ud",
+        ExpressionAttributeValues: {
+            ":ud": { S: contact.updatedDate }
+        },
+        ReturnValues: "UPDATED_NEW"
+    }
+
+    dynamoDB.updateItem(paramsUpdate, (error, res) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            callback(null, paramsUpdate);
+        }
+    });
+
+}
+
+export const deleteCampaignContactFavorite = (event, context, callback) => {
+
+    const id = event.path.id;
+    if (!id) {
+        callback('Message Campaign Favorite Required');
+    }
+
+    const params = {
+        Key: { 'Id': { S: id } },
+        TableName: UtilsService.getDBName(DBNames.GalilaioContactFavorite)
+    };
+    dynamoDB.deleteItem(params, (err, data) => {
+        if (err) {
+            callback(err, null);
+        } else {
+            callback(null, data);
+        }
+    });
+
+}

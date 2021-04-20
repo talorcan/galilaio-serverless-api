@@ -168,6 +168,28 @@ export const queryCampaignContacts = (event, context, callback) => {
 
 }
 
+export const getCampaignContactById = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Team ID required');
+  }
+
+  const params = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+    Key: { 'Id': { S: id } }
+  };
+
+  dynamoDB.getItem(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, CampaignContactService.getCampaignContactEntity(result.Item));
+    }
+  });
+
+}
+
 export const updateCampaignContact = (event, context, callback) => {
 
   const id = event.path.id;
@@ -184,12 +206,13 @@ export const updateCampaignContact = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set #Status = :s",
+    UpdateExpression: "set #Status = :s, FavoriteId = :fi",
     ExpressionAttributeNames: {
       "#Status": "Status"
     },
     ExpressionAttributeValues: {
-      ":s": { S: data.status }
+      ":s": { S: data.status },
+      ":fi": { S: data.favoriteId }
     },
     ReturnValues: "UPDATED_NEW"
   }

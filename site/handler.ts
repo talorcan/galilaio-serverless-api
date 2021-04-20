@@ -3,6 +3,7 @@ export * from './handlers/campaign-search';
 export * from './handlers/campaign-contact';
 export * from './handlers/campaign-contact-search';
 export * from './handlers/campaign-contact-queue';
+export * from './handlers/campaign-contact-favorite';
 export * from './handlers/campaign-collaborators';
 export * from './handlers/campaign-queue';
 export * from './handlers/team';

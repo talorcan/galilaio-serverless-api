@@ -74,6 +74,8 @@ export interface CampaignContact {
   homeValue: number;
   status: string;
   sentDate?: string;
+  newMessage?: boolean;
+  favoriteId?: string;
   createdDate: number;
 }
 
@@ -116,6 +118,19 @@ export interface MessageTemplate {
   description: string;
   rate: number;
   client: string;
+  createdDate: number;
+}
+
+export interface CampignContactFavorite {
+  id: string;
+  userId: string;
+  campaignId: string;
+  campaignName: string;
+  contactId: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  updatedDate: number;
   createdDate: number;
 }
 

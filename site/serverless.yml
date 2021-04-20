@@ -294,6 +294,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getCampaignContactById:
+    handler: handler.getCampaignContactById
+    events:
+      - http:
+          path: campaign/contact/{id}
+          method: GET
+          cors: true
+          integration: lambda
   updateCampaignContact:
     handler: handler.updateCampaignContact
     events:
@@ -390,5 +398,38 @@ functions:
       - http:
           path: campaign/contacts/_search
           method: POST
+          cors: true
+          integration: lambda
+  # campaign favorites
+  getCampaignContactFavoritesByUserId:
+    handler: handler.getCampaignContactFavoritesByUserId
+    events:
+      - http:
+          path: campaign/contacts/favorites/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createCampaignContactFavorite:
+    handler: handler.createCampaignContactFavorite
+    events:
+      - http:
+          path: campaign/contact/favorite
+          method: POST
+          cors: true
+          integration: lambda
+  updateCampaignContactFavorite:
+    handler: handler.updateCampaignContactFavorite
+    events:
+      - http:
+          path: campaign/contact/favorite/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteCampaignContactFavorite:
+    handler: handler.deleteCampaignContactFavorite
+    events:
+      - http:
+          path: campaign/contact/favorite/{id}
+          method: DELETE
           cors: true
           integration: lambda
