@@ -413,7 +413,7 @@ functions:
     handler: handler.getCampaignContactFavoritesByCampaignIdUserId
     events:
       - http:
-          path: campaign/{campaignId}/contacts/favorites/user/{userId}
+          path: campaign/contacts/favorites/campaign/{campaignId}/user/{userId}
           method: GET
           cors: true
           integration: lambda
