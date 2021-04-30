@@ -409,6 +409,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getCampaignContactFavoritesByCampaignIdUserId:
+    handler: handler.getCampaignContactFavoritesByCampaignIdUserId
+    events:
+      - http:
+          path: campaign/{campaignId}/contacts/favorites/user/{userId}
+          method: GET
+          cors: true
+          integration: lambda
   createCampaignContactFavorite:
     handler: handler.createCampaignContactFavorite
     events:

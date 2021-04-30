@@ -127,7 +127,8 @@ export interface CampignContactFavorite {
   campaignId: string;
   campaignName: string;
   contactId: string;
-  contactName: string;
+  contactFirstName: string;
+  contactLastName: string;
   contactEmail: string;
   contactPhone: string;
   updatedDate: number;

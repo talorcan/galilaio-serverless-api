@@ -11,6 +11,43 @@ const dynamoDB = new AWS.DynamoDB({
     secretAccessKey: process.env.M_AWS_SECRET
 });
 
+export const getCampaignContactFavoritesByCampaignIdUserId = (event, context, callback) => {
+
+    const userId = event.path.userId;
+    const campaignId = event.path.campaignId;
+
+    if (!userId) {
+        callback('User ID required');
+    }
+
+    if (!campaignId) {
+        callback('Campaign ID required');
+    }
+
+    const params: AWS.DynamoDB.Types.QueryInput = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioContactFavorite),
+        IndexName: 'CampaignId-UserId-index',
+        ExpressionAttributeValues: { 
+            ":c": { S: campaignId },
+            ":u": { S: userId } 
+        },
+        KeyConditionExpression: "CampaignId = :c and UserId = :u"
+    };
+
+    dynamoDB.query(params, (error, result) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            let contactFavorites: CampignContactFavorite[] = [];
+            result.Items.forEach((c) => {
+                contactFavorites.push(CampaignContactService.getCampaignContactFavoriteEntity(c))
+            })
+            callback(null, { results: contactFavorites, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S, userId: result.LastEvaluatedKey.UserId.S } : null) });
+        }
+    });
+
+}
+
 export const getCampaignContactFavoritesByUserId = (event, context, callback) => {
 
     const userId = event.path.id;
@@ -53,13 +90,17 @@ export const createCampaignContactFavorite = (event, context, callback) => {
             'CampaignId': { S: data.campaignId },
             'CampaignName': { S: data.campaignName },
             'ContactId': { S: data.contactId },
-            'ContactName': { S: data.contactName },
-            'ContactEmail': { S: data.contactEmail },
+            'ContactFirstName': { S: data.contactFirstName },
+            'ContactLastName': { S: data.contactLastName },
+            'ContactEmail': { S: data.contactEmail ? data.contactEmail : 'null' },
             'ContactPhone': { S: data.contactPhone },
             'UpdatedDate': { N: new Date().getTime().toString() },
             'CreatedDate': { N: new Date().getTime().toString() },
         }
     };
+
+    console.log('params', params);
+
     dynamoDB.putItem(params, (error, res) => {
         if (error) {
             callback(error, null);
