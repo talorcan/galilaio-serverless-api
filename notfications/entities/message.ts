@@ -51,5 +51,6 @@ export interface MessageTemplate {
   rate: number;
   client: string;
   userId: string;
+  campaignId: string;
   createdDate: number;
 }

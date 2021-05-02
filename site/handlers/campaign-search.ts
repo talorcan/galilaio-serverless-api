@@ -46,9 +46,19 @@ export const campaignQuery = async (event, context) => {
         return { error: 'Search query required' };
     }
 
+    const parsed = [];
     const searchRes = await axios.get(`${url}?q=${query.q}`);
 
-    return searchRes.data;
+    const hits = searchRes.data.hits;
+    hits.hits.forEach((hit) => {
+        parsed.push(hit._source);
+    });
+
+    return {
+        results: parsed,
+        total: hits.total.value
+    };
+    
 }
 
 /*
@@ -65,14 +75,23 @@ export const campaignQuery = async (event, context) => {
 export const campaignQueryPost = async (event, context) => {
 
     const data = event.body;
-    const url = `${process.env.VITAL_ES}/campaigns/campaign/_search`;
+    const url = `${process.env.ELASTIC_SEARCH_URL}/campaigns/campaign/_search`;
 
     if (!data) {
         return { error: 'Search body required' };
     }
     
+    const parsed = [];
     const searchRes = await axios.post(url, data);
 
-    return searchRes.data;
+    const hits = searchRes.data.hits;
+    hits.hits.forEach((hit) => {
+        parsed.push(hit._source);
+    });
+
+    return {
+        results: parsed,
+        total: hits.total.value
+    };
 
 }

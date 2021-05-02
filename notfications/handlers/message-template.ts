@@ -58,6 +58,33 @@ export const getMessageTemplatesByUserId = (event, context, callback) => {
 
 }
 
+export const getMessageTemplatesByCampaignId = (event, context, callback) => {
+
+  const campaignId = event.path.id;
+  if (!campaignId) {
+    callback('Campaign ID required');
+  }
+
+  const params = {
+    TableName: tableMessageTemplate,
+    IndexName: 'CampaignId-index',
+    ExpressionAttributeValues: { ":c": { S: campaignId } },
+    KeyConditionExpression: "CampaignId = :c"
+  };
+  dynamoDB.query(params, (error: any, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let messageTemplates: MessageTemplate[] = [];
+      result.Items.forEach((template) => {
+        messageTemplates.push(MessageService.getMessageTemplateEntity(template))
+      })
+      callback(null, messageTemplates);
+    }
+  });
+
+}
+
 export const getMessageTemplateById = (event, context, callback) => {
 
   const id = event.path.id;
@@ -97,6 +124,7 @@ export const createMessageTemplate = (event, context, callback) => {
           'Rate': { S: (data.rate ? data.rate : '0') },
           'Client': { S: (data.client ? data.client : 'null') },
           'UserId': { S: (data.userId ? data.userId : 'null') },
+          'CampaignId': { S: (data.campaignId ? data.campaignId : 'null') },
           'CreatedDate': { N: new Date().getTime().toString() }
       }
   };
