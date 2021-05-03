@@ -60,6 +60,7 @@ export default class CampaignContactService {
       contactLastName: CampaignContactService.getString(db.ContactLastName),
       contactEmail: CampaignContactService.getString(db.ContactEmail),
       contactPhone: CampaignContactService.getString(db.ContactPhone),
+      newMessage: CampaignContactService.getBool(db.NewMessage),
       updatedDate: CampaignContactService.getNumber(db.UpdatedDate),
       createdDate: CampaignContactService.getNumber(db.CreatedDate)
     }

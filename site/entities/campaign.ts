@@ -36,6 +36,7 @@ export interface Campaign {
   totalOptOuts: number;
   totalNonResponsive: number;
   paymentId?: string;
+  newMessage?: boolean;
 }
 
 export enum CampaignContactStatus {
@@ -131,6 +132,7 @@ export interface CampignContactFavorite {
   contactLastName: string;
   contactEmail: string;
   contactPhone: string;
+  newMessage?: boolean;
   updatedDate: number;
   createdDate: number;
 }

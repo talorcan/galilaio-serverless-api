@@ -94,6 +94,7 @@ export const createCampaignContactFavorite = (event, context, callback) => {
             'ContactLastName': { S: data.contactLastName },
             'ContactEmail': { S: data.contactEmail ? data.contactEmail : 'null' },
             'ContactPhone': { S: data.contactPhone },
+            'NewMessage': { BOOL: data.newMessage ? data.newMessage : false },
             'UpdatedDate': { N: new Date().getTime().toString() },
             'CreatedDate': { N: new Date().getTime().toString() },
         }
