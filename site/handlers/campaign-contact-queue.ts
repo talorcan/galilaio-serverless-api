@@ -3,7 +3,7 @@ import { v1 as uuid } from 'uuid';
 // services
 import CampaignService from '../services/campaign';
 import CampaignContactService from '../services/campaign-contact';
-import UtilsService, { DBNames } from '../services/utils'
+import UtilsService, { DBNames, LogTypes } from '../services/utils'
 // entities
 import { CampaignContactStatus } from '../entities/campaign';
 
@@ -119,7 +119,13 @@ export const queueCampaignContact = (event, context, callback) => {
       const campaignContactId = messageBody.id;
 
       CampaignContactService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
-        callback(null, res);
+        
+        UtilsService.logger(LogTypes.CampaignContactStatus, campaignContactId, data).then(() => {
+          callback(null, res);
+        }).catch(() => {
+          callback(null, res);
+        });
+
       }).catch((error) => {
         callback(error, null);
       });
@@ -134,7 +140,13 @@ export const queueCampaignContact = (event, context, callback) => {
       const user = data.user;
 
       CampaignContactService.sendContactTextMessage(campaignId, campaignContact, messageTemplate, user, token).then((res) => {
-        callback(null, res);
+        
+        UtilsService.logger(LogTypes.CampaignContactMessage, campaignContact.id, data).then(() => {
+          callback(null, res);
+        }).catch(() => {
+          callback(null, res);
+        });
+
       });
     
     }

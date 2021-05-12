@@ -1,3 +1,10 @@
+import * as AWS from 'aws-sdk';
+import { v1 as uuid } from 'uuid';
+
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
 
 export enum SQSNames {
   GalilaioCampaignContact = "qalilaio-campaign-contact",
@@ -12,38 +19,73 @@ export enum DBNames {
   GalilaioTeam = "GalilaioTeam",
   GalilaioTeamUser = "GalilaioTeamUser",
   GalilaioStat = "GalilaioStat",
-  GalilaioContactFavorite = "GalilaioCampaignContactFavorite"
+  GalilaioContactFavorite = "GalilaioCampaignContactFavorite",
+  GalilaioLog = "GalilaioLog"
+}
+
+export enum LogTypes {
+  CampaignContactUpdate = "campaignContactUpdate",
+  CampaignContactStatus = "campaignContactStatus",
+  CampaignContactMessage = "campaignContactMessage",
+  CampaignStatus = "campaignStatus"
 }
 
 export default class UtilsService {
 
+  static logger = (type: string, typeId: string, body: any): Promise<any> => {
 
-    static getSqsName = (url: SQSNames) => {
-      
-      const env = process.env.ENVIRONMENT;
+    return new Promise((resolve, reject) => {
 
-      console.log('queue env', env);
+      const id = uuid();
+      const params: any = {
+        TableName: DBNames.GalilaioLog,
+        Item: {
+          'Id': { S: id },
+          'Type': { S: type },
+          'TypeId': { S: typeId },
+          'CreatedDate': { N: new Date().getTime().toString() },
+          'Body': { S: JSON.stringify(body) }
+        }
+      };
 
-      if (env === 'dev') {
-        return url + '-dev';
-      }
+      dynamoDB.putItem(params, (error, res) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(id);
+        }
+      });
 
-      return url;
+    });
 
+  }
+
+  static getSqsName = (url: SQSNames) => {
+
+    const env = process.env.ENVIRONMENT;
+
+    console.log('queue env', env);
+
+    if (env === 'dev') {
+      return url + '-dev';
     }
 
-    static getDBName = (name: DBNames) => {
-      
-      const env = process.env.ENVIRONMENT;
+    return url;
 
-      console.log('db env', env);
+  }
 
-      if (env === 'dev') {
-        return name + 'Dev';
-      }
+  static getDBName = (name: DBNames) => {
 
-      return name;
+    const env = process.env.ENVIRONMENT;
 
+    console.log('db env', env);
+
+    if (env === 'dev') {
+      return name + 'Dev';
     }
+
+    return name;
+
+  }
 
 }

@@ -8,7 +8,7 @@ import { CampaignContact } from '../entities/campaign';
 import CampaignService from '../services/campaign';
 import CampaignContactService from '../services/campaign-contact';
 import QueueService from '../services/queue';
-import UtilsService, { SQSNames, DBNames } from '../services/utils';
+import UtilsService, { SQSNames, DBNames, LogTypes } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -212,7 +212,7 @@ export const updateCampaignContact = (event, context, callback) => {
     },
     ExpressionAttributeValues: {
       ":s": { S: data.status },
-      ":fi": { S: data.favoriteId }
+      ":fi": { S: (data.favoriteId ? data.favoriteId : 'null') }
     },
     ReturnValues: "UPDATED_NEW"
   }
@@ -221,7 +221,11 @@ export const updateCampaignContact = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, id);
+      UtilsService.logger(LogTypes.CampaignContactUpdate, id, data).then(() => {
+        callback(null, id);
+      }).catch(() => {
+        callback(null, id);
+      });
     }
   });
 
