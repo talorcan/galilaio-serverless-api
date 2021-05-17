@@ -221,6 +221,21 @@ export const getCampaignStats = (event, context, callback) => {
         }
       });
 
+    }),
+    new Promise((resolve, reject) => {
+      // totalNonResponsive
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'error' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalErrors: result });
+        }
+      });
+
     })
   ];
 
@@ -236,7 +251,8 @@ export const getCampaignStats = (event, context, callback) => {
       totalDoNotCalls: res[4].totalDoNotCalls.Count,
       totalOptOuts: res[5].totalOptOuts.Count,
       totalClickThroughs: res[6].totalClickThroughs.Count,
-      totalNonResponsive: res[7].totalNonResponsive.Count
+      totalNonResponsive: res[7].totalNonResponsive.Count,
+      totalErrors: res[8].totalErrors.Count
     })
 
   })
