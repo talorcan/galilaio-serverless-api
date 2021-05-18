@@ -247,7 +247,7 @@ export default class CampaignService {
           ExpressionAttributeNames: {
             "#Status": "Status"
           },
-          Limit: limit ? limit : 50
+          Limit: limit ? limit : 100
         };
         dynamoDB.query(params, (error, result) => {
           if (error) {
