@@ -177,16 +177,18 @@ export const campaignContactQueryPost = async (event, context) => {
             return { error: 'Search body required' };
         }
 
-        if (!AuthService.hasRole(event, ['admin', 'superadmin'])) {
-            const campaignsRes: any = await CampaignService.getCampaignsByUserId(principalId, null);
-            campaignsRes.results.forEach((campaign: Campaign) => {
-                data.query.bool.must.push({
-                    match: {
-                        campaignId: campaign.id
-                    }
-                })
-            });
-        }
+        // if (!AuthService.hasRole(event, ['admin', 'superadmin'])) {
+        //     const campaignsRes: any = await CampaignService.getCampaignsByUserId(principalId, null);
+        //     campaignsRes.results.forEach((campaign: Campaign) => {
+        //         data.query.bool.must.push({
+        //             match: {
+        //                 campaignId: campaign.id
+        //             }
+        //         })
+        //     });
+        // }
+
+        console.log('query data', data);
 
         const searchRes = await axios.post(url, data);
 
