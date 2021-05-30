@@ -49,7 +49,9 @@ export interface MessageTemplate {
   name: string;
   description: string;
   rate: number;
-  client: string;
+  client: string; // homewise
+  type: string; // response | campaign
+  category: string; // restaurant 
   userId: string;
   campaignId: string;
   createdDate: number;

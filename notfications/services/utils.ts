@@ -1,4 +1,10 @@
 import * as AWS from 'aws-sdk';
+import { v1 as uuid } from 'uuid';
+
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
 
 export enum SQSNames {
   GalilaioCampaignContact = "qalilaio-campaign-contact",
@@ -10,7 +16,12 @@ export enum DBNames {
   GalilaioMessage = "GalilaioMessage",
   GalilaioMessageGroup = "GalilaioMessageGroup",
   GalilaioMessageTemplate = "GalilaioMessageTemplate",
-  GalilaioLogs = "GalilaioLogs"
+  GalilaioLog = "GalilaioLog"
+}
+
+export enum LogTypes {
+  MessageReply = "messageReply",
+  MessageError = "messageError"
 }
 
 export default class UtilsService {
@@ -23,19 +34,17 @@ export default class UtilsService {
     return (value && value.S !== "null" ? value.S : '');
   }
 
-  static logger = (id, body): Promise<any> => {
+  static logger = (type: string, typeId: string, body: any): Promise<any> => {
 
     return new Promise((resolve, reject) => {
 
-      const dynamoDB = new AWS.DynamoDB({
-        accessKeyId: process.env.M_AWS_KEY,
-        secretAccessKey: process.env.M_AWS_SECRET
-      });
-
+      const id = uuid();
       const params: any = {
-        TableName: DBNames.GalilaioLogs,
+        TableName: DBNames.GalilaioLog,
         Item: {
           'Id': { S: id },
+          'Type': { S: type },
+          'TypeId': { S: typeId },
           'CreatedDate': { N: new Date().getTime().toString() },
           'Body': { S: JSON.stringify(body) }
         }

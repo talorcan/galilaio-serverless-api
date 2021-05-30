@@ -9,7 +9,7 @@ import { MessageGroup, Message, MessageTemplate, MessageBody, MessageGroupStatus
 
 const tableMessageGroup = 'GalilaioMessageGroup';
 const tableMessage = 'GalilaioMessage';
-const tableLogs = 'GalilaioLogs';
+const tableLog = 'GalilaioLog';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -18,6 +18,10 @@ const dynamoDB = new AWS.DynamoDB({
 
 interface CreateUpdateRes {
   id: string;
+}
+
+export enum LogTypes {
+
 }
 
 export default class MessageService {
@@ -54,6 +58,8 @@ export default class MessageService {
       description: UtilsService.getString(messageDB.Description),
       rate: UtilsService.getNumber(messageDB.Rate),
       client: UtilsService.getString(messageDB.Client),
+      type: UtilsService.getString(messageDB.Type),
+      category: UtilsService.getString(messageDB.Category),
       userId: UtilsService.getString(messageDB.UserId),
       campaignId: UtilsService.getString(messageDB.CampaignId),
       createdDate: UtilsService.getNumber(messageDB.CreatedDate)
@@ -219,9 +225,9 @@ export default class MessageService {
     if (message.indexOf('stop') !== -1 || message.indexOf('no') !== -1 || message.indexOf('fuck you') !== -1 || message.indexOf('fuck off') !== -1) {
       return MessageGroupStatus.stop;
     }
-    if (message.indexOf('yes') !== -1) {
-      return MessageGroupStatus.clicked;
-    }
+    // if (message.indexOf('yes') !== -1) {
+    //   return MessageGroupStatus.clicked;
+    // }
     return MessageGroupStatus.active;
   }
 
@@ -271,35 +277,7 @@ export default class MessageService {
 
   }
 
-  static logger = (id, body): Promise<any> => {
-
-    return new Promise((resolve, reject) => {
-
-      const dynamoDB = new AWS.DynamoDB({
-        accessKeyId: process.env.M_AWS_KEY,
-        secretAccessKey: process.env.M_AWS_SECRET
-      });
-
-      const params: any = {
-        TableName: tableLogs,
-        Item: {
-          'Id': { S: id },
-          'CreatedDate': { N: new Date().getTime().toString() },
-          'Body': { S: JSON.stringify(body) }
-        }
-      };
-
-      dynamoDB.putItem(params, (error, res) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve(id);
-        }
-      });
-
-    });
-
-  }
+  
 
 
 

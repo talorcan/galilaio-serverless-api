@@ -85,6 +85,33 @@ export const getMessageTemplatesByCampaignId = (event, context, callback) => {
 
 }
 
+export const getMessageTemplatesByCategory = (event, context, callback) => {
+
+  const category = event.path.id;
+  if (!category) {
+    callback('Category Name required');
+  }
+
+  const params = {
+    TableName: tableMessageTemplate,
+    IndexName: 'Category-index',
+    ExpressionAttributeValues: { ":c": { S: category } },
+    KeyConditionExpression: "Category = :c"
+  };
+  dynamoDB.query(params, (error: any, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let messageTemplates: MessageTemplate[] = [];
+      result.Items.forEach((template) => {
+        messageTemplates.push(MessageService.getMessageTemplateEntity(template))
+      })
+      callback(null, messageTemplates);
+    }
+  });
+
+}
+
 export const getMessageTemplateById = (event, context, callback) => {
 
   const id = event.path.id;
@@ -123,6 +150,8 @@ export const createMessageTemplate = (event, context, callback) => {
           'Description': { S: data.description },
           'Rate': { S: (data.rate ? data.rate : '0') },
           'Client': { S: (data.client ? data.client : 'null') },
+          'Type': { S: (data.type ? data.type : 'null') },
+          'Category': { S: (data.category ? data.category : 'null') },
           'UserId': { S: (data.userId ? data.userId : 'null') },
           'CampaignId': { S: (data.campaignId ? data.campaignId : 'null') },
           'CreatedDate': { N: new Date().getTime().toString() }
@@ -155,15 +184,20 @@ export const updateMessageTemplate = (event, context, callback) => {
     Key:{
       "Id": { S: id }
     },
-    UpdateExpression: "set #Name = :n, Description = :d, Rate = :r, Client = :c",
+    UpdateExpression: "set #Name = :n, Description = :d, Rate = :r, Client = :c, #Type = :t, Category = :cc, UserId = :ui, CampaignId = :ci",
     ExpressionAttributeNames: {
-      "#Name": "Name"
+      "#Name": "Name",
+      "#Type": "Type"
     },
     ExpressionAttributeValues: {
         ":n" : { S: data.name },
         ":d" : { S: data.description },
-        ":r" : { N: data.rate },
-        ":c" : { S: data.client }
+        ":r" : { N: (data.rate ? data.rate : "0") },
+        ":c" : { S: data.client },
+        ":t" : { S: (data.type ? data.type : "null") },
+        ":cc" : { S: (data.category ? data.category : "null") },
+        ":ui" : { S: (data.userId ? data.userId : "null") },
+        ":ci" : { S: (data.campaignId ? data.campaignId : "null") },
     },
     ReturnValues:"UPDATED_NEW"
   };

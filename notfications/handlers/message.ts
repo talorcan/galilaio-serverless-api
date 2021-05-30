@@ -10,7 +10,7 @@ import { Message, MessageBody } from '../entities/message';
 import TokenService from '../services/token';
 import MessageService from '../services/message';
 import QueueService from '../services/queue';
-import UtilsService, { SQSNames } from '../services/utils';
+import UtilsService, { SQSNames, LogTypes } from '../services/utils';
 
 const tableMessages = 'GalilaioMessage';
 
@@ -75,7 +75,7 @@ export const sendMessage = (event, context, callback) => {
     };
 
     // log message
-    MessageService.logger(`Message-Sent-${messageRes.MessageSid}`, { message: messageReturn, user: data.user });
+    // UtilsService.logger(`Message-Sent-${messageRes.MessageSid}`, { message: messageReturn, user: data.user });
 
     callback(null, messageReturn);
   }).catch((error) => {
@@ -193,24 +193,29 @@ export const hookIncomingMessage = (event, context, callback) => {
             // send campaign message updates
             QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
               QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
-                // all done
-                cb(null, messageRes);
+                //log
+                UtilsService.logger(LogTypes.MessageReply, groupRes.contactId, messageBody).then(() => {
+                  // all done
+                  cb(null, messageRes);
+                }).catch(() => {
+                  cb(null, messageRes);
+                });
               }).catch((error) => {
-                MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+                UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
                 cb(error, null);
               });
             }).catch((error) => {
-              MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+              UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
               cb(error, null);
             });
 
           }).catch((error) => {
-            MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+            UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
             cb(error, null);
           });
 
         }).catch((error) => {
-          MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+          UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
           cb(error, null);
         });
 
@@ -226,13 +231,13 @@ export const hookIncomingMessage = (event, context, callback) => {
 
     }).catch((error) => {
       // log
-      MessageService.logger(`Message-res-error-${replyBody.messageId}`, error);
+      UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
       callback(error, null);
     });
 
 
   } catch (error) {
-    MessageService.logger(`Message-res-error-${event.body.messageId}`, error);
+    UtilsService.logger(LogTypes.MessageError, event.body.messageId, error);
     callback('webhook error', null);
   }
 
