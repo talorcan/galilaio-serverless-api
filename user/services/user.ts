@@ -4,7 +4,8 @@ export default class UserService {
   
   static getUserEntity = (userDB: any): User => {
     return {
-      id: UserService.getString(userDB.UserId),  
+      id: UserService.getString(userDB.UserId),
+      userId: UserService.getString(userDB.UserId),  
       authId: UserService.getString(userDB.AuthId),  
       name: UserService.getString(userDB.Name), 
       email: UserService.getString(userDB.Email),
@@ -15,6 +16,12 @@ export default class UserService {
       status: UserService.getString(userDB.Status),  
       createdDate: UserService.getNumber(userDB.CreatedDate)
     }
+  }
+
+  static getUserEntityES = (userDB: any): User => {
+    const newUser = userDB;
+    newUser.userId = userDB.id;
+    return newUser;
   }
 
   static getCompanyEntity = (companyDB: any): Company => {

@@ -59,7 +59,7 @@ export const userQuery = async (event, context) => {
 
     const hits = searchRes.data.hits;
     hits.hits.forEach((hit) => {
-        parsed.push(hit._source);
+        parsed.push(UserService.getUserEntityES(hit._source));
     });
 
     return {
@@ -93,7 +93,7 @@ export const userQueryPost = async (event, context) => {
 
     const hits = searchRes.data.hits;
     hits.hits.forEach((hit) => {
-        parsed.push(hit._source);
+        parsed.push(UserService.getUserEntityES(hit._source));
     });
 
     return {
