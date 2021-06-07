@@ -53,6 +53,7 @@ export default class CampaignService {
       campaignId: CampaignService.getString(db.CampaignId),
       userId: CampaignService.getString(db.UserId),
       name: CampaignService.getString(db.Name),
+      notify: CampaignService.getBool(db.Notify),
       createdDate: CampaignService.getNumber(db.CreatedDate)
     }
   }
@@ -306,7 +307,8 @@ export default class CampaignService {
           cb(null, [{
             id: collaborator.id,
             name: collaborator.name,
-            type: collaborator.type
+            type: collaborator.type,
+            notify: collaborator.notify || false
           }]);
         } else if (collaborator.type === 'team' || collaborator.type === 'branch') {
           // get all users on team
@@ -317,7 +319,8 @@ export default class CampaignService {
               collaboratorsFromTeams.push({
                 id: teamUser.id,
                 name: teamUser.name,
-                type: 'individual'
+                type: 'individual',
+                notify: false
               });
             })
 
@@ -376,6 +379,8 @@ export default class CampaignService {
             }
           };
 
+          console.log('sendCollaboratorMessage', params);
+
           sqs.sendMessage(params, function (err, res) {
             if (err) {
               cb(err, null);
@@ -402,16 +407,20 @@ export default class CampaignService {
 
   static createCampaignCollaborator = (campaignId: string, collaborator: Collaborator) => {
 
+    console.log('campaignId', campaignId);
+    console.log('collaborator', collaborator);
+
     return new Promise((resolve, reject) => {
 
       const newId = uuid();
-      const params = {
+      const params: any = {
         TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
         Item: {
           'Id': { S: newId },
           'CampaignId': { S: campaignId },
           'UserId': { S: collaborator.id },
           'Name': { S: (collaborator.name ? collaborator.name : 'null') },
+          'Notify': { BOOL: (collaborator.notify ? collaborator.notify : false)},
           'CreatedDate': { N: new Date().getTime().toString() }
         }
       };
@@ -542,6 +551,10 @@ export default class CampaignService {
 
   static isNumeric = (str: any): boolean => {
     return /^-?\d+$/.test(str);
+  }
+
+  static getBool = (value): boolean => {
+    return (value && value.BOOL !== "null" ? value.BOOL : false);
   }
 
 }

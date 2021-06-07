@@ -5,7 +5,9 @@ export default class LogService {
   static convertToEntity = (logDb: any): Log => {
     return {
       id: LogService.getString(logDb.Id),
-      body: LogService.getString(logDb.Body),
+      type: LogService.getString(logDb.Type),
+      typeId: LogService.getString(logDb.TypeId),
+      body: LogService.getJson(logDb.Body),
       createdDate: LogService.getNumber(logDb.CreatedDate)
     }
   }
@@ -16,6 +18,10 @@ export default class LogService {
 
   static getString = (value): string => {
     return (value ? value.S : '');
+  }
+
+  static getJson = (value): string => {
+    return (value ? JSON.parse(value.S) : '');
   }
 
 }

@@ -84,8 +84,6 @@ export const toolboxAddressDetail = (event, context, callback) => {
     "property_id": propertyId
   }
 
-  console.log('data', data);
-
   axios.defaults.headers.common['Partner-Key'] = process.env.TITLE_TOOLBOX_KEY;
   axios.defaults.headers.common['Cookie'] = `TTBSID=${ttbsid}`;
   

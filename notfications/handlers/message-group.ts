@@ -79,8 +79,6 @@ export const createMessageGroup = (event, context, callback) => {
   createdDate: number;
   */
  
-  console.log('data', data);
-
   const id = uuid();
   const params = {
     TableName: tableMessageGroup,
@@ -95,7 +93,6 @@ export const createMessageGroup = (event, context, callback) => {
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
-  console.log('params', params);
   dynamoDB.putItem(params, (error, res) => {
     if (error) {
       callback(error, null);

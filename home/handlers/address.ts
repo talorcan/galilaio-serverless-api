@@ -160,7 +160,6 @@ export const getUserAddresses = (event, context, callback) => {
           Key: { 'Id': { S: userAddress.addressId } }
         };
         dynamoDB.getItem(params, (errorAddress, resAddress) => {  
-          console.log('resAddress', resAddress);
           if (!errorAddress && !isEmpty(resAddress.Item)) {
             cb(null, AddressService.getAddressEntity(resAddress.Item));
           } else {
@@ -254,8 +253,6 @@ export const createUserAddressSetting = (event, context, callback) => {
       'CreatedDate': { N: createdData }
     }
   };
-
-  console.log('params', params);
 
   dynamoDB.putItem(params, (error, res) => {
     if (error) {

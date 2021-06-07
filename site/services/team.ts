@@ -45,30 +45,30 @@ export default class TeamService {
       meta: TeamService.getString(db.Meta),
       createdDate: TeamService.getNumber(db.CreatedDate)
     }
-  
+
   }
 
   static getUsersByTeamId = (teamId: string): Promise<TeamUser[]> => {
-    
+
     return new Promise((resolve, reject) => {
-    
-        const paramsImages = {
-          TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
-          IndexName: 'TeamId-index',
-          ExpressionAttributeValues: { ":t": { S: teamId }}, 
-          KeyConditionExpression: "TeamId = :t"
-        };
-        dynamoDB.query(paramsImages, (error: any, res: any) => {
-          if (error) {
-            reject(error);
-          } else {
-            const teamUsersRes = [];
-            res.Items.forEach((dbTeamUser: any) => {
-              teamUsersRes.push(TeamService.getTeamUserEntity(dbTeamUser));
-            });
-            resolve(teamUsersRes);
-          }
-        });
+
+      const paramsImages = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
+        IndexName: 'TeamId-index',
+        ExpressionAttributeValues: { ":t": { S: teamId } },
+        KeyConditionExpression: "TeamId = :t"
+      };
+      dynamoDB.query(paramsImages, (error: any, res: any) => {
+        if (error) {
+          reject(error);
+        } else {
+          const teamUsersRes = [];
+          res.Items.forEach((dbTeamUser: any) => {
+            teamUsersRes.push(TeamService.getTeamUserEntity(dbTeamUser));
+          });
+          resolve(teamUsersRes);
+        }
+      });
 
     });
 
@@ -77,13 +77,13 @@ export default class TeamService {
   static getUsersByTeamUsers = (teamUsers: TeamUser[]): Promise<TeamUser[]> => {
 
     return new Promise((resolve, reject) => {
-      
+
       async.map(teamUsers, (team, cb) => {
 
         const paramsTeamUser = {
           TableName: UtilsService.getDBName(DBNames.GalilaioTeamUser),
           IndexName: 'TeamId-index',
-          ExpressionAttributeValues: { ":t": { S: team.teamId }}, 
+          ExpressionAttributeValues: { ":t": { S: team.teamId } },
           KeyConditionExpression: "TeamId = :t"
         };
         dynamoDB.query(paramsTeamUser, (error: any, res: any) => {
@@ -103,19 +103,14 @@ export default class TeamService {
           const teamUsersRes = [];
           res.forEach((team: TeamUser[]) => {
             team.forEach((teamUser: any) => {
-              // console.log('teamUser', teamUser);
-              // const found = teamUsers.find(tu => tu.userId === teamUser.UserId.S);
-              // console.log('found', found);
-              // if (!found) {
-                teamUsersRes.push(TeamService.getTeamUserEntity(teamUser));
-              // }
+              teamUsersRes.push(TeamService.getTeamUserEntity(teamUser));
             });
           });
 
           resolve(uniqBy(teamUsersRes, 'userId'));
 
         }
-        
+
       });
 
     });
@@ -125,7 +120,7 @@ export default class TeamService {
   static getTeamsByTeamUsers = (teamUsers: TeamUser[]): Promise<Team[]> => {
 
     return new Promise((resolve, reject) => {
-      
+
       async.map(teamUsers, (team: TeamUser, cb) => {
 
         const params = {
@@ -151,7 +146,7 @@ export default class TeamService {
         } else {
           resolve(uniqBy(res, 'id'));
         }
-        
+
       });
 
     });

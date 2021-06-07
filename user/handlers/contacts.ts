@@ -143,9 +143,6 @@ export const importContacts = (event, context, callback) => {
 
   parse(contacts, {columns: false, relax_column_count: true}, (err, output) => {
 
-    // console.log(err);
-    // console.log(output);
-  
     if (!output) {
       callback('No data to parse', null);
       return;

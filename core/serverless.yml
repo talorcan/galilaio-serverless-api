@@ -74,6 +74,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getLogsByTypeId:
+    handler: handler.getLogsByTypeId
+    events:
+      - http:
+          path: core/logs/{id}
+          method: GET
+          cors: true
+          integration: lambda
   setLog:
     handler: handler.setLog
     events:

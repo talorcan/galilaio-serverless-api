@@ -21,7 +21,6 @@ export const authTitleToolBox = (event, context, callback) => {
 
   axios.post(`${process.env.TITLE_TOOLBOX_API}/login.json`, loginData)
   .then((res: any) => {
-    console.log('res', res);
     callback(null, res.data);
     if (res.data.response.status === 'OK') {
       callback(null, res.response.data);

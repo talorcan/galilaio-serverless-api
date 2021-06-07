@@ -44,6 +44,7 @@ export interface Collaborator {
   id: string;
   name: string;
   type: string;
+  notify?: boolean;
 }
 
 export enum CollaboratorType {

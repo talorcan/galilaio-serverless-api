@@ -105,7 +105,6 @@ export const createTeam = (event, context, callback) => {
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
-  console.log('params', params);
   dynamoDB.putItem(params, (error, res) => {
     if (error) {
       callback(error, null);
@@ -315,8 +314,6 @@ export const getTeamsByUserId = (event, context, callback) => {
       result.Items.forEach((teamUser) => {
         teamUsers.push(TeamService.getTeamUserEntity(teamUser))
       });
-
-      console.log('teamUsers', teamUsers);
 
       TeamService.getTeamsByTeamUsers(teamUsers).then((teamsRes) => {
         callback(null, teamsRes);

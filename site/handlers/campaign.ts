@@ -241,8 +241,6 @@ export const getCampaignStats = (event, context, callback) => {
 
   Promise.all(promises).then((res: any) => {
 
-    console.log(res);
-
     callback(null, {
       total: res[0].total.Count,
       totalNew: res[1].totalNew.Count,

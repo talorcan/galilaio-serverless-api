@@ -76,7 +76,6 @@ export const getUsers = (event, context, callback) => {
         result.Items.forEach((user) => {
           users.push(UserService.getUserEntity(user))
         });
-        console.log('users', users);
         callback(null, {
           results: users,
           lastKey: (result.LastEvaluatedKey ? {
@@ -243,9 +242,7 @@ export const updateUser = (event, context, callback) => {
     },
     ReturnValues: "UPDATED_NEW"
   }
-
-  console.log('paramsUpdate', paramsUpdate);
-
+  
   dynamoDB.updateItem(paramsUpdate, (error, res) => {
     if (error) {
       callback(error, null);

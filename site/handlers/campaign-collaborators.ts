@@ -62,6 +62,7 @@ export const createCampaignCollaborator = (event, context, callback) => {
       'CampaignId': { S: data.campaignId },
       'UserId': { S: data.userId },
       'Name': { S: data.name },
+      'Notify': { BOOL: (data.notify ? data.notify : false)},
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
