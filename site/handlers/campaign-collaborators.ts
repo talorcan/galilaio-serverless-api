@@ -3,8 +3,8 @@ import { v1 as uuid } from 'uuid';
 // entities
 import { CampaignCollaborator } from '../entities/campaign';
 // serives
-import CampaignService from '../services/campaign';
-import UtilsService, { DBNames } from '../services/utils';
+import CampaignCollaboratorService from '../services/campaign-collaborator';
+import UtilsService, { SQSNames, DBNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -43,7 +43,7 @@ export const getCampaignCollaborators = (event, context, callback) => {
     } else {
       let collaborators: CampaignCollaborator[] = [];
       result.Items.forEach((c) => {
-        collaborators.push(CampaignService.getCampaignCollaboratorEntity(c))
+        collaborators.push(CampaignCollaboratorService.getCampaignCollaboratorEntity(c))
       })
       callback(null, { results: collaborators, lastKey: (result.LastEvaluatedKey ? { id: result.LastEvaluatedKey.Id.S, campaignId: result.LastEvaluatedKey.CampaignId.S } : null) });
     }
@@ -87,12 +87,53 @@ export const importCampaignCollaborators = (event, context, callback) => {
     callback('Collaborator data required', null);
   }
 
-  CampaignService.sendCollaboratorMessage(event.body.campaignId, event.body.collaborators).then((res) => {
+  CampaignCollaboratorService.sendCollaboratorMessage(event.body.campaignId, event.body.collaborators).then((res) => {
     callback(null, true);
   }).catch((error) => {
     callback(error, null);
   });
 
+}
+
+export const importCampaignCollaboratorTest = (event, context, callback) => {
+  const body = event.body;
+  // TESTING
+  const data = {
+    id: body.campaignId,
+    data: {
+      campaignId: body.campaignId, 
+      contactId: body.contactId,
+      messageText: body.messageText,
+      positiveResponse: body.positiveResponse
+    }
+  };
+
+  const params = {
+    MessageBody: JSON.stringify(data),
+    QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaign)}`,
+    DelaySeconds: 0,
+    MessageAttributes: {
+      msgStr: {
+        DataType: 'String',
+        StringValue: 'CampaignResponse'
+      }
+    }
+  };
+
+  console.log('importCampaignCollaboratorTest - params', params);
+
+  const sqs = new AWS.SQS({
+    accessKeyId: process.env.M_AWS_KEY,
+    secretAccessKey: process.env.M_AWS_SECRET
+  });
+
+  sqs.sendMessage(params, function (err, res) {
+    if (err) {
+      callback(err, null);
+    } else {
+      callback(null, res);
+    }
+  });
 }
 
 export const deleteCampaignCollaborator = (event, context, callback) => {

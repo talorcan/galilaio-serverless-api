@@ -20,7 +20,9 @@ export enum DBNames {
   GalilaioTeamUser = "GalilaioTeamUser",
   GalilaioStat = "GalilaioStat",
   GalilaioContactFavorite = "GalilaioCampaignContactFavorite",
-  GalilaioLog = "GalilaioLog"
+  GalilaioLog = "GalilaioLog",
+  GalilaioUser = "GalilaioUser",
+  GalilaioReport = "GalilaioReport"
 }
 
 export enum LogTypes {
@@ -86,6 +88,35 @@ export default class UtilsService {
 
     return name;
 
+  }
+
+  static cleanPhoneNumber = (number: string) => {
+    let cleaned = number;
+    cleaned = cleaned.replace('-', '');
+    cleaned = cleaned.replace('(', '');
+    cleaned = cleaned.replace(')', '');
+    cleaned = cleaned.replace(' ', '');
+    return `+1${cleaned}`;
+  }
+
+  static getNumber = (value): number => {
+    return (value ? parseFloat(value.N) : 0);
+  }
+
+  static getString = (value): string => {
+    return (value && value.S !== "null" ? value.S : '');
+  }
+
+  static isNumeric = (str: any): boolean => {
+    return /^-?\d+$/.test(str);
+  }
+
+  static getBool = (value): boolean => {
+    return (value && value.BOOL !== "null" ? value.BOOL : false);
+  }
+
+  static getJson = (value): string => {
+    return (value ? JSON.parse(value.S) : '');
   }
 
 }

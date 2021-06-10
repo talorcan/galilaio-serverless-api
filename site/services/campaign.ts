@@ -7,8 +7,10 @@ import { v1 as uuid } from 'uuid';
 import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, CampaignCollaborator, CampaignCollaboratorPost } from '../entities/campaign';
 import { Collaborator, TeamUser } from '../entities/team';
 import TeamService from './team';
+import CampaignCollaboratorService from './campaign-collaborator';
 // services
-import UtilsService, { SQSNames, DBNames } from '../services/utils';
+import UtilsService, { SQSNames, DBNames } from './utils';
+import CampaignContactService from './campaign-contact';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -23,38 +25,28 @@ const sqs = new AWS.SQS({
 export default class CampaignService {
   static getCampaignEntity = (db: any): Campaign => {
     return {
-      id: CampaignService.getString(db.Id),
-      name: CampaignService.getString(db.Name),
-      type: CampaignService.getString(db.Type),
-      client: CampaignService.getString(db.Client),
-      status: CampaignService.getString(db.Status),
-      templateId: CampaignService.getString(db.TemplateId),
-      redirectUrl: CampaignService.getString(db.RedirectUrl),
-      contactName: CampaignService.getString(db.ContactName),
-      startDate: CampaignService.getString(db.StartDate),
-      endDate: CampaignService.getString(db.EndDate),
-      daysOfWeek: CampaignService.getString(db.DaysOfWeek),
-      messagesPerDay: CampaignService.getNumber(db.MessagesPerDay),
-      createdDate: CampaignService.getNumber(db.CreatedDate),
-      totalContacts: CampaignService.getNumber(db.TotalContacts),
-      totalSent: CampaignService.getNumber(db.TotalSent),
-      totalDoNotCall: CampaignService.getNumber(db.TotalDoNotCall),
-      totalClicks: CampaignService.getNumber(db.TotalClicks),
-      totalActive: CampaignService.getNumber(db.TotalActive),
-      totalOptOuts: CampaignService.getNumber(db.TotalOptOuts),
-      totalNonResponsive: CampaignService.getNumber(db.TotalNonResponsive),
-      paymentId: CampaignService.getString(db.PaymentId)
-    }
-  }
-
-  static getCampaignCollaboratorEntity = (db: any): CampaignCollaborator => {
-    return {
-      id: CampaignService.getString(db.Id),
-      campaignId: CampaignService.getString(db.CampaignId),
-      userId: CampaignService.getString(db.UserId),
-      name: CampaignService.getString(db.Name),
-      notify: CampaignService.getBool(db.Notify),
-      createdDate: CampaignService.getNumber(db.CreatedDate)
+      id: UtilsService.getString(db.Id),
+      name: UtilsService.getString(db.Name),
+      type: UtilsService.getString(db.Type),
+      client: UtilsService.getString(db.Client),
+      status: UtilsService.getString(db.Status),
+      templateId: UtilsService.getString(db.TemplateId),
+      redirectUrl: UtilsService.getString(db.RedirectUrl),
+      contactName: UtilsService.getString(db.ContactName),
+      startDate: UtilsService.getString(db.StartDate),
+      endDate: UtilsService.getString(db.EndDate),
+      daysOfWeek: UtilsService.getString(db.DaysOfWeek),
+      messagesPerDay: UtilsService.getNumber(db.MessagesPerDay),
+      createdDate: UtilsService.getNumber(db.CreatedDate),
+      totalContacts: UtilsService.getNumber(db.TotalContacts),
+      totalSent: UtilsService.getNumber(db.TotalSent),
+      totalDoNotCall: UtilsService.getNumber(db.TotalDoNotCall),
+      totalClicks: UtilsService.getNumber(db.TotalClicks),
+      totalActive: UtilsService.getNumber(db.TotalActive),
+      totalOptOuts: UtilsService.getNumber(db.TotalOptOuts),
+      totalNonResponsive: UtilsService.getNumber(db.TotalNonResponsive),
+      totalApplications: UtilsService.getNumber(db.TotalApplications),
+      paymentId: UtilsService.getString(db.PaymentId)
     }
   }
 
@@ -136,7 +128,7 @@ export default class CampaignService {
         Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalActive = :ta, TotalOptOuts = :too, TotalNonResponsive = :tnr, PaymentId = :p",
+        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalActive = :ta, TotalOptOuts = :too, TotalNonResponsive = :tnr, TotalApplications = :tap, PaymentId = :p",
         ExpressionAttributeNames: {
           "#Name": "Name",
           "#Type": "Type",
@@ -154,6 +146,7 @@ export default class CampaignService {
           ":ta": { N: campaign.totalActive ? campaign.totalActive.toString() : "0" },
           ":too": { N: campaign.totalOptOuts.toString() },
           ":tnr": { N: campaign.totalNonResponsive.toString() },
+          ":tap": { N: campaign.totalApplications ? campaign.totalApplications.toString() : "0" },
           ":p": { S: campaign.paymentId }
         },
         ReturnValues: "UPDATED_NEW"
@@ -191,7 +184,7 @@ export default class CampaignService {
 
           let collaborators: CampaignCollaborator[] = [];
           result.Items.forEach((c) => {
-            collaborators.push(CampaignService.getCampaignCollaboratorEntity(c));
+            collaborators.push(CampaignCollaboratorService.getCampaignCollaboratorEntity(c));
           });
 
           // get all campaigns
@@ -203,10 +196,10 @@ export default class CampaignService {
               cb(campaignError, null);
             });
 
-          }, (error, results: Campaign[]) => {
+          }, (errorMap, results: Campaign[]) => {
 
-            if (error) {
-              reject(error);
+            if (errorMap) {
+              reject(errorMap);
             } else {
 
               let filtered = results.filter(f => f !== null);
@@ -226,6 +219,33 @@ export default class CampaignService {
             }
 
           });
+        }
+
+      });
+
+    });
+
+  }
+
+  static getCampaignsByCollaborators = (collaborators: CampaignCollaborator[]) => {
+
+    return new Promise((resolve, reject) => {
+
+      // get all campaigns
+      async.map(collaborators, (collaborator, cb) => {
+
+        CampaignService.getCampaignById(collaborator.campaignId).then((campaignRes) => {
+          cb(null, campaignRes);
+        }).catch((campaignError) => {
+          cb(campaignError, null);
+        });
+
+      }, (error, results: Campaign[]) => {
+
+        if (error) {
+          reject(error);
+        } else {
+          resolve(results);
         }
 
       });
@@ -354,93 +374,11 @@ export default class CampaignService {
 
   }
 
-  static sendCollaboratorMessage = (campaignId: string, collaborators: Collaborator[]) => {
-
-    return new Promise((resolve, reject) => {
-
-      CampaignService.getCollaboratorUsers(campaignId, collaborators).then((collaboratorsExpanded: Collaborator[]) => {
-
-        async.map(collaboratorsExpanded, (collaborator, cb) => {
-
-          const data = {
-            id: campaignId,
-            data: collaborator
-          };
-
-          const params = {
-            MessageBody: JSON.stringify(data),
-            QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaign)}`,
-            DelaySeconds: 0,
-            MessageAttributes: {
-              msgStr: {
-                DataType: 'String',
-                StringValue: 'AddCollaborator'
-              }
-            }
-          };
-
-          console.log('sendCollaboratorMessage', params);
-
-          sqs.sendMessage(params, function (err, res) {
-            if (err) {
-              cb(err, null);
-            } else {
-              cb(null, res);
-            }
-          });
-
-        }, (err, results) => {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(results);
-          }
-        });
-
-      }).catch((error) => {
-        reject(error);
-      });
-
-    });
-
-  }
-
-  static createCampaignCollaborator = (campaignId: string, collaborator: Collaborator) => {
-
-    console.log('campaignId', campaignId);
-    console.log('collaborator', collaborator);
-
-    return new Promise((resolve, reject) => {
-
-      const newId = uuid();
-      const params: any = {
-        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
-        Item: {
-          'Id': { S: newId },
-          'CampaignId': { S: campaignId },
-          'UserId': { S: collaborator.id },
-          'Name': { S: (collaborator.name ? collaborator.name : 'null') },
-          'Notify': { BOOL: (collaborator.notify ? collaborator.notify : false)},
-          'CreatedDate': { N: new Date().getTime().toString() }
-        }
-      };
-      dynamoDB.putItem(params, (error, res) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve({ id: newId });
-        }
-      });
-
-    });
-
-  }
-
   static sendContactMessages = (campaignId, campaignName, chunks) => {
 
     console.log('sendContactMessages: chunks - ', chunks.length);
 
-    let counter = 0;  
+    let counter = 0;
     return new Promise((resolve, reject) => {
 
       async.map(chunks, (chunk, cb) => {
@@ -541,20 +479,196 @@ export default class CampaignService {
 
   }
 
-  static getNumber = (value): number => {
-    return (value ? parseFloat(value.N) : 0);
+  static sendResponseMessags = async (campaignId, messageBody) => {
+
+    try {
+
+      const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
+      const campaignName: string = messageBody.campaignId;
+      const contactId: string = messageBody.contactId;
+      const contactName: string = messageBody.contactName;
+      const userId: string = messageBody.userId;
+      const userPhone: string = UtilsService.cleanPhoneNumber(messageBody.userPhone);
+
+      // get from phone number
+      const randomRes = await axios.get(`${notificationApiUrl}/number/random`);
+      const fromNumber = randomRes.data.phoneNumber;
+
+      // build message
+      const message = await CampaignService.buildResponseMessage(campaignId, campaignName, contactId, contactName);
+      console.log('sendResponseMessags - message', message);
+      if (!message) {
+        throw new Error("Error building message");
+      }
+
+      // send text message
+      const messageDataBody = {
+        toPhoneNumber: userPhone,
+        fromPhoneNumber: fromNumber,
+        message,
+        user: {
+          userId,
+          phone: userPhone
+        }
+      };
+      const messageSendRes = await axios.post(`${notificationApiUrl}/message/send`, messageDataBody);
+
+      return messageSendRes;
+
+    } catch (error) {
+      throw new Error(error);
+    }
+
   }
 
-  static getString = (value): string => {
-    return (value && value.S !== "null" ? value.S : '');
+  static buildResponseMessage = (campaignId, campaignName, contactId, contactName) => {
+
+    return new Promise((resolve, reject) => {
+
+      let message = `Galilaio Lead Alert! ${contactName} from Campaign ${campaignName} has replied. Click here to engage`;
+
+      // create short link
+      const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
+      axios.post(`${notificationApiUrl}/shortlink`, {
+        domain: 'dev.galilaio.com',
+        redirect: `https://dev.galilaio.com/campaign/${campaignId}/contact/${contactId}`,
+        title: campaignName,
+        typeId: campaignId,
+        type: 'redirect',
+        contactId: contactId
+      }).then((res) => {
+
+        message += ' ' + res.data.shortLink;
+        resolve(message);
+
+      }).catch((error) => {
+        console.log('buildMessage - error', error);
+        reject(null);
+      });
+
+    });
+
   }
 
-  static isNumeric = (str: any): boolean => {
-    return /^-?\d+$/.test(str);
-  }
+  static sendResponses = (campaignId, messageBody) => {
 
-  static getBool = (value): boolean => {
-    return (value && value.BOOL !== "null" ? value.BOOL : false);
+    return new Promise((resolve, reject) => {
+
+      // only notify for positive responses
+      if (!messageBody.positiveResponse) {
+        resolve([]);
+      }
+
+      // get all campaign ids
+      const paramsCollaborators = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
+        IndexName: 'CampaignId-index',
+        ExpressionAttributeValues: { ":u": { S: campaignId } },
+        KeyConditionExpression: "CampaignId = :u"
+      };
+
+      dynamoDB.query(paramsCollaborators, (error: any, result: any) => {
+
+        if (error) {
+          reject(error);
+        } else {
+
+          let collaborators: CampaignCollaborator[] = [];
+          result.Items.forEach((c) => {
+            collaborators.push(CampaignCollaboratorService.getCampaignCollaboratorEntity(c));
+          });
+
+          const collaboratorsNotify: CampaignCollaborator[] = collaborators.filter(c => c.notify === true);
+
+          if (!collaboratorsNotify.length) {
+            resolve([]);
+          }
+
+          // get campaign
+          CampaignService.getCampaignById(campaignId).then((campaign) => {
+
+            // get campaign contact
+            CampaignContactService.getCampaignContactById(messageBody.contactId).then((campaignContact) => {
+
+              // get user phone number
+              async.map(collaboratorsNotify, (collaborator, cb) => {
+
+                // get user
+                const params = {
+                  TableName: DBNames.GalilaioUser,
+                  Key: { 'UserId': { S: collaborator.userId } }
+                };
+
+                dynamoDB.getItem(params, (userError: any, userResult: any) => {
+                  console.log('userResult', userResult)
+                  if (userError) {
+                    cb(userError, null);
+                  } else {
+
+                    // send SQS message
+                    const sqsData = {
+                      id: campaign.id,
+                      data: {
+                        campaignId: campaign.id,
+                        campaignName: campaign.name,
+                        userId: userResult.Item.UserId.S,
+                        userPhone: userResult.Item.Phone.S,
+                        contactId: messageBody.contactId,
+                        contactName: `${campaignContact.firstName} ${campaignContact.lastName}`,
+                        messageText: messageBody.messageText
+                      }
+                    }
+                    const sqsParams = {
+                      MessageBody: JSON.stringify(sqsData),
+                      QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaign)}`,
+                      DelaySeconds: 0,
+                      MessageAttributes: {
+                        msgStr: {
+                          DataType: 'String',
+                          StringValue: 'CampaignResponseMessage'
+                        }
+                      }
+                    };
+                    sqs.sendMessage(sqsParams, (sqsError, resSqs) => {
+                      if (sqsError) {
+                        cb(sqsError, null);
+                      } else {
+                        cb(null, sqsData);
+                      }
+                    });
+
+                  }
+                });
+
+              }, (mapError: any, mapResults: any) => {
+
+                if (mapError) {
+                  reject(mapError);
+                } else {
+                  resolve({
+                    campaign,
+                    users: mapResults
+                  });
+                }
+
+              });
+
+            }).catch((campaignContactError) => {
+              // campaign contact error
+              reject(campaignContactError);
+            });
+
+          }).catch((campaignError) => {
+            // campaign error
+            reject(campaignError);
+          });
+
+        }
+
+      });
+
+    });
+
   }
 
 }

@@ -2,6 +2,7 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 // services
 import CampaignService from '../services/campaign';
+import CampaignCollaboratorService from '../services/campaign-collaborator';
 import UtilsService, { DBNames } from '../services/utils'
 // entities
 import { CampaignContactStatus } from '../entities/campaign';
@@ -21,9 +22,12 @@ export const queueCampaign = (event, context, callback) => {
     const campaignId = messageBody.id;
     const data = messageBody.data;
 
+    console.log('queueCampaign - messageName: ', messageName);
+    console.log('queueCampaign - messageBody: ', messageBody);
+
     if (messageName === 'AddCollaborator') {
 
-      CampaignService.createCampaignCollaborator(campaignId, data).then((res) => {
+      CampaignCollaboratorService.createCampaignCollaborator(campaignId, data).then((res) => {
         callback(null, res);
       }).catch((error) => {
         callback(error, null);
@@ -44,6 +48,26 @@ export const queueCampaign = (event, context, callback) => {
     if (messageName === 'CampaignStat') {
 
       CampaignService.updateCampaignStat(campaignId, messageBody.data.name, messageBody.data.value).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
+      });
+
+    }
+
+    if (messageName === 'CampaignResponse') {
+
+      CampaignService.sendResponses(campaignId, messageBody.data).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
+      });
+
+    }
+
+    if (messageName === 'CampaignResponseMessage') {
+
+      CampaignService.sendResponseMessags(campaignId, messageBody.data).then((res) => {
         callback(null, res);
       }).catch((error) => {
         callback(error, null);

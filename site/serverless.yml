@@ -41,6 +41,7 @@ custom:
       - DNC_KEY
       - ELASTIC_SEARCH_URL
       - API_NOTIFICATION
+      - API_CORE
 
 functions:
   auth:
@@ -119,6 +120,22 @@ functions:
       - http:
           path: team/{id}
           method: DELETE
+          cors: true
+          integration: lambda
+  getTeamReports:
+    handler: handler.getTeamReports
+    events:
+      - http:
+          path: team/{id}/reports
+          method: GET
+          cors: true
+          integration: lambda
+  createTeamReport:
+    handler: handler.createTeamReport
+    events:
+      - http:
+          path: team/{id}/report
+          method: POST
           cors: true
           integration: lambda
   # team user
@@ -266,6 +283,14 @@ functions:
     events:
       - http:
           path: campaign/collaborators/import
+          method: POST
+          cors: true
+          integration: lambda
+  importCampaignCollaboratorTest:
+    handler: handler.importCampaignCollaboratorTest
+    events:
+      - http:
+          path: campaign/collaborators/import/test
           method: POST
           cors: true
           integration: lambda

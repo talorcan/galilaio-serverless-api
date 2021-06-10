@@ -35,6 +35,7 @@ export interface Campaign {
   totalActive: number;
   totalOptOuts: number;
   totalNonResponsive: number;
+  totalApplications: number;
   paymentId?: string;
   newMessage?: boolean;
 }
@@ -48,7 +49,8 @@ export enum CampaignContactStatus {
   nonResponsive,
   doNotCall,
   newMessage,
-  error
+  error,
+  application
 }
 
 // npx create-react-app np-web --template typescript

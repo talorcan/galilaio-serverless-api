@@ -100,6 +100,27 @@ export default class CampaignContactService {
 
   }
 
+  static getCampaignContactById = (contactId: string): Promise<CampaignContact> => {
+
+    return new Promise((resolve, reject) => {
+
+      const params = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+        Key: { 'Id': { S: contactId } }
+      };
+
+      dynamoDB.getItem(params, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(result.Item ? CampaignContactService.getCampaignContactEntity(result.Item) : null);
+        }
+      });
+
+    });
+
+  }
+
   static parseContactImport = (cols: any, output: any, headers: string[]) => {
 
     try {

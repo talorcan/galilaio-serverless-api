@@ -236,6 +236,21 @@ export const getCampaignStats = (event, context, callback) => {
         }
       });
 
+    }),
+    new Promise((resolve, reject) => {
+      // totalApplications
+      statusParams['ExpressionAttributeValues'] = {
+        ":s": { S: 'application' },
+        ":i": { S: id } 
+      }
+      dynamoDB.query(statusParams, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve({ totalApplications: result });
+        }
+      });
+
     })
   ];
 
@@ -250,7 +265,8 @@ export const getCampaignStats = (event, context, callback) => {
       totalOptOuts: res[5].totalOptOuts.Count,
       totalClickThroughs: res[6].totalClickThroughs.Count,
       totalNonResponsive: res[7].totalNonResponsive.Count,
-      totalErrors: res[8].totalErrors.Count
+      totalErrors: res[8].totalErrors.Count,
+      totalApplications: res[9].totalApplications.Count
     })
 
   })
@@ -284,6 +300,7 @@ export const createCampaign = (event, context, callback) => {
       'TotalActive': { N: "0" },
       'TotalOptOuts': { N: "0" },
       'TotalNonResponsive': { N: "0" },
+      'TotalApplications': { N: "0" },
       'PaymentId': { S: data.paymentId ? data.paymentId : 'null' }
     }
   };

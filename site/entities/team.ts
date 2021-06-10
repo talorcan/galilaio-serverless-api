@@ -40,6 +40,22 @@ export interface TeamUser {
   createdDate: number;
 }
 
+export interface TeamReportBody {
+  replies: number;
+  clicks: number;
+  applications: number;
+  optOuts: number;
+}
+
+export interface TeamReport {
+  id: string;
+  type: string;
+  typeId: string;
+  body: TeamReportBody;
+  updatedDate: number;
+  createdDate: number;
+}
+
 export interface Collaborator {
   id: string;
   name: string;

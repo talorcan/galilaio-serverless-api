@@ -2,7 +2,7 @@ import * as async from 'async';
 import * as AWS from 'aws-sdk';
 import { uniqBy } from 'lodash';
 // entities
-import { Team, TeamUser } from '../entities/team';
+import { Team, TeamUser, TeamReport, TeamReportBody } from '../entities/team';
 // services 
 import UtilsService, { DBNames } from '../services/utils';
 
@@ -44,6 +44,28 @@ export default class TeamService {
       canText: TeamService.getBool(db.CanText),
       meta: TeamService.getString(db.Meta),
       createdDate: TeamService.getNumber(db.CreatedDate)
+    }
+  }
+
+  static getTeamReportEntity = (db: any): TeamReport => {
+    return {
+      id: UtilsService.getString(db.Id),
+      type: UtilsService.getString(db.Type),
+      typeId: UtilsService.getString(db.TypeId),
+      body: TeamService.getTeamReportBodyEntity(db.Body),
+      updatedDate: UtilsService.getNumber(db.UpdatedDate),
+      createdDate: UtilsService.getNumber(db.CreatedDate)
+    }
+
+  }
+
+  static getTeamReportBodyEntity = (bodyStr: string): TeamReportBody => {
+    const body: any = UtilsService.getJson(bodyStr)
+    return {
+      replies: body.replies,
+      clicks: body.clicks,
+      applications: body.applications,
+      optOuts: body.optOuts
     }
 
   }
