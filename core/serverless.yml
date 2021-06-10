@@ -98,6 +98,22 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getReportsByTypeId:
+    handler: handler.getReportsByTypeId
+    events:
+      - http:
+          path: report/type/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createReport:
+    handler: handler.createReport
+    events:
+      - http:
+          path: report
+          method: POST
+          cors: true
+          integration: lambda
   # scheduler
   runScheduler:
     handler: handler.runScheduler
