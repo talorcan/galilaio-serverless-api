@@ -67,6 +67,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getResponseNumber:
+    handler: handler.getResponseNumber
+    events:
+      - http:
+          path: number/response
+          method: GET
+          cors: true
+          integration: lambda
   createNumber:
     handler: handler.createNumber
     events:

@@ -189,16 +189,22 @@ export const hookIncomingMessage = (event, context, callback) => {
           const newStatus = MessageService.parseResponseStatus(replyBody.Text);
           const campaignStat = MessageService.getCampaignStatFromMessageResponse(newStatus);
           const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
+          const responseBody = MessageService.getResponseBody(groupRes.campaignId, groupRes.contactId, replyBody.Text);
           MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
             // send campaign message updates
             QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
               QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
-                //log
-                UtilsService.logger(LogTypes.MessageReply, groupRes.contactId, messageBody).then(() => {
-                  // all done
-                  cb(null, messageRes);
-                }).catch(() => {
-                  cb(null, messageRes);
+                QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignResponse', groupRes.campaignId, responseBody).then((res) => {
+                  //log
+                  UtilsService.logger(LogTypes.MessageReply, groupRes.contactId, messageBody).then(() => {
+                    // all done
+                    cb(null, messageRes);
+                  }).catch(() => {
+                    cb(null, messageRes);
+                  });
+                }).catch((error) => {
+                  UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+                  cb(error, null);
                 });
               }).catch((error) => {
                 UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
@@ -208,12 +214,10 @@ export const hookIncomingMessage = (event, context, callback) => {
               UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
               cb(error, null);
             });
-
           }).catch((error) => {
             UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
             cb(error, null);
           });
-
         }).catch((error) => {
           UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
           cb(error, null);

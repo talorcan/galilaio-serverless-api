@@ -56,7 +56,7 @@ export const getRandomNumber = (event, context, callback) => {
     }, config).then((res) => {
 
         if (!res.data.Message360) {
-            return callback(null, []);
+            return callback(null, null);
         }
 
         const availableNumbers = res.data.Message360.Phones.Phone;
@@ -78,6 +78,37 @@ export const getRandomNumber = (event, context, callback) => {
     });
 }
 
+export const getResponseNumber = (event, context, callback) => {
+    const config = { 
+        auth: TokenService.getMessageBasicAuth() 
+    };
+
+    axios.post('https://api.ytel.com/api/v3/incomingphone/listnumber.json', {
+        Page: '',
+        PageSize: '',
+        NumberType: '',
+        FriendlyName: ''
+    }, config).then((res) => {
+
+        if (!res.data.Message360) {
+            return callback(null, null);
+        }
+
+        const availableNumbers = res.data.Message360.Phones.Phone;
+        const firstNumber: YtelNumber = availableNumbers[0];
+        const number: Number = {
+            dateCreated: firstNumber.DateCreated,
+            dateofRenewal: firstNumber.DateofRenewal,
+            friendlyName: firstNumber.FriendlyName,
+            phoneNumber: firstNumber.FriendlyName,
+            phoneSid: firstNumber.PhoneSid,
+            region: firstNumber.Region
+        }
+        callback(null, number);
+    }).catch((error) => {
+        callback(error, null);
+    });
+}
 
 export const createNumber = (event, context, callback) => {
     // https://api.ytel.com/api/v3/incomingphone/buynumber.json

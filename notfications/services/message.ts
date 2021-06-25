@@ -231,6 +231,20 @@ export default class MessageService {
     return MessageGroupStatus.active;
   }
 
+  static getResponseBody = (campaignId: string, contactId: string, replyMessage: string) => {
+    let message = replyMessage.toLowerCase();
+    let positiveResponse = false;
+    if (message.indexOf('yes') !== -1 || message.indexOf('interested') !== -1 || message.indexOf('tell me more') !== -1) {
+      positiveResponse = true;
+    }
+    return { 
+      campaignId, 
+      contactId,
+      messageText: replyMessage,
+      positiveResponse
+    };
+  }
+
   static getCampaignStatFromMessageResponse = (status: MessageGroupStatus) => {
     if (status === MessageGroupStatus.stop) {
       return { name: 'totalOptOuts', value: 1 };
