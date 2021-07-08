@@ -260,16 +260,28 @@ export default class CampaignService {
 
       if (status) {
 
-        const params: any = {
+        const params = {
           TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
-          IndexName: 'Status-index',
+          IndexName: 'Status-CreatedDate-index',
           ExpressionAttributeValues: { ":s": { S: status } },
           KeyConditionExpression: "#Status = :s",
           ExpressionAttributeNames: {
             "#Status": "Status"
           },
+          ScanIndexForward: false,
           Limit: limit ? limit : 100
         };
+
+        // const params: any = {
+        //   TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
+        //   IndexName: 'Status-index',
+        //   ExpressionAttributeValues: { ":s": { S: status } },
+        //   KeyConditionExpression: "#Status = :s",
+        //   ExpressionAttributeNames: {
+        //     "#Status": "Status"
+        //   },
+        //   Limit: limit ? limit : 100
+        // };
         dynamoDB.query(params, (error, result) => {
           if (error) {
             reject(error);
@@ -484,14 +496,14 @@ export default class CampaignService {
     try {
 
       const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
-      const campaignName: string = messageBody.campaignId;
+      const campaignName: string = messageBody.campaignName;
       const contactId: string = messageBody.contactId;
       const contactName: string = messageBody.contactName;
       const userId: string = messageBody.userId;
       const userPhone: string = UtilsService.cleanPhoneNumber(messageBody.userPhone);
 
       // get from phone number
-      const randomRes = await axios.get(`${notificationApiUrl}/number/random`);
+      const randomRes = await axios.get(`${notificationApiUrl}/number/response`);
       const fromNumber = randomRes.data.phoneNumber;
 
       // build message
@@ -513,7 +525,9 @@ export default class CampaignService {
       };
       const messageSendRes = await axios.post(`${notificationApiUrl}/message/send`, messageDataBody);
 
-      return messageSendRes;
+      console.log('sendResponseMessags - messageSendRes', messageSendRes);
+
+      return messageDataBody;
 
     } catch (error) {
       throw new Error(error);
@@ -556,7 +570,7 @@ export default class CampaignService {
 
       // only notify for positive responses
       if (!messageBody.positiveResponse) {
-        resolve([]);
+        return resolve([]);
       }
 
       // get all campaign ids
@@ -570,7 +584,7 @@ export default class CampaignService {
       dynamoDB.query(paramsCollaborators, (error: any, result: any) => {
 
         if (error) {
-          reject(error);
+          return reject(error);
         } else {
 
           let collaborators: CampaignCollaborator[] = [];
@@ -581,11 +595,17 @@ export default class CampaignService {
           const collaboratorsNotify: CampaignCollaborator[] = collaborators.filter(c => c.notify === true);
 
           if (!collaboratorsNotify.length) {
-            resolve([]);
+            return resolve([]);
           }
+
+          console.log('sendResponses - collaboratorsNotify', collaboratorsNotify)
 
           // get campaign
           CampaignService.getCampaignById(campaignId).then((campaign) => {
+
+            if (campaign.status !== 'new' && campaign.status !== 'started' && campaign.status !== 'active') {
+              return resolve([]);
+            }
 
             // get campaign contact
             CampaignContactService.getCampaignContactById(messageBody.contactId).then((campaignContact) => {
@@ -600,9 +620,14 @@ export default class CampaignService {
                 };
 
                 dynamoDB.getItem(params, (userError: any, userResult: any) => {
-                  console.log('userResult', userResult)
-                  if (userError) {
-                    cb(userError, null);
+                  
+                  console.log('sendResponses - userResult', userResult);
+
+                  if (userError || !userResult.Item) {
+                    cb(null, {
+                      userId: collaborator.userId,
+                      message: 'User not found'
+                    });
                   } else {
 
                     // send SQS message
@@ -618,6 +643,9 @@ export default class CampaignService {
                         messageText: messageBody.messageText
                       }
                     }
+
+                    console.log('sendResponses - sqsData', sqsData);
+
                     const sqsParams = {
                       MessageBody: JSON.stringify(sqsData),
                       QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaign)}`,

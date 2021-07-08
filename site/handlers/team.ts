@@ -221,6 +221,8 @@ export const createTeamReport = (event, context, callback) => {
   const teamId = event.path.id;
   const coreApiUrl = `${process.env.API_CORE}/${process.env.STAGE}`;
 
+  // check for parent org
+
   // get team users
   TeamService.getUsersByTeamId(teamId).then((teamUsers: TeamUser[]) => {
 

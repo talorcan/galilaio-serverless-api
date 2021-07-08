@@ -58,8 +58,10 @@ export const queueCampaign = (event, context, callback) => {
     if (messageName === 'CampaignResponse') {
 
       CampaignService.sendResponses(campaignId, messageBody.data).then((res) => {
+        console.log('CampaignResponse - res', res);
         callback(null, res);
       }).catch((error) => {
+        console.log('CampaignResponse - error', error);
         callback(error, null);
       });
 
@@ -68,8 +70,10 @@ export const queueCampaign = (event, context, callback) => {
     if (messageName === 'CampaignResponseMessage') {
 
       CampaignService.sendResponseMessags(campaignId, messageBody.data).then((res) => {
+        console.log('CampaignResponseMessage - res', res);
         callback(null, res);
       }).catch((error) => {
+        console.log('CampaignResponseMessage - error', error);
         callback(error, null);
       });
 
