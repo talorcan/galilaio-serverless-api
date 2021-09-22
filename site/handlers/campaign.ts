@@ -45,12 +45,13 @@ export const getCampaigns = (event, context, callback) => {
 
   // filters
   const status = query.status ? query.status : '';
+  const limit = query.limit ? query.limit : 100;
 
   console.log('principalId', principalId);
 
   // get campaigns by userid
   if (AuthService.hasRole(event, ['admin', 'superadmin'])) {
-    CampaignService.getCampaigns(status).then((results) => {
+    CampaignService.getCampaigns(status, limit).then((results) => {
       callback(null, results);
     }).catch((error) => {
       callback(error, null);
