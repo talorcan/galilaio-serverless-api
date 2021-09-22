@@ -39,6 +39,14 @@ functions:
       - cognitoUserPool:
           pool: us-west-2_Isb1niR4R
           trigger: PreSignUp
+  fixUserConfirm:
+    handler: handler.fixUserConfirm
+    events:
+      - http:
+          path: user/cognito/fix
+          method: POST
+          cors: true
+          integration: lambda
   # user
   getUsers:
     handler: handler.getUsers
