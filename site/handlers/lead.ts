@@ -2,13 +2,10 @@ import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 import axios from 'axios';
 // entities
-import { Team, TeamUser, TeamReport } from '../entities/team';
-import { Campaign, CampaignCollaborator } from '../entities/campaign';
+import { Lead } from '../entities/lead';
 // services
-import TeamService from '../services/team';
-import CampaignCollaboratorService from '../services/campaign-collaborator';
+import LeadService from '../services/lead';
 import UtilsService, { SQSNames, DBNames } from '../services/utils';
-import CampaignService from '../services/campaign';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -16,20 +13,72 @@ const dynamoDB = new AWS.DynamoDB({
 });
 
 export const getLeads = (event, context, callback) => {
-  const params = {
-    TableName: UtilsService.getDBName(DBNames.GalilaioLead)
-  };
-  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      let teams: Team[] = [];
-      result.Items.forEach((team) => {
-        teams.push(TeamService.getTeamEntity(team))
-      })
-      callback(null, teams);
-    }
-  });
+
+  const query = event.query;
+  const type = query.type ? query.type : '';
+  const limit = query.limit ? query.limit : 50;
+
+  if (type) {
+
+    const params = {
+      TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+      IndexName: 'Type-CreatedDate-index',
+      ExpressionAttributeValues: { ":t": { S: type } },
+      KeyConditionExpression: "#Type = :t",
+      ExpressionAttributeNames: {
+        "#Type": "Type"
+      },
+      ScanIndexForward: false,
+      Limit: limit ? limit : 100
+    };
+
+    dynamoDB.query(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+      if (error) {
+        callback(error, null);
+      } else {
+
+        let leads: Lead[] = [];
+        result.Items.forEach((lead) => {
+          leads.push(LeadService.getLeadEntity(lead))
+        })
+
+        callback(null, {
+          results: leads,
+          lastKey: (result.LastEvaluatedKey ? {
+            keyId: result.LastEvaluatedKey.Id.S,
+            keyType: result.LastEvaluatedKey.Type.S
+          } : null)
+        });
+
+      }
+
+    });
+
+
+  } else {
+
+    const params = {
+      TableName: UtilsService.getDBName(DBNames.GalilaioLead)
+    };
+    dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        let leads: Lead[] = [];
+        result.Items.forEach((lead) => {
+          leads.push(LeadService.getLeadEntity(lead))
+        })
+        callback(null, {
+          results: leads,
+          lastKey: (result.LastEvaluatedKey ? {
+            keyId: result.LastEvaluatedKey.Id.S
+          } : null)
+        });
+      }
+    });
+
+  }
+
 }
 
 export const getLeadById = (event, context, callback) => {
@@ -48,7 +97,7 @@ export const getLeadById = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, TeamService.getTeamEntity(result.Item));
+      callback(null, LeadService.getLeadEntity(result.Item));
     }
   });
 
@@ -82,8 +131,8 @@ export const createLead = (event, context, callback) => {
       'Type': { S: data.type },
       'Name': { S: data.name },
       'Email': { S: (data.email ? data.email : 'null') },
-      'Phone': { S: (data.phone ? data.phone : 'null')  },
-      'Message': { S: (data.message ? data.message : 'null')  },
+      'Phone': { S: (data.phone ? data.phone : 'null') },
+      'Message': { S: (data.message ? data.message : 'null') },
       'AddressId': { S: (data.addressId ? data.addressId : 'null') },
       'Address': { S: (data.address ? data.address : 'null') },
       'EstimatedValue': { N: (data.estimatedValue ? data.estimatedValue.toString() : '0') },
