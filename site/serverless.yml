@@ -466,3 +466,36 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
+  # lead
+  getLeads:
+    handler: handler.getLeads
+    events:
+      - http:
+          path: leads
+          method: GET
+          cors: true
+          integration: lambda
+  getLeadById:
+    handler: handler.getLeadById
+    events:
+      - http:
+          path: lead/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createLead:
+    handler: handler.createLead
+    events:
+      - http:
+          path: lead
+          method: POST
+          cors: true
+          integration: lambda
+  deleteLead:
+    handler: handler.deleteLead
+    events:
+      - http:
+          path: lead/{id}
+          method: DELETE
+          cors: true
+          integration: lambda

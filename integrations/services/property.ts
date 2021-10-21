@@ -3,13 +3,20 @@ import * as convert from 'xml-js';
 import { isEmpty, find } from 'lodash';
 import * as moment from 'moment';
 
+import ScraperService from './scraper';
+
+interface ResponseError {
+  errorMessage: string
+}
+
 export interface ProperyEstimateResponse {
   estimate: number;
 }
 
 export interface SearchPropertyResponse {
   id: string;
-  propertyId: string;
+  propertyId: number;
+  addressUrl: string;
   address: string;
   stateCode: string;
   xCoord: string;
@@ -19,6 +26,7 @@ export interface SearchPropertyResponse {
   sqft: number;
   saleDate: string;
   salePrice: number;
+  estimate: number;
 }
 
 export interface PropertyDetailsResponse {
@@ -40,6 +48,8 @@ export default class PropertyService {
           "password": process.env.TITLE_TOOLBOX_PASSWORD
         }
       }
+
+      console.log('loginData', loginData);
 
       axios.post(`${process.env.TITLE_TOOLBOX_API}/login.json`, loginData)
         .then((res: any) => {
@@ -112,6 +122,47 @@ export default class PropertyService {
     return amountRemaining;
   }
 
+  static searchPropertyScraper = async (address: string, city: string, state: string, zip?: string): Promise<SearchPropertyResponse | ResponseError> => {
+    
+    const fullAdress = `${address}, ${city} ${state}`;
+    const path = await ScraperService.getPath(fullAdress);
+
+    console.log('path', path);
+
+    if (!path) {
+        return ({
+            errorMessage: 'Address not found'
+        });
+    }
+
+    const propertyRes = await ScraperService.getStats(path);
+
+    console.log('propertyRes', propertyRes);
+
+    if (!zip) {
+      zip = ScraperService.getZipFromUrl(path);
+    }
+
+    const addressRes = {
+      id: "",
+      propertyId: parseFloat(propertyRes.propertyId),
+      addressUrl: propertyRes.addressUrl,
+      address: `${address}, ${city}, ${state}, ${zip}`,
+      stateCode: "",
+      xCoord: "",
+      yCoord: "",
+      beds: parseFloat(propertyRes.beds),
+      baths: parseFloat(propertyRes.baths),
+      sqft: parseFloat(propertyRes.squareFeet),
+      saleDate: "",
+      salePrice: 0,
+      estimate: parseFloat(propertyRes.estimate)
+    }
+    
+    return addressRes;
+    
+  }
+
   static searchProperty = (ttbsid: string, address: string, city: string, state: string, zip?: string): Promise<SearchPropertyResponse> => {
 
     return new Promise((resolve, reject) => {
@@ -157,6 +208,7 @@ export default class PropertyService {
             const addressRes = {
               id: "",
               propertyId: searchAddressRes.sa_property_id,
+              addressUrl: "",
               address: addressFull,
               stateCode: searchAddressRes.mm_fips_state_code,
               xCoord: searchAddressRes.sa_x_coord,
@@ -165,7 +217,8 @@ export default class PropertyService {
               baths: parseFloat(searchAddressRes.sa_nbr_bath),
               sqft: parseFloat(searchAddressRes.sa_sqft),
               saleDate: searchAddressRes.sa_date_transfer,
-              salePrice: parseFloat(searchAddressRes.sa_val_transfer)
+              salePrice: parseFloat(searchAddressRes.sa_val_transfer),
+              estimate: 0
             }
             resolve(addressRes);
           } else {
@@ -181,7 +234,7 @@ export default class PropertyService {
 
   }
 
-  static getPropertyDetails = (ttbsid: string, propertyId: string, stateCode: string): Promise<PropertyDetailsResponse> => {
+  static getPropertyDetails = (ttbsid: string, propertyId: number, stateCode: string): Promise<PropertyDetailsResponse> => {
 
     return new Promise((resolve, reject) => {
 

@@ -5,7 +5,31 @@ import { isEmpty } from 'lodash';
 // services
 import PropertyService, { SearchPropertyResponse, PropertyDetailsResponse, ProperyEstimateResponse } from '../services/property';
 
-export const propertyCalculate = (event, context, callback) => {
+
+export const propertyCalculate = async (event, context) => {
+
+  const address = event.query.address;
+  const city = event.query.city;
+  const state = event.query.state;
+  const zip = event.query.zip;
+
+  console.log('event.query', event.query);
+
+  const propertyRes = await PropertyService.searchPropertyScraper(address, city, state, zip);
+
+  if (!propertyRes) {
+    return {
+      errorMessage: 'Error getting address'
+    }
+  }
+
+  console.log('propertyRes', propertyRes);
+
+  return propertyRes;
+
+}
+
+export const propertyCalculateOld = (event, context, callback) => {
 
   const address = event.query.address;
   const city = event.query.city;
@@ -32,24 +56,24 @@ export const propertyCalculate = (event, context, callback) => {
         const combined = Object.assign(property, propertyDetail, { estimate: propertyDetail.taxValue }, { loanBalance: estimatedLoanBalance });
         callback(null, combined);
 
-        /*
+        
         // get estimate
-        PropertyService.getPropertyEstimate(address, city, state, zip).then((estimateRes: ProperyEstimateResponse) => {
+        // PropertyService.getPropertyEstimate(address, city, state, zip).then((estimateRes: ProperyEstimateResponse) => {
 
-          const estimatedLoanBalance = PropertyService.calculateLoanBalance(propertyDetail.loanDate, propertyDetail.loanAmount);
-          const combined = Object.assign(property, propertyDetail, estimateRes, { loanBalance: estimatedLoanBalance });
+        //   const estimatedLoanBalance = PropertyService.calculateLoanBalance(propertyDetail.loanDate, propertyDetail.loanAmount);
+        //   const combined = Object.assign(property, propertyDetail, estimateRes, { loanBalance: estimatedLoanBalance });
 
-          callback(null, combined);
+        //   callback(null, combined);
 
-        }).catch((error) => {
-          console.log('error - getPropertyEstimate', error);
-          // if estimate falls, calculate off the last sale price
-          const estimatedLoanBalance = PropertyService.calculateLoanBalance(propertyDetail.loanDate, propertyDetail.loanAmount);
-          const combined = Object.assign(property, propertyDetail, { estimate: propertyDetail.taxValue }, { loanBalance: estimatedLoanBalance });
-          callback(null, combined);
-          // callback("Erroring getting property estimate", null)
-        });
-        */
+        // }).catch((error) => {
+        //   console.log('error - getPropertyEstimate', error);
+        //   // if estimate falls, calculate off the last sale price
+        //   const estimatedLoanBalance = PropertyService.calculateLoanBalance(propertyDetail.loanDate, propertyDetail.loanAmount);
+        //   const combined = Object.assign(property, propertyDetail, { estimate: propertyDetail.taxValue }, { loanBalance: estimatedLoanBalance });
+        //   callback(null, combined);
+        //   // callback("Erroring getting property estimate", null)
+        // });
+        
 
       }).catch((error) => {
         console.log('error - getPropertyDetails', error);
@@ -67,7 +91,6 @@ export const propertyCalculate = (event, context, callback) => {
   }).catch((error) => {
     callback("Erroring authorizing", null)
   });
-
 
   // 
 

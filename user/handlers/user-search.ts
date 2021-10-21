@@ -84,6 +84,8 @@ export const userQueryPost = async (event, context) => {
     const data = event.body;
     const url = `${process.env.ELASTIC_SEARCH_URL}/users/user/_search`;
 
+    console.log('url', url);
+
     if (!data) {
         return { error: 'Search body required' };
     }

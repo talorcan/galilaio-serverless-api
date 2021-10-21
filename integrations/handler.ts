@@ -4,3 +4,4 @@ export * from './handlers/titletoolbox';
 export * from './handlers/google';
 export * from './handlers/stripe';
 export * from './handlers/property';
+export * from './handlers/scraper';

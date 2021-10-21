@@ -63,26 +63,29 @@ export const createAddress = (event, context, callback) => {
     TableName: tableName,
     Item: {
       'Id': { S: event.body.id },
-      'PropertyId': { S: event.body.propertyId },
+      'PropertyId': { S: event.body.propertyId.toString() },
+      'AddressUrl': { S: (event.body.addressUrl ? event.body.addressUrl : "null") },
       'Address': { S: event.body.address.toString() },
-      'StateCode': { S: event.body.stateCode },
-      'XCoord': { S: event.body.xCoord },
-      'YCoord': { S: event.body.yCoord },
+      'StateCode': { S: (event.body.stateCode ? event.body.stateCode : "null") },
+      'XCoord': { S: (event.body.xCoord ? event.body.xCoord : "null") },
+      'YCoord': { S: (event.body.yCoord ? event.body.yCoord : "null") },
       'Beds': { N: event.body.beds.toString() },
       'Baths': { N: event.body.baths.toString() },
       'Sqft': { N: event.body.sqft.toString() },
-      'SaleDate': { S: event.body.saleDate },
+      'SaleDate': { S: (event.body.saleDate ? event.body.saleDate : "null") },
       'SalePrice': { N: event.body.salePrice.toString() },
-      'TaxAmount': { N: event.body.taxAmount.toString() },
-      'TaxValue': { N: event.body.taxValue.toString() },
-      'LoanAmount': { N: event.body.loanAmount.toString() },
-      'LoanType': { S: event.body.loanType },
-      'LoanDate': { S: event.body.loanDate },
-      'Estimate': { N: event.body.estimate.toString() },
-      'LoanBalance': { N: event.body.loanBalance.toString() },
+      'TaxAmount': { N: (event.body.taxAmount ? event.body.taxAmount.toString() : "0") },
+      'TaxValue': { N: (event.body.taxValue ? event.body.taxValue.toString() : "0") },
+      'LoanAmount': { N: (event.body.loanAmount ? event.body.loanAmount.toString() : "0") },
+      'LoanType': { S: (event.body.loanType ? event.body.loanType : "null") },
+      'LoanDate': { S: (event.body.loanDate ? event.body.loanDate : "null") },
+      'Estimate': { N: (event.body.estimate ? event.body.estimate.toString() : "0") },
+      'LoanBalance': { N: (event.body.loanBalance ? event.body.loanBalance.toString() : "0") },
       'CreatedDate': { N: createdData }
     }
   };
+
+  console.log('params', params);
 
   dynamoDB.putItem(params, (error, res) => {
     if (error) {

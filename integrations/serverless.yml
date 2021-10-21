@@ -29,6 +29,9 @@ custom:
       - GOOGLE_MAPS_KEY
       - STRIPE_KEY
       - STRIPE_SECRET
+      - M_AWS_REGION
+      - M_AWS_KEY
+      - M_AWS_SECRET
 
 functions:
   auth:
@@ -141,5 +144,22 @@ functions:
       - http:
           path: payment/charge
           method: POST
+          cors: true
+          integration: lambda
+  # scrape
+  scrapeAddress:
+    handler: handler.scrapeAddress
+    events:
+      - http:
+          path: scraper/address/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  scrapeAddressSearch:
+    handler: handler.scrapeAddressSearch
+    events:
+      - http:
+          path: scraper/address/search
+          method: GET
           cors: true
           integration: lambda

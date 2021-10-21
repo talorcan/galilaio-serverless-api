@@ -8,4 +8,5 @@ export * from './handlers/campaign-collaborators';
 export * from './handlers/campaign-queue';
 export * from './handlers/team';
 export * from './handlers/team-queue';
+export * from './handlers/lead';
 export * from './handlers/auth';
