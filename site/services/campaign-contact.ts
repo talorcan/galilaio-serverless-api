@@ -414,7 +414,7 @@ export default class CampaignContactService {
     let domain = 'galilaio.com';
     switch (campaign.client) {
       case 'homewize':
-        domain = 'www.homewize.com';
+        domain = 'www.homewize.io';
         break;
     }
     return domain;
