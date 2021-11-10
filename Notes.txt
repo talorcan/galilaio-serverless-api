@@ -70,3 +70,21 @@ Shortlink
 
 
 
+Address testing
+4147 Queen Anne Drive Union, City, CA, 94587
+
+
+"aws-sdk": "^2.995.0",
+    "axios": "^0.21.4",
+    "cheerio": "^1.0.0-rc.10",
+    "jsonwebtoken": "^8.5.1",
+    "jwk-to-pem": "^2.0.5",
+    "lodash": "^4.17.21",
+    "moment": "^2.29.1",
+    "nodemailer": "^6.6.5",
+    "nodemailer-smtp-transport": "^2.7.4",
+    "rets-client": "^5.2.4",
+    "serverless-dotenv-plugin": "^3.9.0",
+    "uuid": "^8.3.2",
+    "winston-aws-cloudwatch": "^3.0.0",
+    "xml-js": "^1.6.11"

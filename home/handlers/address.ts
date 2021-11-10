@@ -47,10 +47,11 @@ export const getAddress = (event, context, callback) => {
   };
   
   dynamoDB.getItem(params, (error, res) => {  
+    console.log('res', res);
     if (!error && !isEmpty(res.Item)) {
       callback(null, AddressService.getAddressEntity(res.Item));
     } else {
-      callback(null, null);
+      callback(error, null);
     }
   });
 
@@ -81,6 +82,7 @@ export const createAddress = (event, context, callback) => {
       'LoanDate': { S: (event.body.loanDate ? event.body.loanDate : "null") },
       'Estimate': { N: (event.body.estimate ? event.body.estimate.toString() : "0") },
       'LoanBalance': { N: (event.body.loanBalance ? event.body.loanBalance.toString() : "0") },
+      'RentEstimate': { S: (event.body.rentEstimate ? event.body.rentEstimate : "") },
       'CreatedDate': { N: createdData }
     }
   };

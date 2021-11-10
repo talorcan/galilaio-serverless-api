@@ -17,6 +17,7 @@ export interface Address {
   loanDate: string;
   estimate: number;
   loanBalance: number;
+  rentEstimate: string;
   createdDate: number;
   updatedDate?: number;
 }

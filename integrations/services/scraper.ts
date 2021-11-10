@@ -58,7 +58,7 @@ export default class ScraperService {
 
     static cleanNumber = (numberStr: string) => {
         let cleaned = numberStr.replace('$', '');
-        cleaned = cleaned.replace(',', '');
+        cleaned = cleaned.replace(new RegExp(',', 'g'), '');
         return cleaned;
     }
 

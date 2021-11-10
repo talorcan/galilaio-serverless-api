@@ -156,7 +156,8 @@ export default class PropertyService {
       sqft: parseFloat(propertyRes.squareFeet),
       saleDate: "",
       salePrice: 0,
-      estimate: parseFloat(propertyRes.estimate)
+      estimate: parseFloat(propertyRes.estimate),
+      rentEstimate: propertyRes.rentEstimate
     }
     
     return addressRes;

@@ -23,7 +23,7 @@ export const propertyCalculate = async (event, context) => {
     }
   }
 
-  console.log('propertyRes', propertyRes);
+  console.log('searchPropertyScraperRes', propertyRes);
 
   return propertyRes;
 

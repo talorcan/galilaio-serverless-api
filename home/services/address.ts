@@ -22,6 +22,7 @@ export default class AddressService {
       loanDate: AddressService.getString(addressDb.LoanDate),
       estimate: AddressService.getNumber(addressDb.Estimate),
       loanBalance: AddressService.getNumber(addressDb.LoanBalance),
+      rentEstimate: AddressService.getString(addressDb.rentEstimate),
       createdDate: AddressService.getNumber(addressDb.CreatedDate),
       updatedDate: AddressService.getNumber(addressDb.UpdatedDate)
     }

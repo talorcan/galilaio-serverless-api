@@ -16,7 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4001
+    httpPort: 4001
   dotenv:
     path: .env
     include:
