@@ -21,15 +21,3 @@ export interface Address {
   createdDate: number;
   updatedDate?: number;
 }
-
-export interface AddressSetting {
-  id: string;
-  userId: string;
-  addressId: string;
-  removeMortgageInsurance: boolean;
-  propertyIncraese: number;
-  propertyCash: number;
-  propertyEquity: number;
-  createdDate: number;
-  updatedDate?: number;
-}

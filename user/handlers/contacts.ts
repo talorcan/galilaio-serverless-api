@@ -1,6 +1,6 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
-import * as parse from 'csv-parse';
+import { parse } from 'csv-parse';
 import * as fs from 'fs';
 import * as async from 'async';
 // entites

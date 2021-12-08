@@ -1,4 +1,3 @@
-
 service: galilaioUser
 
 provider:
@@ -16,7 +15,8 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    port: 4005
+    lambdaPort: 5002
+    httpPort: 4002
   dotenv:
     path: .env
     include:
@@ -211,6 +211,44 @@ functions:
           method: GET
           cors: true
           integration: lambda
-
-  
-
+  # user address
+  getUserAddresses:
+    handler: handler.getUserAddresses
+    events:
+      - http:
+          path: user/{id}/address
+          method: GET
+          cors: true
+          integration: lambda
+  getUserAddressById:
+    handler: handler.getUserAddressById
+    events:
+      - http:
+          path: user/address/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createUserAddress:
+    handler: handler.createUserAddress
+    events:
+      - http:
+          path: user/address
+          method: POST
+          cors: true
+          integration: lambda
+  updateUserAddress:
+    handler: handler.updateUserAddress
+    events:
+      - http:
+          path: user/address/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteUserAddress:
+    handler: handler.deleteUserAddress
+    events:
+      - http:
+          path: user/address/{id}
+          method: DELETE
+          cors: true
+          integration: lambda

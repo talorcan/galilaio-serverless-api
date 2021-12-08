@@ -1,4 +1,4 @@
-import { Address, AddressSetting } from '../entities/address';
+import { Address } from '../entities/address';
 
 export default class AddressService {
   
@@ -25,20 +25,6 @@ export default class AddressService {
       rentEstimate: AddressService.getString(addressDb.rentEstimate),
       createdDate: AddressService.getNumber(addressDb.CreatedDate),
       updatedDate: AddressService.getNumber(addressDb.UpdatedDate)
-    }
-  }
-
-  static getAddressSettingEntity = (addressDb: any): AddressSetting => {
-    return {
-      id: AddressService.getString(addressDb.Id),
-      userId: AddressService.getString(addressDb.UserId),
-      addressId: AddressService.getString(addressDb.AddressId),
-      removeMortgageInsurance: AddressService.getBool(addressDb.RemoveMortgageInsurance),
-      propertyIncraese: AddressService.getNumber(addressDb.PropertyIncraese),
-      propertyCash: AddressService.getNumber(addressDb.PropertyCash),
-      propertyEquity: AddressService.getNumber(addressDb.PropertyEquity),
-      createdDate: AddressService.getNumber(addressDb.CreatedDate),
-      updatedDate: AddressService.getNumber(addressDb.UpdatedDate),
     }
   }
 

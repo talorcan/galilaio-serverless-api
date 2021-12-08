@@ -1,5 +1,4 @@
 import * as AWS from 'aws-sdk';
-import { v1 as uuid } from 'uuid';
 
 import UserService from '../services/user'
 
@@ -30,7 +29,7 @@ export const getUserSettingById = (event, context, callback) => {
         if (result.Item) {
           callback(null, UserService.getUserSettingEntity(result.Item));
         } else {
-          callback('No user found', null);
+          callback(null, null);
         }
       }
     });
@@ -55,14 +54,12 @@ export const createUserSetting = (event, context, callback) => {
     }
 
 
-    const newId = uuid();
     const params = {
       TableName: table,
       Item: {
         'UserId': { S: data.userId },
-        'Rate': { N: data.rate },
-        'Notifications': { S: data.notifications },
-        'NotificationType': { S: data.notificationType },
+        'Rate': { N: data.rate.toString() },
+        'RateNotificationActive': { BOOL: data.rateNotificationActive },
         'CreatedDate': { N: new Date().getTime().toString() }
       }
     };
@@ -71,7 +68,7 @@ export const createUserSetting = (event, context, callback) => {
       if (error) {
         callback(error, null);
       } else {
-        callback(null, { id: newId });
+        callback(null, { id: data.userId });
       }
     });
 
@@ -101,11 +98,10 @@ export const updateUserSetting = (event, context, callback) => {
       Key: {
         "UserId": { S: userId }
       },
-      UpdateExpression: "set Rate = :r, Notifications = :n, NotificationType = :nt, UpdatedDate = :u",
+      UpdateExpression: "set Rate = :r, RateNotificationActive = :ra, UpdatedDate = :u",
       ExpressionAttributeValues: {
-        ":r": { S: data.rate },
-        ":n": { BOOL: data.notifications },
-        ":nt": { N: data.notificationType },
+        ":r": { S: data.rate.toString() },
+        ":ra": { BOOL: data.rateNotificationActive },
         ":u": { N: new Date().getTime().toString() }
       },
       ReturnValues: "UPDATED_NEW"

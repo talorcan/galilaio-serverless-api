@@ -16,6 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
+    lambdaPort: 5000
     port: 4000
   dotenv:
     path: .env

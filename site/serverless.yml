@@ -22,6 +22,7 @@ custom:
     perType: true
     perGroupFunction: false
   serverless-offline:
+    httpPort: 5004
     httpPort: 4004
     useChildProcesses: true
   serverless-offline-sqs:

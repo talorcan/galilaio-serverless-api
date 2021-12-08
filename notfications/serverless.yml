@@ -21,6 +21,7 @@ custom:
     perType: true
     perGroupFunction: false
   serverless-offline:
+    httpPort: 5003
     port: 4003
   dotenv:
     path: .env

@@ -16,6 +16,7 @@ plugins:
 custom:
   webpackIncludeModules: true
   serverless-offline:
+    lambdaPort: 5001
     httpPort: 4001
   dotenv:
     path: .env
@@ -130,54 +131,5 @@ functions:
       - http:
           path: address/{id}
           method: PUT
-          cors: true
-          integration: lambda
-  # address settings
-  getUserAddresses:
-    handler: handler.getUserAddresses
-    events:
-      - http:
-          path: address/user/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  getUserAddressSettingsByUserId:
-    handler: handler.getUserAddressSettingsByUserId
-    events:
-      - http:
-          path: address/settings/user/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  getUserAddressSetting:
-    handler: handler.getUserAddressSetting
-    events:
-      - http:
-          path: address/settings/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  createUserAddressSetting:
-    handler: handler.createUserAddressSetting
-    events:
-      - http:
-          path: address/settings
-          method: POST
-          cors: true
-          integration: lambda
-  updateUserAddressSetting:
-    handler: handler.updateUserAddressSetting
-    events:
-      - http:
-          path: address/settings/{id}
-          method: PUT
-          cors: true
-          integration: lambda
-  deleteUserAddressSetting:
-    handler: handler.deleteUserAddressSetting
-    events:
-      - http:
-          path: address/settings/{id}
-          method: DELETE
           cors: true
           integration: lambda
