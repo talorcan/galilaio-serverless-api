@@ -123,45 +123,56 @@ export default class PropertyService {
   }
 
   static searchPropertyScraper = async (address: string, city: string, state: string, zip?: string): Promise<SearchPropertyResponse | ResponseError> => {
-    
-    const fullAdress = `${address}, ${city} ${state}`;
-    const path = await ScraperService.getPath(fullAdress);
 
-    console.log('path', path);
+    try {
 
-    if (!path) {
+      const fullAdress = `${address}, ${city} ${state}`;
+      const path = await ScraperService.getPath(fullAdress);
+
+      console.log('searchPropertyScraper - path', path);
+
+      if (!path) {
         return ({
-            errorMessage: 'Address not found'
+          errorMessage: 'Address not found'
         });
+      }
+
+      const propertyRes = await ScraperService.getStats(path, path);
+
+      console.log('searchPropertyScraper - propertyRes', propertyRes);
+
+      if (!zip) {
+        zip = ScraperService.getZipFromUrl(path);
+      }
+
+      const addressRes = {
+        id: "",
+        propertyId: parseFloat(propertyRes.propertyId),
+        addressUrl: propertyRes.addressUrl,
+        address: `${address}, ${city}, ${state}, ${zip}`,
+        stateCode: "",
+        xCoord: "",
+        yCoord: "",
+        beds: parseFloat(propertyRes.beds),
+        baths: parseFloat(propertyRes.baths),
+        sqft: parseFloat(propertyRes.squareFeet),
+        saleDate: "",
+        salePrice: 0,
+        estimate: parseFloat(propertyRes.estimate),
+        rentEstimate: propertyRes.rentEstimate
+      }
+
+      return addressRes;
+
+    } catch (error) {
+
+      console.log('searchPropertyScraper - error', error);
+      
+      return ({
+        errorMessage: error
+      });
     }
 
-    const propertyRes = await ScraperService.getStats(path);
-
-    console.log('propertyRes', propertyRes);
-
-    if (!zip) {
-      zip = ScraperService.getZipFromUrl(path);
-    }
-
-    const addressRes = {
-      id: "",
-      propertyId: parseFloat(propertyRes.propertyId),
-      addressUrl: propertyRes.addressUrl,
-      address: `${address}, ${city}, ${state}, ${zip}`,
-      stateCode: "",
-      xCoord: "",
-      yCoord: "",
-      beds: parseFloat(propertyRes.beds),
-      baths: parseFloat(propertyRes.baths),
-      sqft: parseFloat(propertyRes.squareFeet),
-      saleDate: "",
-      salePrice: 0,
-      estimate: parseFloat(propertyRes.estimate),
-      rentEstimate: propertyRes.rentEstimate
-    }
-    
-    return addressRes;
-    
   }
 
   static searchProperty = (ttbsid: string, address: string, city: string, state: string, zip?: string): Promise<SearchPropertyResponse> => {
@@ -201,10 +212,10 @@ export default class PropertyService {
             console.log('res.data.response.data', res.data.response.data);
 
             // const searchAddressRes = res.data.response.data[0];
-            const searchAddressRes = find(res.data.response.data, { sa_site_city: city } );
-            
+            const searchAddressRes = find(res.data.response.data, { sa_site_city: city });
+
             console.log('searchAddressRes', searchAddressRes);
-            
+
             const addressFull = `${searchAddressRes.v_site_address}, ${searchAddressRes.sa_site_city}, ${searchAddressRes.sa_site_state}`;
             const addressRes = {
               id: "",
@@ -251,7 +262,7 @@ export default class PropertyService {
         .then((res: any) => {
 
           if (res.data.response.status === "OK") {
-            
+
             const details = res.data.response.data;
 
             if (!details.FinanceHistory || !details.FinanceHistory.length) {
@@ -261,7 +272,7 @@ export default class PropertyService {
                 loanAmount: 0,
                 loanType: '',
                 loanDate: ''
-              }) 
+              })
             }
 
             const latestLoan = details.FinanceHistory[0];

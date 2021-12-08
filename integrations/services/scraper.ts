@@ -1,28 +1,77 @@
 
 import axios from 'axios';
 import cheerio from 'cheerio';
+// import phantom from 'node-phantom';
 
 export default class ScraperService {
 
-    static getPath = async (address: string) => {
-        // Location and v are required query parameters
-        const url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${address}&v=2`;
+    static getProxyPath = (path: string) => {
+        return `http://api.scraperapi.com?api_key=${process.env.PROXY_KEY}&url=${path}`;
+    }
 
-        const axiosResponse = await axios.get(url);
+    // static testing = (address: string) => {
 
-        const parsedData = JSON.parse(axiosResponse.data?.replace('{}&&', ''));
+    //     const url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${address}&v=2`;
+
+    //     return new Promise((resolve, reject) => {
+
+    //         phantom.create((err, ph) => {
+    //             return ph.createPage((err, page) => {
+    //                 return page.open("http://tilomitra.com/repository/screenscrape/ajax.html", (err, status) => {
+    //                     console.log("opened site? ", status);
+
+    //                     resolve(status);
+
+    //                 });
+    //             });
+    //         });
+
+    //     });
+
+    // }
+
+    static parseRedfinPath = (body: string) => {
+
+        const parsedData = JSON.parse(body.replace('{}&&', ''));
 
         if (!parsedData.payload.exactMatch) {
             return null
         }
 
         return parsedData.payload.exactMatch.url;
+
+    }
+
+    static getPath = async (address: string) => {
+
+        try {
+
+            // Location and v are required query parameters
+            const url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${address}&v=2`;
+
+            const axiosResponse = await axios.get(ScraperService.getProxyPath(url));
+
+            console.log('getPath - axiosResponse', axiosResponse.data);
+
+            const parsedData = JSON.parse(axiosResponse.data?.replace('{}&&', ''));
+
+            if (!parsedData.payload.exactMatch) {
+                return null
+            }
+
+            return parsedData.payload.exactMatch.url;
+
+        } catch (error) {
+            console.log('getPath - error', error);
+            return null;
+        }
+
     }
 
     static getPrice = async (path: string) => {
         const url = `https://redfin.com${path}`;
 
-        const axiosResponse = await axios.get(url);
+        const axiosResponse = await axios.get(ScraperService.getProxyPath(url));
 
         const $ = cheerio.load(axiosResponse.data);
 
@@ -31,12 +80,9 @@ export default class ScraperService {
         return price;
     }
 
-    static getStats = async (path: string) => {
-        const url = `https://redfin.com${path}`;
+    static getStats = (path: string, body: any) => {
 
-        const axiosResponse = await axios.get(url);
-
-        const $ = cheerio.load(axiosResponse.data);
+        const $ = cheerio.load(body);
 
         let allstats = $('.statsValue');
 

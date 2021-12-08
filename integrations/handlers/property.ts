@@ -1,12 +1,147 @@
 import axios from 'axios';
 import * as convert from 'xml-js';
 import { isEmpty } from 'lodash';
+const chromium = require('chrome-aws-lambda');
+const UserAgent = require('user-agents');
+import cheerio from 'cheerio';
+
+// Add stealth plugin and use defaults (all tricks to hide puppeteer usage)
+const { addExtra } = require('puppeteer-extra');
+const StealthPlugin = require('puppeteer-extra-plugin-stealth');
+const RecaptchaPlugin = require('puppeteer-extra-plugin-recaptcha');
+
+const puppeteerExtra = addExtra(chromium.puppeteer)
+puppeteerExtra.use(StealthPlugin())
+puppeteerExtra.use(
+  RecaptchaPlugin({
+    provider: { id: '2captcha', token: 'f4820c24a7ddbf2d44ee176e238c3544' },
+    visualFeedback: true // colorize reCAPTCHAs (violet = detected, green = solved)
+  })
+)
 
 // services
 import PropertyService, { SearchPropertyResponse, PropertyDetailsResponse, ProperyEstimateResponse } from '../services/property';
+import ScraperService from '../services/scraper';
 
 
-export const propertyCalculate = async (event, context) => {
+export const propertyCalculateTest = async (event, context, callback) => {
+
+  const address = event.query.address;
+  const city = event.query.city;
+  const state = event.query.state;
+  const zip = event.query.zip;
+
+  let result = null;
+  let browser = null;
+
+  try {
+
+    browser = await puppeteerExtra.launch({
+      args: chromium.args,
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath,
+      headless: chromium.headless,
+      ignoreHTTPSErrors: true,
+    });
+
+    let page = await browser.newPage();
+
+    const userAgent = new UserAgent();
+    console.log('setting random userAgent', userAgent.toString());
+    await page.setUserAgent(userAgent.toString());
+
+    const fullAdress = `${address}, ${city} ${state}`;
+    const url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${fullAdress}&v=2`;
+
+    console.log('location url', url);
+
+    await page.goto(event.url || url);
+
+    const pageContent = await page.content();
+    console.log('page content', pageContent);
+
+    const { captchas, solutions, solved, error } = await page.solveRecaptchas();
+
+    console.log('captchas', captchas);
+    console.log('solutions', solutions);
+    console.log('solved', solved);
+    console.log('error', error);
+
+    if (captchas && captchas.length) {
+      await Promise.all([
+        page.waitForNavigation(),
+        // page.$eval('input[name=email]', el => el.value = 'test@test.com'),
+        page.click(`#submit`)
+      ])
+    }
+    
+    const body = await page.evaluate(() => {
+      return document.querySelector("body").innerText;
+    });
+
+    console.log('address body', body);
+
+    const addressPath = ScraperService.parseRedfinPath(body);
+    const addressPathFull = `https://redfin.com${addressPath}`;
+    console.log('addressPathFull', addressPathFull);
+    await page.goto(addressPathFull);
+
+    const pageContent2 = await page.content();
+    // console.log('page content 2', pageContent2);
+
+    const { captchas2, solutions2, solved2, error2 } = await page.solveRecaptchas();
+
+    console.log('captchas2', captchas2);
+    console.log('solutions2', solutions2);
+    console.log('solved2', solved2);
+    console.log('error2', error2);
+
+    if (captchas2 && captchas2.length) {
+      await Promise.all([
+        page.waitForNavigation(),
+        // page.$eval('input[name=email]', el => el.value = 'test@test.com'),
+        page.click(`#submit`)
+      ])
+    }
+
+    const content = await page.content();
+    const pageStats = ScraperService.getStats(addressPathFull, content);
+
+    console.log('pageStats', pageStats);
+
+    result = {
+      id: "",
+      propertyId: parseFloat(pageStats.propertyId),
+      addressUrl: pageStats.addressUrl,
+      address: `${address}, ${city}, ${state}, ${zip}`,
+      stateCode: "",
+      xCoord: "",
+      yCoord: "",
+      beds: parseFloat(pageStats.beds),
+      baths: parseFloat(pageStats.baths),
+      sqft: parseFloat(pageStats.squareFeet),
+      saleDate: "",
+      salePrice: 0,
+      estimate: parseFloat(pageStats.estimate),
+      rentEstimate: pageStats.rentEstimate
+    }
+
+  } catch (error) {
+
+    console.log('error', error);
+
+    return callback(error);
+  } finally {
+    if (browser !== null) {
+      await browser.close();
+    }
+  }
+
+  return callback(null, result);
+
+}
+
+export const propertyCalculate = async (event, context, callback) => {
 
   const address = event.query.address;
   const city = event.query.city;
@@ -18,14 +153,14 @@ export const propertyCalculate = async (event, context) => {
   const propertyRes = await PropertyService.searchPropertyScraper(address, city, state, zip);
 
   if (!propertyRes) {
-    return {
+    return callback({
       errorMessage: 'Error getting address'
-    }
+    }, null);
   }
 
   console.log('searchPropertyScraperRes', propertyRes);
 
-  return propertyRes;
+  return callback(null, propertyRes);
 
 }
 
@@ -56,7 +191,7 @@ export const propertyCalculateOld = (event, context, callback) => {
         const combined = Object.assign(property, propertyDetail, { estimate: propertyDetail.taxValue }, { loanBalance: estimatedLoanBalance });
         callback(null, combined);
 
-        
+
         // get estimate
         // PropertyService.getPropertyEstimate(address, city, state, zip).then((estimateRes: ProperyEstimateResponse) => {
 
@@ -73,7 +208,7 @@ export const propertyCalculateOld = (event, context, callback) => {
         //   callback(null, combined);
         //   // callback("Erroring getting property estimate", null)
         // });
-        
+
 
       }).catch((error) => {
         console.log('error - getPropertyDetails', error);

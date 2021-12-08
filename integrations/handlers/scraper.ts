@@ -34,7 +34,7 @@ export const scrapeAddress = async (event, context) => {
 
     console.log('path', path);
 
-    const stats = await ScraperService.getStats(path);
+    const stats = await ScraperService.getStats(path, '');
 
     console.log('stats', stats);
 
@@ -60,7 +60,7 @@ export const scrapeAddressSearch = async (event, context) => {
 
     console.log('path', path);
 
-    const stats = await ScraperService.getStats(path);
+    const stats = await ScraperService.getStats(path, '');
 
     console.log('stats', stats);
 

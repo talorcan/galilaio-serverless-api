@@ -13,10 +13,23 @@ plugins:
   - serverless-offline
   - serverless-dotenv-plugin
 
+package:
+  exclude:
+    - node_modules/chrome-aws-lambda/**
+    - node_modules/puppeteer/.local-chromium/**
+    - node_modules/puppeteer
+
 custom:
-  webpackIncludeModules: true
+  webpack:
+    includeModules:
+      excludeFiles:
+        - puppeteer
+    packagerOptions:
+      scripts:
+        - rm -rf node_modules/puppeteer
   serverless-offline:
-    httpPort: 4002
+    lambdaPort: 5006
+    httpPort: 4006
   dotenv:
     path: .env
     include:
@@ -32,6 +45,7 @@ custom:
       - M_AWS_REGION
       - M_AWS_KEY
       - M_AWS_SECRET
+      - PROXY_KEY
 
 functions:
   auth:
@@ -51,6 +65,14 @@ functions:
     events:
       - http:
           path: property/calculate
+          method: GET
+          cors: true
+          integration: lambda
+  propertyCalculateTest:
+    handler: handler.propertyCalculateTest
+    events:
+      - http:
+          path: property/calculate/test
           method: GET
           cors: true
           integration: lambda
