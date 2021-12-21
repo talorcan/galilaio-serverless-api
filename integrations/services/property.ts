@@ -122,12 +122,12 @@ export default class PropertyService {
     return amountRemaining;
   }
 
-  static searchPropertyScraper = async (address: string, city: string, state: string, zip?: string): Promise<SearchPropertyResponse | ResponseError> => {
+  static searchPropertyScraper = async (useProxy: boolean, address: string, city: string, state: string, zip?: string): Promise<SearchPropertyResponse | ResponseError> => {
 
     try {
 
       const fullAdress = `${address}, ${city} ${state}`;
-      const path = await ScraperService.getPath(fullAdress);
+      const path = await ScraperService.getPath(fullAdress, useProxy);
 
       console.log('searchPropertyScraper - path', path);
 
@@ -137,7 +137,14 @@ export default class PropertyService {
         });
       }
 
-      const propertyRes = await ScraperService.getStats(path, path);
+      let addressPath = `https://www.redfin.com${path}`;
+      if (useProxy) {
+        addressPath = ScraperService.getProxyPath(addressPath);
+      }
+
+      const res = await axios.get(addressPath);
+
+      const propertyRes = await ScraperService.getStats(path, res.data);
 
       console.log('searchPropertyScraper - propertyRes', propertyRes);
 

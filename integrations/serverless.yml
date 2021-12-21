@@ -60,11 +60,29 @@ functions:
           cors: true
           integration: lambda
   # calculate
+  propertyCalculateLocal:
+    handler: handler.propertyCalculateLocal
+    events:
+      - http:
+          path: property/calculate/local
+          method: GET
+          cors: true
+          integration: lambda
   propertyCalculate:
     handler: handler.propertyCalculate
+    timeout: 90
     events:
       - http:
           path: property/calculate
+          method: GET
+          cors: true
+          integration: lambda
+  propertyCalculateProxy:
+    handler: handler.propertyCalculateProxy
+    timeout: 90
+    events:
+      - http:
+          path: property/calculate/proxy
           method: GET
           cors: true
           integration: lambda

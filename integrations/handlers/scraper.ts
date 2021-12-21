@@ -25,7 +25,7 @@ export const scrapeAddress = async (event, context) => {
     console.log('addressRes', addressRes);
     const searchAddress = addressRes.Item.Address.S;
 
-    const path = await ScraperService.getPath(searchAddress);
+    const path = await ScraperService.getPath(searchAddress, true);
     if (!path) {
         return ({
             errorMessage: 'Address not found'
@@ -51,7 +51,7 @@ export const scrapeAddressSearch = async (event, context) => {
         });
     }
 
-    const path = await ScraperService.getPath(address);
+    const path = await ScraperService.getPath(address, true);
     if (!path) {
         return ({
             errorMessage: 'Address not found'

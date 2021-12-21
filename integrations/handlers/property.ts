@@ -74,7 +74,7 @@ export const propertyCalculateTest = async (event, context, callback) => {
         page.click(`#submit`)
       ])
     }
-    
+
     const body = await page.evaluate(() => {
       return document.querySelector("body").innerText;
     });
@@ -141,6 +141,76 @@ export const propertyCalculateTest = async (event, context, callback) => {
 
 }
 
+export const propertyCalculateProxy = (event, context, callback) => {
+
+  try {
+
+    const address = event.query.address;
+    const city = event.query.city;
+    const state = event.query.state;
+    let zip = event.query.zip;
+
+    const fullAdress = `${address}, ${city} ${state}`;
+
+    const url = ScraperService.getProxyPath(`https://www.redfin.com/stingray/do/location-autocomplete?location=${fullAdress}&v=2`);
+
+    console.log('url', url);
+
+    axios.get(url).then((res) => {
+
+      console.log('res', res);
+
+      const parsedData = JSON.parse(res.data?.replace('{}&&', ''));
+      if (!parsedData.payload.exactMatch) {
+        return callback("Address not found", null);
+      }
+
+      const path = parsedData.payload.exactMatch.url;
+
+      console.log('address url', path);
+
+      const addressPath = ScraperService.getProxyPath(`https://www.redfin.com${path}`);
+
+      axios.get(addressPath).then((resAddress) => {
+
+        if (!zip) {
+          zip = ScraperService.getZipFromUrl(path);
+        }
+
+        const propertyRes = ScraperService.getStats(addressPath, resAddress.data);
+
+        console.log('propertyRes', propertyRes)
+
+        const addressRes = {
+          id: "",
+          propertyId: parseFloat(propertyRes.propertyId),
+          addressUrl: propertyRes.addressUrl,
+          address: `${address}, ${city}, ${state}, ${zip}`,
+          stateCode: "",
+          xCoord: "",
+          yCoord: "",
+          beds: parseFloat(propertyRes.beds),
+          baths: parseFloat(propertyRes.baths),
+          sqft: parseFloat(propertyRes.squareFeet),
+          saleDate: "",
+          salePrice: 0,
+          estimate: parseFloat(propertyRes.estimate),
+          rentEstimate: propertyRes.rentEstimate
+        }
+
+        callback(null, addressRes);
+
+      })
+
+    })
+
+  } catch (error) {
+    console.log('catch - error', error)
+    callback(error, null);
+  }
+
+}
+
 export const propertyCalculate = async (event, context, callback) => {
 
   const address = event.query.address;
@@ -150,7 +220,30 @@ export const propertyCalculate = async (event, context, callback) => {
 
   console.log('event.query', event.query);
 
-  const propertyRes = await PropertyService.searchPropertyScraper(address, city, state, zip);
+  const propertyRes = await PropertyService.searchPropertyScraper(true, address, city, state, zip);
+
+  if (!propertyRes) {
+    return callback({
+      errorMessage: 'Error getting address'
+    }, null);
+  }
+
+  console.log('searchPropertyScraperRes', propertyRes);
+
+  return callback(null, propertyRes);
+
+}
+
+export const propertyCalculateLocal = async (event, context, callback) => {
+
+  const address = event.query.address;
+  const city = event.query.city;
+  const state = event.query.state;
+  const zip = event.query.zip;
+
+  console.log('event.query', event.query);
+
+  const propertyRes = await PropertyService.searchPropertyScraper(false, address, city, state, zip);
 
   if (!propertyRes) {
     return callback({

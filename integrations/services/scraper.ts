@@ -9,27 +9,6 @@ export default class ScraperService {
         return `http://api.scraperapi.com?api_key=${process.env.PROXY_KEY}&url=${path}`;
     }
 
-    // static testing = (address: string) => {
-
-    //     const url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${address}&v=2`;
-
-    //     return new Promise((resolve, reject) => {
-
-    //         phantom.create((err, ph) => {
-    //             return ph.createPage((err, page) => {
-    //                 return page.open("http://tilomitra.com/repository/screenscrape/ajax.html", (err, status) => {
-    //                     console.log("opened site? ", status);
-
-    //                     resolve(status);
-
-    //                 });
-    //             });
-    //         });
-
-    //     });
-
-    // }
-
     static parseRedfinPath = (body: string) => {
 
         const parsedData = JSON.parse(body.replace('{}&&', ''));
@@ -42,14 +21,17 @@ export default class ScraperService {
 
     }
 
-    static getPath = async (address: string) => {
+    static getPath = async (address: string, useProxy: boolean) => {
 
         try {
 
             // Location and v are required query parameters
-            const url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${address}&v=2`;
+            let url = `https://www.redfin.com/stingray/do/location-autocomplete?location=${address}&v=2`;
 
-            const axiosResponse = await axios.get(ScraperService.getProxyPath(url));
+            if (useProxy) {
+                url = ScraperService.getProxyPath(url);
+            }
+            const axiosResponse = await axios.get(url);
 
             console.log('getPath - axiosResponse', axiosResponse.data);
 
