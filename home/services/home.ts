@@ -85,7 +85,7 @@ export default class HomeService {
         const rangeHighPrice = 30000;
         const rangeLowPrice = 50000;
         let params: any = {
-          TableName: 'MicazzaHome',
+          TableName: 'GalilaioHome',
           IndexName: 'ImportId-ListingPrice-index',
           ExpressionAttributeValues: {
             ":importId": { S: importIds[0] },
@@ -115,7 +115,7 @@ export default class HomeService {
 
               // get next set
               let params: any = {
-                TableName: 'MicazzaHome',
+                TableName: 'GalilaioHome',
                 IndexName: 'ImportId-ListingPrice-index',
                 ExpressionAttributeValues: {
                   ":importId": { S: importIds[1] },
@@ -258,7 +258,10 @@ export default class HomeService {
       try {
 
         homes.map((home) => {
-          home.coverImage = process.env.M_CLOUDFRONT + '/images/' + home.listingRid + '-1.jpg';
+          // home.coverImage = process.env.M_CLOUDFRONT + '/home-images/' + home.listingRid + '-1.jpg';
+          home.coverImage = 'https://galilaio-data.s3.us-west-2.amazonaws.com/home-images/' + home.listingRid + '-1.jpg';
+
+          
         });
 
         resolve(homes);

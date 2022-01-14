@@ -12,4 +12,5 @@ export interface Option {
   hazardInsurance: number;
   principalInterest: number;
   homes?: Home[];
+  counties?: string[];
 }

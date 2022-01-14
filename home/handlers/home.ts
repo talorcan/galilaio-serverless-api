@@ -33,11 +33,18 @@ export const getHomes = (event, context, callback) => {
   }
 
   const options: Option[] = OptionsService.calculateOptions(payment);
+
+  console.log('payment', payment);
+  console.log('optionId', optionId);
+
   const option = find(options, {optionId: parseInt(optionId, 10)}) as Option;
+  console.log('option', option);
 
   // get latest import data in the max purchase range
   OptionsService.getImportsByMaxPurchase(option.maxPurchase, county)
   .then((importIds: string[]) => {
+
+    console.log('importIds', importIds);
 
     if (importIds.length) {
 
@@ -229,7 +236,7 @@ export const getHomeById = (event, context, callback) => {
     secretAccessKey: process.env.M_AWS_SECRET
   });
   const params = {
-    TableName: 'MicazzaHome',
+    TableName: 'GalilaioHome',
     Key: { 'Id': { S: homeId } }
   };
   dynamoDB.getItem(params, (error, res) => {
@@ -241,7 +248,7 @@ export const getHomeById = (event, context, callback) => {
 
       // get images
       const paramsImages = {
-        TableName: 'MicazzaHomeImage',
+        TableName: 'GalilaioHomeImage',
         IndexName: 'ListingId-index',
         ExpressionAttributeValues: { ":l": { N: home.listingRid.toString() }}, 
         KeyConditionExpression: "ListingId = :l"

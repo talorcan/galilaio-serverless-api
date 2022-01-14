@@ -186,13 +186,20 @@ export default class OptionsService {
       async.map(options, (option: Option, callback) => {
 
         OptionsService.getCountsByMaxPurchase(option.maxPurchase)
-        .then((counts: any) => {
+        .then((countItems: any) => {
+
+          console.log('countItems', countItems);
 
           let total = 0
-          counts.map((count) => {
-            total = total + count;
+          let counties = [];
+          countItems.forEach((countItem) => {
+            total = total + countItem.homes;
+            if (countItem.homes > 0) {
+              counties.push(countItem.county);
+            }
           });
           option.homeCount = total;
+          option.counties = counties;
           callback(null, option);
 
         })
@@ -230,14 +237,14 @@ export default class OptionsService {
                 HomeService.getHomesByImportIdsNew(importIds, maxPurchase)
                 .then((homes: Home[]) => {
                   console.log('home', county.name, maxPurchase, homes.length);
-                  callback(null, homes.length);
+                  callback(null, { county: county.name, homes: homes.length });
                 })
                 .catch((error) => {
                   callback(error, null);
                 });
 
               } else {
-                callback(null, 0);
+                callback(null, { county: '', homes: 0 });
               }
 
             })
@@ -245,7 +252,7 @@ export default class OptionsService {
               callback(error, null);
             });
           } else {
-            callback(null, 0);
+            callback(null, { county: '', homes: 0 });
           }
           
         }, (err, res: any) => {
@@ -277,7 +284,7 @@ export default class OptionsService {
         });
 
         let params: any = {
-          TableName: 'MicazzaImport',
+          TableName: 'GalilaioImport',
           ExpressionAttributeValues: {
             ":ps": { N: startPrice.toFixed(0) },
             ":pe": { N: endPrice.toFixed(0) }
@@ -287,7 +294,7 @@ export default class OptionsService {
 
         if (county) {
           params = {
-            TableName: 'MicazzaImport',
+            TableName: 'GalilaioImport',
             ExpressionAttributeValues: {
               ":ps": { N: startPrice.toFixed(0) },
               ":pe": { N: endPrice.toFixed(0) },
