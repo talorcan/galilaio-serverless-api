@@ -21,8 +21,8 @@ custom:
     perType: true
     perGroupFunction: false
   serverless-offline:
-    httpPort: 5003
-    port: 4003
+    lambdaPort: 5003
+    httpPort: 4003
   dotenv:
     path: .env
     include:
@@ -38,6 +38,7 @@ custom:
       - YTEL_PASSWORD
       - YTEL_API_USERNAME
       - YTEL_API_PASSWORD
+      - YTEL_API
       - REBRANDLY_KEY
 
 functions:
@@ -178,7 +179,7 @@ functions:
     handler: handler.getMessageByIdIntegration
     events:
       - http:
-          path: message/integration/{id}
+          path: message/integration/{id}/{date}
           method: GET
           cors: true
           integration: lambda

@@ -30,80 +30,85 @@ export const sendMessage = (event, context, callback) => {
   const data = event.body;
 
   if (!data) {
-    callback('Message data required', null);
+    return callback('Message data required', null);
   }
   if (!data.toPhoneNumber) {
-    callback('To phone number required', null);
+    return callback('To phone number required', null);
   }
   if (!data.fromPhoneNumber) {
-    callback('From phone number required', null);
+    return callback('From phone number required', null);
   }
   if (!data.message) {
-    callback('Message required', null);
+    return callback('Message required', null);
   }
   if (!data.user) {
-    callback('Auth user required', null);
+    return callback('Auth user required', null);
   }
 
-  const config = {
-    auth: TokenService.getMessageBasicAuth()
-  };
+  TokenService.getMessageToken().then((tokenRes) => {
 
-  const messageData = {
-    From: data.fromPhoneNumber,
-    To: data.toPhoneNumber,
-    Body: data.message
-  };
-
-  axios.post('https://api.ytel.com/api/v3/sms/sendsms.json', messageData, config).then((res) => {
-
-    if (!res.data.Message360 || !res.data.Message360.ResponseStatus) {
-      if (res.data.Message360.Errors.Error.length) {
-        callback(res.data.Message360.Errors.Error[0].Code, null);
-      }
-      console.log('sendMessage - Error', res.data.Message360.Errors);
-      callback('Failed sending message', null);
-    }
-
-    const messageRes = res.data.Message360.Message;
-    const messageReturn = {
-      id: messageRes.MessageSid,
-      fromPhoneNumber: messageRes.From,
-      toPhoneNumber: messageRes.To,
-      dateSent: messageRes.DateSent,
-      status: messageRes.Status
+    const messageData = {
+      from: data.fromPhoneNumber,
+      to: data.toPhoneNumber,
+      text: data.message
     };
 
-    // log message
-    // UtilsService.logger(`Message-Sent-${messageRes.MessageSid}`, { message: messageReturn, user: data.user });
+    axios.post(`${process.env.YTEL_API}/sms/`, messageData, TokenService.getMessageHeaders(tokenRes)).then((res) => {
 
-    callback(null, messageReturn);
-  }).catch((error) => {
-    callback(error, null);
+      console.log('res', res.data);
+
+      if (!res.data.status) {
+        if (res.data.error.length) {
+          return callback(res.data.error[0].message, null);
+        }
+        return callback('Failed sending message', null);
+      }
+
+      const messageRes = res.data.payload[0];
+      const messageReturn = {
+        id: messageRes.messageSid,
+        fromPhoneNumber: messageRes.from,
+        toPhoneNumber: messageRes.to,
+        dateSent: messageRes.scheduledTm,
+        status: res.data.status
+      };
+
+      // log message
+      UtilsService.logger(`Message-Sent-${messageRes.messageSid}`, messageRes.messageSid, { message: messageReturn, user: data.user });
+
+      callback(null, messageReturn);
+    }).catch((error) => {
+      callback(error, null);
+    });
+
   });
 
 }
 
 export const getMessageByIdIntegration = (event, context, callback) => {
-  // https://api.ytel.com/api/v3/sms/viewsms.json
-  // details
-  // https://api.ytel.com/api/v3/sms/viewdetailsms.json
+
+  // https://api.ytel.com/api/v4/logs/sms/details/:smsSid/:date/
+  // date in YYYYMMDD format
+
+  console.log('event.path', event.path);
 
   const messageId = event.path.id;
+  const date = event.path.date;
   if (!messageId) {
-    callback('Message ID Required');
+    return callback('Message ID Required');
+  }
+  if (!date) {
+    return callback('Message Sent Date Required');
   }
 
-  const config = {
-    auth: TokenService.getMessageBasicAuth()
-  };
+  TokenService.getMessageToken().then((tokenRes) => {
 
-  axios.post('https://api.ytel.com/api/v3/sms/viewsms.json', {
-    MessageSid: messageId
-  }, config).then((res) => {
-    callback(null, res.data);
-  }).catch((error) => {
-    callback(error, null);
+    axios.get(`${process.env.YTEL_API}/logs/sms/details/${messageId}/${date}`, TokenService.getMessageHeaders(tokenRes)).then((res) => {
+      callback(null, res.data);
+    }).catch((error) => {
+      callback(error, null);
+    });
+
   });
 
 }
@@ -130,6 +135,7 @@ export const getMessagesIntegration = (event, context, callback) => {
 }
 
 export const getIncomingMessagesIntegration = (event, context, callback) => {
+  // old
   // https://api.ytel.com/api/v3/sms/getinboundsms.json
 
   const config = {
@@ -168,6 +174,7 @@ export const hookIncomingMessage = (event, context, callback) => {
     */
     // get message group by fromPhoneNumber
     const replyBody = event.body;
+    console.log('hookIncomingMessage', replyBody);
     if (isEmpty(replyBody)) {
       callback('No POST body');
     }

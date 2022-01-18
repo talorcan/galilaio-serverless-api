@@ -29,6 +29,16 @@ export default class TokenService {
         }
     }
 
+    static getMessageHeaders = (messageToken: MessageToken) => {
+        return {
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${messageToken.accessToken}`
+            }
+        }
+    }
+
     static getMessageToken = (): Promise<MessageToken> => {
 
         return new Promise((resolve, reject) => {
@@ -87,9 +97,11 @@ export default class TokenService {
 
                         // refresh expired
                         axios.post('https://api-beta.ytel.com/auth/v2/token/', {
+                            "captcha": "",
                             "grantType": "resource_owner_credentials",
-                            "username": process.env.YTEL_USERNAME,
-                            "password": process.env.YTEL_PASSWORD
+                            "password": process.env.YTEL_PASSWORD,
+                            "refreshToken": "",
+                            "username": process.env.YTEL_USERNAME
                         }).then((resNew) => {
 
                             const paramsUpdate = {
@@ -120,7 +132,9 @@ export default class TokenService {
 
                     // never been cached
                     axios.post('https://api-beta.ytel.com/auth/v2/token/', {
+                        "captcha": "",
                         "grantType": "resource_owner_credentials",
+                        "refreshToken": "",
                         "username": process.env.YTEL_USERNAME,
                         "password": process.env.YTEL_PASSWORD
                     }).then((resNew) => {
