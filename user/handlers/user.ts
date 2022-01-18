@@ -82,10 +82,12 @@ export const getUsers = (event, context, callback) => {
 
   if (event.query.email) {
 
+    const email = event.query.email.replace(' ', '+');
+
     const paramsImages = {
       TableName: table,
       IndexName: 'Email-index',
-      ExpressionAttributeValues: { ":e": { S: event.query.email } },
+      ExpressionAttributeValues: { ":e": { S: email } },
       KeyConditionExpression: "Email = :e"
     };
     dynamoDB.query(paramsImages, (error: any, res: any) => {
