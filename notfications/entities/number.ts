@@ -1,4 +1,4 @@
-export interface YtelNumber {
+export interface YtelNumberOld {
   ApiVersion: string;
   AccountSid: string;
   PhoneSid: string;
@@ -25,11 +25,35 @@ export interface YtelNumber {
   SmsEnable: string;
 }
 
+export interface YtelNumber {
+  accountSid: string;
+  phoneSid: string;
+  phoneNumber: string;
+  voiceUrl: string;
+  voiceMethod: string;
+  voiceFallbackUrl: string;
+  voiceFallbackMethod: string;
+  renewalDate: number,
+  purchaseDate: number,
+  region: string;
+  timezone: -20,
+  smsUrl: string;
+  smsMethod: string;
+  smsFallbackUrl: string;
+  smsFallbackMethod: string;
+  heartbeatUrl: string;
+  heartbeatMethod: string;
+  hangupCallbackUrl: string;
+  hangupCallbackMethod: string;
+  attributes: string[];
+  numberType: number
+}
+
 export interface Number {
   phoneNumber: string;
   phoneSid: string;
-  friendlyName: string;
-  dateCreated: string;
+  accountSid: string;
+  dateCreated: number;
   region: string;
-  dateofRenewal: string;
+  dateofRenewal: number;
 }

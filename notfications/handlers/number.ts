@@ -7,8 +7,8 @@ import TokenService from '../services/token';
 export const getNumbers = (event, context, callback) => {
     // https://api.ytel.com/api/v3/incomingphone/listnumber.json
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const config = {
+        auth: TokenService.getMessageBasicAuth()
     };
 
     axios.post('https://api.ytel.com/api/v3/incomingphone/listnumber.json', {
@@ -27,8 +27,8 @@ export const getNumbers = (event, context, callback) => {
 export const getAvailableNumbers = (event, context, callback) => {
     // https://api.ytel.com/api/v3/incomingphone/availablenumber.json
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const config = {
+        auth: TokenService.getMessageBasicAuth()
     };
 
     axios.post('https://api.ytel.com/api/v3/incomingphone/availablenumber.json', {
@@ -44,43 +44,46 @@ export const getAvailableNumbers = (event, context, callback) => {
 }
 
 export const getRandomNumber = (event, context, callback) => {
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const config = {
+        auth: TokenService.getMessageBasicAuth()
     };
 
-    axios.post('https://api.ytel.com/api/v3/incomingphone/listnumber.json', {
-        Page: '',
-        PageSize: '',
-        NumberType: '',
-        FriendlyName: ''
-    }, config).then((res) => {
+    TokenService.getMessageToken().then((tokenRes) => {
 
-        if (!res.data.Message360) {
-            return callback(null, null);
-        }
+        axios.get(`${process.env.YTEL_API}/number/`, TokenService.getMessageHeaders(tokenRes)).then((res) => {
 
-        const availableNumbers = res.data.Message360.Phones.Phone;
-        const randomNumber: YtelNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
-        const number: Number = {
-            dateCreated: randomNumber.DateCreated,
-            dateofRenewal: randomNumber.DateofRenewal,
-            friendlyName: randomNumber.FriendlyName,
-            phoneNumber: randomNumber.FriendlyName,
-            phoneSid: randomNumber.PhoneSid,
-            region: randomNumber.Region
-        }
-        //
-        // TODO: make sure the number is not about to expire and has a callback url
-        //
-        callback(null, number);
-    }).catch((error) => {
-        callback(error, null);
+            if (!res.data.status) {
+                if (res.data.error.length) {
+                    return callback(res.data.error[0].message, null);
+                }
+                return callback('Failed getting numbers', null);
+            }
+    
+            const availableNumbers = res.data.payload;
+    
+            const randomNumber: YtelNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+            const number: Number = {
+                dateCreated: randomNumber.purchaseDate,
+                dateofRenewal: randomNumber.renewalDate,
+                accountSid: randomNumber.accountSid,
+                phoneNumber: randomNumber.phoneNumber,
+                phoneSid: randomNumber.phoneSid,
+                region: randomNumber.region
+            }
+
+            callback(null, number);
+
+        }).catch((error) => {
+            callback(error, null);
+        });
+
     });
+
 }
 
 export const getResponseNumber = (event, context, callback) => {
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const config = {
+        auth: TokenService.getMessageBasicAuth()
     };
 
     axios.post('https://api.ytel.com/api/v3/incomingphone/listnumber.json', {
@@ -97,12 +100,12 @@ export const getResponseNumber = (event, context, callback) => {
         const availableNumbers = res.data.Message360.Phones.Phone;
         const firstNumber: YtelNumber = availableNumbers[0];
         const number: Number = {
-            dateCreated: firstNumber.DateCreated,
-            dateofRenewal: firstNumber.DateofRenewal,
-            friendlyName: firstNumber.FriendlyName,
-            phoneNumber: firstNumber.FriendlyName,
-            phoneSid: firstNumber.PhoneSid,
-            region: firstNumber.Region
+            dateCreated: firstNumber.purchaseDate,
+            dateofRenewal: firstNumber.renewalDate,
+            accountSid: firstNumber.accountSid,
+            phoneNumber: firstNumber.phoneNumber,
+            phoneSid: firstNumber.phoneSid,
+            region: firstNumber.region
         }
         callback(null, number);
     }).catch((error) => {
@@ -113,8 +116,8 @@ export const getResponseNumber = (event, context, callback) => {
 export const createNumber = (event, context, callback) => {
     // https://api.ytel.com/api/v3/incomingphone/buynumber.json
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const config = {
+        auth: TokenService.getMessageBasicAuth()
     };
 
     axios.post('https://api.ytel.com/api/v3/incomingphone/buynumber.json', {
@@ -130,8 +133,8 @@ export const createNumber = (event, context, callback) => {
 export const deleteNumber = (event, context, callback) => {
     // https://api.ytel.com/api/v3/incomingphone/releasenumber.json
 
-    const config = { 
-        auth: TokenService.getMessageBasicAuth() 
+    const config = {
+        auth: TokenService.getMessageBasicAuth()
     };
 
     axios.post('https://api.ytel.com/api/v3/incomingphone/releasenumber.json', {
