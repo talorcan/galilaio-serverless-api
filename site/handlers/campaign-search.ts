@@ -23,7 +23,12 @@ export const campaignStream = async (event, context) => {
             const newCampaign = CampaignService.getCampaignEntity(document);
 
             console.log('New DB document', newCampaign)
-            await axios.put(url + id, newCampaign)
+            await axios.put(url + id, newCampaign, {
+                auth: {
+                    username: process.env.ES_USERNAME,
+                    password: process.env.ES_PASSWORD
+                }
+            })
         }
         count += 1;
     }
@@ -47,7 +52,12 @@ export const campaignQuery = async (event, context) => {
     }
 
     const parsed = [];
-    const searchRes = await axios.get(`${url}?q=${query.q}`);
+    const searchRes = await axios.get(`${url}?q=${query.q}`, {
+        auth: {
+            username: process.env.ES_USERNAME,
+            password: process.env.ES_PASSWORD
+        }
+    });
 
     const hits = searchRes.data.hits;
     hits.hits.forEach((hit) => {
@@ -82,7 +92,12 @@ export const campaignQueryPost = async (event, context) => {
     }
     
     const parsed = [];
-    const searchRes = await axios.post(url, data);
+    const searchRes = await axios.post(url, data, {
+        auth: {
+            username: process.env.ES_USERNAME,
+            password: process.env.ES_PASSWORD
+        }
+    });
 
     const hits = searchRes.data.hits;
     hits.hits.forEach((hit) => {

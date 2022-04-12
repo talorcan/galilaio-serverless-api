@@ -437,6 +437,59 @@ export default class CampaignService {
 
   }
 
+  static sendContactAddressMessages = (chunks) => {
+
+    console.log('sendContactAddressMessages: chunks - ', chunks.length);
+
+    let counter = 0;
+    return new Promise((resolve, reject) => {
+
+
+      // flatten chunks
+      const flattenContacts = [].concat.apply([], chunks);
+
+      async.map(flattenContacts, (contact, cb) => {
+
+        const data = {
+          data: contact
+        };
+
+        const params = {
+          MessageBody: JSON.stringify(data),
+          QueueUrl: `${process.env.M_SQS_URL}/${UtilsService.getSqsName(SQSNames.GalilaioCampaignContact)}`,
+          DelaySeconds: 0,
+          MessageAttributes: {
+            msgStr: {
+              DataType: 'String',
+              StringValue: 'ImportCampaignContactsAddresses'
+            }
+          }
+        };
+
+        console.log('sendContactAddressMessages: message - ', params);
+
+        sqs.sendMessage(params, (err, res) => {
+          if (err) {
+            cb(err, null);
+          } else {
+            counter++;
+            console.log('sendContactAddressMessages: chunk sent - ', counter);
+            cb(null, res);
+          }
+        });
+
+      }, (err, results) => {
+        if (err) {
+          reject(err);
+        } else {
+          resolve(results);
+        }
+      });
+
+    });
+
+  }
+
   static scrubNumbers = (contacts): Promise<{ error: any, contacts: CampaignContact[], totalDoNotCall: number }> => {
     // https://www.dncscrub.com/app/main/rpc/scrub?loginId=$APIKEY&phoneList=$PHONENUMBER&version=$APIOUTPUTVERSION
 

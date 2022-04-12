@@ -1,5 +1,6 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
+import axios from 'axios';
 // services
 import CampaignService from '../services/campaign';
 import CampaignContactService from '../services/campaign-contact';
@@ -111,6 +112,45 @@ export const queueCampaignContact = (event, context, callback) => {
       }).catch((err) => {
         console.log('err scrubbing', err);
         callback(err, null);
+      });
+
+    }
+
+    if (messageName === 'ImportCampaignContactsAddresses') { 
+      
+      console.log('ImportCampaignContactsAddresses - data', data);
+
+      const address = `${data.address}, ${data.city}, ${data.state}`;
+      const addressId = UtilsService.getKeyFromAddress(address);
+
+      axios.get(`https://elsvt1aoxa.execute-api.us-west-2.amazonaws.com/dev/address/${addressId}`).then((addressRes) => {
+
+        console.log('addressRes', addressRes.data);
+
+        if (addressRes.data) {
+          callback(null, addressRes.data);
+        } else {
+
+          const url = `?address=${data.address}&city=${data.city}&state=${data.state}&zip=${data.zip}`;
+          axios.get(`http://localhost:4006/dev/property/calculate/local${url}`).then((addressRes) => {
+            console.log('addressRes', addressRes.data);
+
+            const addressData = addressRes.data;
+            addressData.id = addressId;
+
+            axios.post('https://elsvt1aoxa.execute-api.us-west-2.amazonaws.com/dev/address', addressData).then((addressPostRes) => {
+
+              console.log('addressPostRes', addressPostRes.data);
+
+              console.log('address added - ', addressId);
+              callback(null, addressPostRes.data);
+
+            });
+
+          });
+
+        }
+
       });
 
     }

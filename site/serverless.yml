@@ -22,7 +22,7 @@ custom:
     perType: true
     perGroupFunction: false
   serverless-offline:
-    httpPort: 5004
+    lambdaPort: 5004
     httpPort: 4004
     useChildProcesses: true
   serverless-offline-sqs:
@@ -43,6 +43,8 @@ custom:
       - ELASTIC_SEARCH_URL
       - API_NOTIFICATION
       - API_CORE
+      - ES_USERNAME
+      - ES_PASSWORD
 
 functions:
   auth:
@@ -357,6 +359,14 @@ functions:
     events:
       - http:
           path: campaign/contacts/import
+          method: POST
+          cors: true
+          integration: lambda
+  importCampaignContactsAddresses:
+    handler: handler.importCampaignContactsAddresses
+    events:
+      - http:
+          path: campaign/contacts/addresses/import
           method: POST
           cors: true
           integration: lambda

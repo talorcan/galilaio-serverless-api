@@ -120,4 +120,21 @@ export default class UtilsService {
     return (value ? JSON.parse(value.S) : '');
   }
 
+  static getKeyFromAddress = (address: string) => {
+    address = address.replace(new RegExp("\\bCt\\b"), "Court");
+    address = address.replace(new RegExp("\\bDr\\b"), "Drive");
+    address = address.replace(new RegExp("\\bSt\\b"), "Street");
+    address = address.replace(new RegExp("\\bAve\\b"), "Avenue");
+    address = address.replace(new RegExp("\\bW\\b"), "West");
+    address = address.replace(new RegExp("\\bN\\b"), "North");
+    address = address.replace(new RegExp("\\bE\\b"), "East");
+    address = address.replace(new RegExp("\\bS\\b"), "South");
+    address = address.replace(new RegExp("\\bBlvd\\b"), "Boulevard");
+    address = address.replace(/[, ]+/g, '-');
+    address = address.replace(/\s/g, '-');
+    // const addressParts = address.split(',');
+    // key = addressParts.join('-');
+    return address;
+  }
+
 }

@@ -340,6 +340,20 @@ export const importCampaignContacts = (event, context, callback) => {
 
 }
 
+export const importCampaignContactsAddresses = (event, context, callback) => {
+
+  if (!event.body.chucks) {
+    callback('Import data required', null);
+  }
+  
+  CampaignService.sendContactAddressMessages(event.body.chucks).then((res) => {
+    callback(null, true);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
 export const sendCampaignContacts = (event, context, callback) => {
   
   
