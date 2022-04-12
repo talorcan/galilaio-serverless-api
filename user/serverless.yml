@@ -28,6 +28,8 @@ custom:
       - M_USER_POOL_ID
       - M_USER_POOL_CLIENT_ID
       - ELASTIC_SEARCH_URL
+      - ES_USERNAME
+      - ES_PASSWORD
 
 functions:
   auth:
@@ -252,3 +254,4 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
+  # user address

@@ -9,6 +9,7 @@ export interface User {
     externalId: string;
     image: string;
     status: string;
+    canText: boolean;
     createdDate: number;
 }
 
@@ -41,6 +42,18 @@ export interface UserSetting {
     userId: string;
     rate: number;
     rateNotificationActive: boolean;
+    createdDate: number;
+    updatedDate?: number;
+}
+
+export interface UserNotification {
+    id: string;
+    userId: string;
+    authorizeText: boolean;
+    campaignStartText: boolean;
+    campaignStartEmail: boolean;
+    campaignEndText: boolean;
+    campaignEndEmail: boolean;
     createdDate: number;
     updatedDate?: number;
 }

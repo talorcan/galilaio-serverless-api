@@ -31,7 +31,12 @@ export const userStream = async (event, context) => {
             const newCampaign = UserService.getUserEntity(document);
 
             console.log('New DB document', newCampaign)
-            await axios.put(url + id, newCampaign)
+            await axios.put(url + id, newCampaign, {
+                auth: {
+                    username: process.env.ES_USERNAME,
+                    password: process.env.ES_PASSWORD
+                }
+            })
         }
         count += 1;
     }
@@ -55,7 +60,12 @@ export const userQuery = async (event, context) => {
     }
 
     const parsed = [];
-    const searchRes = await axios.get(`${url}?q=${query.q}`);
+    const searchRes = await axios.get(`${url}?q=${query.q}`, {
+        auth: {
+            username: process.env.ES_USERNAME,
+            password: process.env.ES_PASSWORD
+        }
+    });
 
     const hits = searchRes.data.hits;
     hits.hits.forEach((hit) => {
@@ -91,7 +101,12 @@ export const userQueryPost = async (event, context) => {
     }
     
     const parsed = [];
-    const searchRes = await axios.post(url, data);
+    const searchRes = await axios.post(url, data, {
+        auth: {
+            username: process.env.ES_USERNAME,
+            password: process.env.ES_PASSWORD
+        }
+    });
 
     const hits = searchRes.data.hits;
     hits.hits.forEach((hit) => {
@@ -120,8 +135,14 @@ export const userStreamImport = (event, context, callback) => {
             async.map(result.Items, (item, cb) => {
 
                 const id = item.UserId.S;
+                console.log('adding user - ', id);
                 const newUser = UserService.getUserEntity(item);
-                axios.put(url + id, newUser).then(() => {
+                axios.put(url + id, newUser, {
+                    auth: {
+                        username: process.env.ES_USERNAME,
+                        password: process.env.ES_PASSWORD
+                    }
+                }).then(() => {
                     cb(null, id);
                 }).catch((error) => {
                     cb(error, null);
@@ -135,7 +156,6 @@ export const userStreamImport = (event, context, callback) => {
                     callback(null, res);
                 }
             });
-
             
         }
     });

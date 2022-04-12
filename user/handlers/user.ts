@@ -80,6 +80,7 @@ export const fixUserConfirm = (event, context, callback) => {
 
 export const getUsers = (event, context, callback) => {
 
+
   if (event.query.email) {
 
     const email = event.query.email.replace(' ', '+');
@@ -185,6 +186,7 @@ export const createUser = (event, context, callback) => {
       'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
       'Image': { S: (data.image ? data.image : 'null') },
       'Status': { S: (data.status ? data.status : 'active') },
+      'CanText': { BOOL: (data.canText ? data.canText : false) },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -229,6 +231,7 @@ export const createAuthUser = (event, context, callback) => {
           'Role': { S: (data.role ? data.role : 'user') },
           'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
           'Image': { S: (data.image ? data.image : 'null') },
+          'CanText': { BOOL: (data.canText ? data.canText : false) },
           'CreatedDate': { N: new Date().getTime().toString() }
         }
       };
@@ -268,7 +271,7 @@ export const updateUser = (event, context, callback) => {
     Key: {
       "UserId": { S: userId }
     },
-    UpdateExpression: "set AuthId = :a, #Name = :n, Email = :e, Phone = :p, #Role = :r, ExternalId = :ei, Image = :i, #Status = :s",
+    UpdateExpression: "set AuthId = :a, #Name = :n, Email = :e, Phone = :p, #Role = :r, ExternalId = :ei, Image = :i, CanText = :ct,#Status = :s",
     ExpressionAttributeNames: {
       "#Status": "Status",
       "#Name": "Name",
@@ -282,6 +285,7 @@ export const updateUser = (event, context, callback) => {
       ":r": { S: data.role },
       ":ei": { S: (data.externalId ? data.externalId : 'null') },
       ":i": { S: data.image },
+      ':ct': { BOOL: (data.canText ? data.canText : false) },
       ":s": { S: (data.status ? data.status : 'active') }
     },
     ReturnValues: "UPDATED_NEW"
