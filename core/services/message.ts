@@ -2,10 +2,11 @@ import * as AWS from 'aws-sdk';
 
 export default class MessageService {
   
-  static createMessage = (data, type) => {
+  static createMessage = (data, type, env) => {
     const msg = {
       data: data,
-      type: type
+      type: type,
+      env: env
     };
     const msgStr = 'micazza' + type;
     const params = {
@@ -22,7 +23,7 @@ export default class MessageService {
     return params;
   }
 
-  static sendMessage = (data, type) => {
+  static sendMessage = (data, type, env) => {
 
     AWS.config.update({ 
       region: process.env.M_AWS_REGION,
@@ -32,7 +33,7 @@ export default class MessageService {
 
     return new Promise((resolve, reject) => {
       try {
-        const params = MessageService.createMessage(data, type);
+        const params = MessageService.createMessage(data, type, env);
         const sqs = new AWS.SQS();
         sqs.sendMessage(params, (error, data) => {
           if (error) {
