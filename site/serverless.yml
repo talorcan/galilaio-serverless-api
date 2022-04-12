@@ -14,6 +14,7 @@ plugins:
   - serverless-offline
   - serverless-dotenv-plugin
   - serverless-plugin-split-stacks
+  - serverless-prune-plugin
 
 custom:
   webpackIncludeModules: true
@@ -289,14 +290,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
-  importCampaignCollaboratorTest:
-    handler: handler.importCampaignCollaboratorTest
-    events:
-      - http:
-          path: campaign/collaborators/import/test
-          method: POST
-          cors: true
-          integration: lambda
+  # importCampaignCollaboratorTest:
+  #   handler: handler.importCampaignCollaboratorTest
+  #   events:
+  #     - http:
+  #         path: campaign/collaborators/import/test
+  #         method: POST
+  #         cors: true
+  #         integration: lambda
   deleteCampaignCollaborator:
     handler: handler.deleteCampaignCollaborator
     events:
