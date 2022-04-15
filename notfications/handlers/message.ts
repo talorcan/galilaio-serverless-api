@@ -194,9 +194,13 @@ export const hookIncomingMessage = (event, context, callback) => {
         MessageService.createMessage(messageBody).then((messageRes) => {
           // update message group status
           const newStatus = MessageService.parseResponseStatus(replyBody.Text);
+          console.log('hookIncomingMessage - newStatus', newStatus);
           const campaignStat = MessageService.getCampaignStatFromMessageResponse(newStatus);
+          console.log('hookIncomingMessage - campaignStat', campaignStat);
           const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
+          console.log('hookIncomingMessage - campaignContactStatus', campaignContactStatus);
           const responseBody = MessageService.getResponseBody(groupRes.campaignId, groupRes.contactId, replyBody.Text);
+          console.log('hookIncomingMessage - responseBody', responseBody);
           MessageService.updateMessageGroupStatus(groupRes.id, newStatus).then((statusRes) => {
             // send campaign message updates
             QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
@@ -231,7 +235,7 @@ export const hookIncomingMessage = (event, context, callback) => {
         });
 
       }, (error: any, results: any) => {
-
+        console.log('hookIncomingMessage - error', error);
         if (error) {
           callback(error, null);
         } else {
