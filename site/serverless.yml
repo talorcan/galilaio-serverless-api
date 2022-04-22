@@ -379,6 +379,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  sendCampaignContactResponse:
+    handler: handler.sendCampaignContactResponse
+    events:
+      - http:
+          path: campaign/response/send
+          method: POST
+          cors: true
+          integration: lambda
   scrubPhoneNumbers:
     handler: handler.scrubPhoneNumbers
     events:

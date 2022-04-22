@@ -53,6 +53,8 @@ export const getCampaignContacts = (event, context, callback) => {
       }
     }
 
+    console.log('params', params);
+
     dynamoDB.query(params, (error, result) => {
       console.log('result', result);
       if (error) {
@@ -356,8 +358,6 @@ export const importCampaignContactsAddresses = (event, context, callback) => {
 
 export const sendCampaignContacts = (event, context, callback) => {
   
-  
-
   if (!event.body.data.campaignId) {
     callback('Campign ID required', null);
   }
@@ -367,6 +367,25 @@ export const sendCampaignContacts = (event, context, callback) => {
   }
 
   QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), event.body.type, event.body.data.campaignId, event.body.data, '').then((res) => {
+    callback(null, res);
+  }).catch((error) => {
+    callback(error, null);
+  });
+
+}
+
+export const sendCampaignContactResponse = (event, context, callback) => {
+  
+  if (!event.body.data.campaignId) {
+    callback('Campign ID required', null);
+  }
+
+  const campaignId = event.body.data.campaignId;
+  const responseBody = {
+    positiveResponse: true
+  }
+
+  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignResponse', campaignId, responseBody, "").then((res) => {
     callback(null, res);
   }).catch((error) => {
     callback(error, null);
