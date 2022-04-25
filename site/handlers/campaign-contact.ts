@@ -374,25 +374,6 @@ export const sendCampaignContacts = (event, context, callback) => {
 
 }
 
-export const sendCampaignContactResponse = (event, context, callback) => {
-  
-  if (!event.body.data.campaignId) {
-    callback('Campign ID required', null);
-  }
-
-  const campaignId = event.body.data.campaignId;
-  const responseBody = {
-    positiveResponse: true
-  }
-
-  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignResponse', campaignId, responseBody, "").then((res) => {
-    callback(null, res);
-  }).catch((error) => {
-    callback(error, null);
-  });
-
-}
-
 export const scrubPhoneNumbers = (event, context, callback) => {
 
   const contacts = event.body;

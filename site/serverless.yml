@@ -1,18 +1,32 @@
 
 service: galilaioSite
+useDotenv: true
 
 provider:
   name: aws
   runtime: nodejs12.x
   profile: micazza
   region: ${env:M_AWS_REGION}
-  stage: ${env:STAGE}
+  stage: dev
+  environment:
+    STAGE: ${env:STAGE}
+    ENVIRONMENT: ${env:ENVIRONMENT}
+    M_AWS_REGION: ${env:M_AWS_REGION}
+    M_AWS_KEY: ${env:M_AWS_KEY}
+    M_AWS_SECRET: ${env:M_AWS_SECRET}
+    M_CLOUDFRONT: ${env:M_CLOUDFRONT}
+    M_SQS_URL: ${env:M_SQS_URL}
+    DNC_KEY: ${env:DNC_KEY}
+    ELASTIC_SEARCH_URL: ${env:ELASTIC_SEARCH_URL}
+    API_NOTIFICATION: ${env:API_NOTIFICATION}
+    API_CORE: ${env:API_CORE}
+    ES_USERNAME: ${env:ES_USERNAME}
+    ES_PASSWORD: ${env:ES_PASSWORD}
 
 plugins:
   - serverless-webpack
   - serverless-offline-sqs
   - serverless-offline
-  - serverless-dotenv-plugin
   - serverless-plugin-split-stacks
   - serverless-prune-plugin
 
@@ -30,22 +44,6 @@ custom:
     region: ${env:M_AWS_REGION}
     accessKeyId: ${env:M_AWS_KEY}
     secretAccessKey: ${env:M_AWS_SECRET}
-  dotenv:
-    path: .env
-    include:
-      - STAGE
-      - ENVIRONMENT
-      - M_AWS_REGION
-      - M_AWS_KEY
-      - M_AWS_SECRET
-      - M_CLOUDFRONT
-      - M_SQS_URL
-      - DNC_KEY
-      - ELASTIC_SEARCH_URL
-      - API_NOTIFICATION
-      - API_CORE
-      - ES_USERNAME
-      - ES_PASSWORD
 
 functions:
   auth:
@@ -265,6 +263,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  sendCampaignResponse:
+    handler: handler.sendCampaignResponse
+    events:
+      - http:
+          path: campaign/response/send
+          method: POST
+          cors: true
+          integration: lambda
   # campaigns collaborator
   getCampaignCollaborators:
     handler: handler.getCampaignCollaborators
@@ -290,14 +296,6 @@ functions:
           method: POST
           cors: true
           integration: lambda
-  # importCampaignCollaboratorTest:
-  #   handler: handler.importCampaignCollaboratorTest
-  #   events:
-  #     - http:
-  #         path: campaign/collaborators/import/test
-  #         method: POST
-  #         cors: true
-  #         integration: lambda
   deleteCampaignCollaborator:
     handler: handler.deleteCampaignCollaborator
     events:
@@ -379,22 +377,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
-  sendCampaignContactResponse:
-    handler: handler.sendCampaignContactResponse
-    events:
-      - http:
-          path: campaign/response/send
-          method: POST
-          cors: true
-          integration: lambda
-  scrubPhoneNumbers:
-    handler: handler.scrubPhoneNumbers
-    events:
-      - http:
-          path: campaign/contacts/scrub
-          method: POST
-          cors: true
-          integration: lambda
+  # scrubPhoneNumbers:
+  #   handler: handler.scrubPhoneNumbers
+  #   events:
+  #     - http:
+  #         path: campaign/contacts/scrub
+  #         method: POST
+  #         cors: true
+  #         integration: lambda
   # campaigns es
   campaignStream:
     handler: handler.campaignStream

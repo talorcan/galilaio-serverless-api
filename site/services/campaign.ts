@@ -660,6 +660,8 @@ export default class CampaignService {
               return resolve([]);
             }
 
+            console.log('sendResponses - campaign', campaign)
+
             // get campaign contact
             CampaignContactService.getCampaignContactById(messageBody.contactId).then((campaignContact) => {
 

@@ -20,7 +20,7 @@ export const updateAllCampaigns = (event, context, callback) => {
   const newStatus = query.newStatus ? query.newStatus : 'archived';
 
   CampaignService.getCampaigns(status, 100).then((campaignRes: any) => {
-    
+
     CampaignService.updateAllCampaigns(campaignRes.results, newStatus).then((results) => {
       callback(null, results);
     }).catch((error) => {
@@ -97,7 +97,7 @@ export const getCampaignStats = (event, context, callback) => {
     },
     KeyConditionExpression: "#Status = :s and CampaignId = :i",
     Select: "COUNT"
-  }; 
+  };
 
   const promises = [
     new Promise((resolve, reject) => {
@@ -122,7 +122,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalNew
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'new' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -137,7 +137,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalSent
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'sent' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -152,7 +152,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalActive
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'active' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -167,7 +167,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalDoNotCalls
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'doNotCall' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -182,7 +182,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalOptOuts
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'optOut' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -197,7 +197,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalClickThroughs
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'clickThrough' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -212,7 +212,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalNonResponsive
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'nonResponsive' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -227,7 +227,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalNonResponsive
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'error' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -242,7 +242,7 @@ export const getCampaignStats = (event, context, callback) => {
       // totalApplications
       statusParams['ExpressionAttributeValues'] = {
         ":s": { S: 'application' },
-        ":i": { S: id } 
+        ":i": { S: id }
       }
       dynamoDB.query(statusParams, (error, result) => {
         if (error) {
@@ -351,6 +351,7 @@ export const deleteCampaign = (event, context, callback) => {
 export const updateCampaignStat = (event, context, callback) => {
 
   const id = event.path.id;
+  console.log('id', id);
   if (!id) {
     callback('Campaign ID required', null);
   }
@@ -368,5 +369,39 @@ export const updateCampaignStat = (event, context, callback) => {
   }).catch((error) => {
     callback(error, null);
   });
+
+}
+
+export const sendCampaignResponse = (event, context, callback) => {
+
+  console.log('event.body', event.body);
+
+  if (!event.body.campaignId) {
+    callback('Campign ID required', null);
+  }
+
+  
+
+  const campaignId = event.body.campaignId;
+  const responseBody = {
+    positiveResponse: true,
+    contactId: event.body.contactId
+  }
+
+  console.log('responseBody', responseBody);
+
+  CampaignService.sendResponses(campaignId, responseBody).then((res) => {
+    console.log('CampaignResponse - res', res);
+    callback(null, res);
+  }).catch((error) => {
+    console.log('CampaignResponse - error', error);
+    callback(error, null);
+  });
+
+  // QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignResponse', campaignId, responseBody, "").then((res) => {
+  //   callback(null, res);
+  // }).catch((error) => {
+  //   callback(error, null);
+  // });
 
 }
