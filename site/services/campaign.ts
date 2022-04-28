@@ -594,6 +594,10 @@ export default class CampaignService {
 
       let message = `Galilaio Lead Alert! ${contactName} from Campaign ${campaignName} has replied. Click here to engage`;
 
+      if (message.length > 140) {
+        message = message.substring(0, 140);
+      }
+
       // create short link
       const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
       axios.post(`${notificationApiUrl}/shortlink`, {
