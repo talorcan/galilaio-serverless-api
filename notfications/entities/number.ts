@@ -46,7 +46,11 @@ export interface YtelNumber {
   hangupCallbackUrl: string;
   hangupCallbackMethod: string;
   attributes: string[];
-  numberType: number
+  numberType: number;
+  reputationDate: number;
+  reputationLevel: string;
+  reputationResults: any;
+  ftcComplaintCount: number;
 }
 
 export interface Number {

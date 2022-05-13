@@ -181,6 +181,8 @@ export const hookIncomingMessage = (event, context, callback) => {
 
     MessageService.getMessageGroupsByPhone(replyBody.From, replyBody.To).then((messageGroups) => {
 
+      console.log('hookIncomingMessage - messageGroups', messageGroups);
+
       async.map(messageGroups, (groupRes, cb) => {
 
         // add message to group

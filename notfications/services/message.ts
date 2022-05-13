@@ -142,17 +142,20 @@ export default class MessageService {
 
     return new Promise((resolve, reject) => {
 
-      const paramsImages = {
+      const parmasGroups = {
         TableName: tableMessageGroup,
         IndexName: 'ToPhoneNumber-index',
         ExpressionAttributeValues: { ":p": { S: toPhoneNumber } },
         KeyConditionExpression: "ToPhoneNumber = :p"
       };
-      dynamoDB.query(paramsImages, (error: any, res: any) => {
+      dynamoDB.query(parmasGroups, (error: any, res: any) => {
         const cleaned = [];
         res.Items.forEach(item => {
           cleaned.push(MessageService.getMessageGroupEntity(item))
         });
+
+        console.log('all groupd', cleaned);
+
         // might be muiltple message groups
         // filter them down
         // if there are dups, we will have to update both

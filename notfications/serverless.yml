@@ -1,17 +1,32 @@
 
 service: galilaioNotifications
+useDotenv: true
 
 provider:
   name: aws
   runtime: nodejs12.x
   profile: micazza
   region: ${env:M_AWS_REGION}
-  stage: ${env:STAGE}
+  stage: dev
+  environment:
+    STAGE: ${env:STAGE}
+    ENVIRONMENT: ${env:ENVIRONMENT}
+    EXTERNAL_URL: ${env:EXTERNAL_URL}
+    M_AWS_REGION: ${env:M_AWS_REGION}
+    M_AWS_KEY: ${env:M_AWS_KEY}
+    M_AWS_SECRET: ${env:M_AWS_SECRET}
+    M_CLOUDFRONT: ${env:M_CLOUDFRONT}
+    M_SQS_URL: ${env:M_SQS_URL}
+    YTEL_USERNAME: ${env:YTEL_USERNAME}
+    YTEL_PASSWORD: ${env:YTEL_PASSWORD}
+    YTEL_API_USERNAME: ${env:YTEL_API_USERNAME}
+    YTEL_API_PASSWORD: ${env:YTEL_API_PASSWORD}
+    YTEL_API: ${env:YTEL_API}
+    REBRANDLY_KEY: ${env:REBRANDLY_KEY}
 
 plugins:
   - serverless-webpack
   - serverless-offline
-  - serverless-dotenv-plugin
   - serverless-plugin-split-stacks
 
 custom:
@@ -23,23 +38,6 @@ custom:
   serverless-offline:
     lambdaPort: 5003
     httpPort: 4003
-  dotenv:
-    path: .env
-    include:
-      - STAGE
-      - ENVIRONMENT
-      - EXTERNAL_URL
-      - M_AWS_REGION
-      - M_AWS_KEY
-      - M_AWS_SECRET
-      - M_CLOUDFRONT
-      - M_SQS_URL
-      - YTEL_USERNAME
-      - YTEL_PASSWORD
-      - YTEL_API_USERNAME
-      - YTEL_API_PASSWORD
-      - YTEL_API
-      - REBRANDLY_KEY
 
 functions:
   auth:

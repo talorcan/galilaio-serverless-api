@@ -55,10 +55,32 @@ export const getRandomNumber = (event, context, callback) => {
                 }
                 return callback('Failed getting numbers', null);
             }
-    
+
+            /*
+            // uncomment if you want to force a number set
+            const filteredNumbers = [];
+            const goodNumbers = ['+18662420391', '+18662725408', '+18772038627', '+18772539299', '+18774893554'];
+            availableNumbers.forEach((serverNumber) => {
+                if (goodNumbers.indexOf(serverNumber.phoneNumber) !== -1) {
+                    filteredNumbers.push(serverNumber);
+                }
+            });
+            */
+
             const availableNumbers = res.data.payload;
-    
-            const randomNumber: YtelNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+
+            let randomNumber: YtelNumber | null = null;
+            for (let i = 0; i < availableNumbers.length; i++) {
+                randomNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+                if ((randomNumber.reputationLevel === 'Neutral' || randomNumber.reputationLevel === '') && randomNumber.ftcComplaintCount === 0) {
+                    break;
+                }
+            }
+
+            if (randomNumber === null) {
+                return callback('No healthy numbers found', null);
+            }
+
             const number: Number = {
                 dateCreated: randomNumber.purchaseDate,
                 dateofRenewal: randomNumber.renewalDate,
@@ -90,7 +112,7 @@ export const getResponseNumber = (event, context, callback) => {
                 }
                 return callback('Failed getting numbers', null);
             }
-    
+
             const availableNumbers = res.data.payload;
             const firstNumber: YtelNumber = availableNumbers[0];
             // const randomNumber: YtelNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
@@ -110,7 +132,7 @@ export const getResponseNumber = (event, context, callback) => {
         });
 
     });
-    
+
 }
 
 export const createNumber = (event, context, callback) => {
