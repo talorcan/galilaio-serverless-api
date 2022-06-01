@@ -79,6 +79,7 @@ export interface CampaignContact {
   sentDate?: string;
   newMessage?: boolean;
   favoriteId?: string;
+  shortLink?: string;
   createdDate: number;
 }
 

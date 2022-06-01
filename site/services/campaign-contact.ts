@@ -45,6 +45,7 @@ export default class CampaignContactService {
       sentDate: CampaignContactService.getString(db.SentDate),
       newMessage: CampaignContactService.getBool(db.NewMessage),
       favoriteId: CampaignContactService.getString(db.FavoriteId),
+      shortLink: CampaignContactService.getString(db.ShortLink),
       createdDate: CampaignContactService.getNumber(db.CreatedDate)
     }
   }
@@ -96,6 +97,49 @@ export default class CampaignContactService {
         }
       });
 
+    });
+
+  }
+
+  static generateCampaignContactShortLink = (campaignContact: CampaignContact) => {
+
+    return new Promise((resolve, reject) => {
+
+      const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
+
+      axios.post(`${notificationApiUrl}/shortlink`, {
+        domain: 'dev.galilaio.com',
+        redirect: `https://dev.galilaio.com/campaign/${campaignContact.campaignId}/contact/${campaignContact.id}`,
+        title: campaignContact.campaignName,
+        typeId: campaignContact.campaignId,
+        type: 'redirect',
+        contactId: campaignContact.id
+      }).then((res) => {
+
+        const paramsUpdateContact = {
+          TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+          Key: {
+            "Id": { S: campaignContact.id }
+          },
+          UpdateExpression: "set ShortLink = :sl",
+          ExpressionAttributeValues: {
+            ":sl": { S: res.data.shortLink ? res.data.shortLink : 'null' },
+          },
+          ReturnValues: "UPDATED_NEW"
+        }
+
+        dynamoDB.updateItem(paramsUpdateContact, (error, res) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(res);
+          }
+        });
+
+      }).catch((error) => {
+        reject(error);
+      });
+      
     });
 
   }
@@ -256,6 +300,17 @@ export default class CampaignContactService {
 
       const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
 
+      // check if already sent
+      const campaignContactRes = await CampaignContactService.getCampaignContactById(campaignContact.id);
+
+      if (campaignContactRes.status === 'sent') {
+        return {
+          error: "message already sent",
+          messageReceipt: null
+        }
+      }
+
+
       // get campaign
       campaign = await CampaignService.getCampaignById(campaignId);
 
@@ -364,7 +419,7 @@ export default class CampaignContactService {
         message = message.replace('%contact_first_name%', contact.firstName);
         message = message.replace('%first_name%', contact.firstName);
       }
-      
+
       if (contact && contact.address) {
         message = message.replace('%street_address%', contact.address);
         message = message.replace('%inquiry_address%', contact.address);
