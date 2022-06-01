@@ -110,3 +110,19 @@ New import
         "url": "https://dev.homewize.io/auth/login"
     }
 }
+
+
+9afc4feb-5741-415d-bc1b-76dedc22d004	Luisa Cifuentes	casabysandra@outlook.com	5109270815	user	05-04-2022 14:05
+
+From
+sent: cb974cf0-d5ff-11ec-aeb3-7579f86eb32b
++18772539299
+
+Campaign Id
+6c3f3060-d5ff-11ec-943d-e7de9b8f6acb
+
+Message group
+cc57ddd0-d5ff-11ec-b98b-a36430e2243c
+
+Contact Id
+6e678ea0-d5ff-11ec-b6b2-294e36a2ea19

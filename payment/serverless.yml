@@ -79,4 +79,3 @@ functions:
           method: GET
           cors: true
           integration: lambda
-    

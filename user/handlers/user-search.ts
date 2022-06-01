@@ -21,7 +21,12 @@ export const userStream = async (event, context) => {
 
         const id = record.dynamodb.Keys.UserId.S;
         if (record.eventName == 'REMOVE') {
-            await axios.delete(url + id);
+            await axios.delete(url + id, {
+                auth: {
+                    username: process.env.ES_USERNAME,
+                    password: process.env.ES_PASSWORD
+                }
+            });
             return 'Item removed'
         } else {
 

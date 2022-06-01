@@ -86,64 +86,64 @@ functions:
           method: GET
           cors: true
           integration: lambda
-  propertyCalculateTest:
-    handler: handler.propertyCalculateTest
-    events:
-      - http:
-          path: property/calculate/test
-          method: GET
-          cors: true
-          integration: lambda
+  # propertyCalculateTest:
+  #   handler: handler.propertyCalculateTest
+  #   events:
+  #     - http:
+  #         path: property/calculate/test
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
   # zillow
-  searchProperty:
-    handler: handler.searchProperty
-    events:
-      - http:
-          path: integrations/property
-          method: GET
-          cors: true
-          integration: lambda
-  getProperty:
-    handler: handler.getProperty
-    events:
-      - http:
-          path: integrations/property/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  getPropertyEstimates:
-    handler: handler.getPropertyEstimates
-    events:
-      - http:
-          path: integrations/property/{id}/estimate
-          method: GET
-          cors: true
-          integration: lambda
+  # searchProperty:
+  #   handler: handler.searchProperty
+  #   events:
+  #     - http:
+  #         path: integrations/property
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
+  # getProperty:
+  #   handler: handler.getProperty
+  #   events:
+  #     - http:
+  #         path: integrations/property/{id}
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
+  # getPropertyEstimates:
+  #   handler: handler.getPropertyEstimates
+  #   events:
+  #     - http:
+  #         path: integrations/property/{id}/estimate
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
   # titletoolbox
-  toolboxSearchAddress:
-    handler: handler.toolboxSearchAddress
-    events:
-      - http:
-          path: integrations/toolbox/property/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  toolboxAddressDetail:
-    handler: handler.toolboxAddressDetail
-    events:
-      - http:
-          path: integrations/toolbox/property/detail/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  toolboxAddressStats:
-    handler: handler.toolboxAddressStats
-    events:
-      - http:
-          path: integrations/toolbox/property/stats/{id}
-          method: GET
-          cors: true
-          integration: lambda
+  # toolboxSearchAddress:
+  #   handler: handler.toolboxSearchAddress
+  #   events:
+  #     - http:
+  #         path: integrations/toolbox/property/{id}
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
+  # toolboxAddressDetail:
+  #   handler: handler.toolboxAddressDetail
+  #   events:
+  #     - http:
+  #         path: integrations/toolbox/property/detail/{id}
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
+  # toolboxAddressStats:
+  #   handler: handler.toolboxAddressStats
+  #   events:
+  #     - http:
+  #         path: integrations/toolbox/property/stats/{id}
+  #         method: GET
+  #         cors: true
+  #         integration: lambda
   # google
   autocompleteAddress:
     handler: handler.autocompleteAddress
