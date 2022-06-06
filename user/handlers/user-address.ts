@@ -27,13 +27,14 @@ export const getUserAddresses = (event, context, callback) => {
         callback('ID Required');
     }
 
-    const paramsImages = {
+    const paramsAddresses = {
         TableName: tableUserAddresses,
         IndexName: 'UserId-index',
         ExpressionAttributeValues: { ":u": { S: id } },
         KeyConditionExpression: "UserId = :u"
     };
-    dynamoDB.query(paramsImages, (error: any, res: any) => {
+
+    dynamoDB.query(paramsAddresses, (error: any, res: any) => {
 
         if (error) {
             callback(error, null);
@@ -45,10 +46,7 @@ export const getUserAddresses = (event, context, callback) => {
                 userAddresses.push(UserService.getUesAddressesEntity(userAddressDB));
             });
 
-
             if (getType === 'all') {
-
-
 
                 // get addresses
                 async.map(userAddresses, (userAddress: UserAddress, cb) => {

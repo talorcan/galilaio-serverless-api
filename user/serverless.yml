@@ -1,35 +1,33 @@
 service: galilaioUser
+useDotenv: true
 
 provider:
   name: aws
   runtime: nodejs12.x
   profile: micazza
   region: ${env:M_AWS_REGION}
-  stage: ${env:STAGE}
+  stage: dev
+  environment:
+    STAGE: ${env:STAGE}
+    M_AWS_REGION: ${env:M_AWS_REGION}
+    M_AWS_KEY: ${env:M_AWS_KEY}
+    M_AWS_SECRET: ${env:M_AWS_SECRET}
+    M_CLOUDFRONT: ${env:M_CLOUDFRONT}
+    M_USER_POOL_ID: ${env:M_USER_POOL_ID}
+    M_USER_POOL_CLIENT_ID: ${env:M_USER_POOL_CLIENT_ID}
+    ELASTIC_SEARCH_URL: ${env:ELASTIC_SEARCH_URL}
+    ES_USERNAME: ${env:ES_USERNAME}
+    ES_PASSWORD : ${env:ES_PASSWORD}
 
 plugins:
   - serverless-webpack
   - serverless-offline
-  - serverless-dotenv-plugin
 
 custom:
   webpackIncludeModules: true
   serverless-offline:
-    lambdaPort: 5002
-    httpPort: 4002
-  dotenv:
-    path: .env
-    include:
-      - STAGE
-      - M_AWS_REGION
-      - M_AWS_KEY
-      - M_AWS_SECRET
-      - M_CLOUDFRONT
-      - M_USER_POOL_ID
-      - M_USER_POOL_CLIENT_ID
-      - ELASTIC_SEARCH_URL
-      - ES_USERNAME
-      - ES_PASSWORD
+    lambdaPort: 5006
+    httpPort: 4006
 
 functions:
   auth:
