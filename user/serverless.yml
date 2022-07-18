@@ -47,6 +47,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  userPasswordReset:
+    handler: handler.userPasswordReset
+    events:
+      - http:
+          path: user/cognito/reset
+          method: POST
+          cors: true
+          integration: lambda
   # user
   getUsers:
     handler: handler.getUsers

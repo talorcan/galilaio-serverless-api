@@ -18,6 +18,12 @@ const dynamoDB = new AWS.DynamoDB({
   secretAccessKey: process.env.M_AWS_SECRET
 });
 
+const cognito = new AWS.CognitoIdentityServiceProvider({
+  region: process.env.M_AWS_REGION,
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
+
 const table = 'GalilaioUser';
 
 export const preSignup = (event, context, callback) => {
@@ -47,12 +53,6 @@ export const fixUserConfirm = (event, context, callback) => {
     callback('username required', null);
   }
 
-  const cognito = new AWS.CognitoIdentityServiceProvider({
-    region: process.env.M_AWS_REGION,
-    accessKeyId: process.env.M_AWS_KEY,
-    secretAccessKey: process.env.M_AWS_SECRET
-  });
-
   const params = {
     UserAttributes: [ /* required */
       {
@@ -64,6 +64,33 @@ export const fixUserConfirm = (event, context, callback) => {
     Username: data.username
   };
   cognito.adminUpdateUserAttributes(params, (err, data) => {
+    if (err) {
+      console.log(err, err.stack);
+      callback(err, null);
+    } else {
+      console.log(data);
+      callback(null, data);
+    }
+
+  });
+
+}
+
+export const userPasswordReset = (event, context, callback) => {
+
+  const data = event.body;
+
+  if (!data.username) {
+    callback('username required', null);
+  }
+
+  const params = {
+    Password: 'Password1,',
+    UserPoolId: process.env.M_USER_POOL_ID, /* required */
+    Username: data.username,
+    Permanent: true
+  };
+  cognito.adminSetUserPassword(params, (err, data) => {
     if (err) {
       console.log(err, err.stack);
       callback(err, null);
