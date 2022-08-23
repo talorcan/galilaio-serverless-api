@@ -56,19 +56,19 @@ export const getRandomNumber = (event, context, callback) => {
                 return callback('Failed getting numbers', null);
             }
 
-            /*
+            let availableNumbers = res.data.payload;
+            
             // uncomment if you want to force a number set
             const filteredNumbers = [];
-            const goodNumbers = ['+18662420391', '+18662725408', '+18772038627', '+18772539299', '+18774893554'];
+            const goodNumbers = ['+18778175619', '+18778123288', '+18778096877', '+18667372904', '+18667365490'];
             availableNumbers.forEach((serverNumber) => {
                 if (goodNumbers.indexOf(serverNumber.phoneNumber) !== -1) {
                     filteredNumbers.push(serverNumber);
                 }
             });
-            */
-
-            const availableNumbers = res.data.payload;
-
+            availableNumbers = filteredNumbers;
+            
+            // pick a random number from array
             let randomNumber: YtelNumber | null = null;
             for (let i = 0; i < availableNumbers.length; i++) {
                 randomNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];

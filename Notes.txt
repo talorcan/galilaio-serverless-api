@@ -126,3 +126,15 @@ cc57ddd0-d5ff-11ec-b98b-a36430e2243c
 
 Contact Id
 6e678ea0-d5ff-11ec-b6b2-294e36a2ea19
+
+
+
+Campaigns
+0: {id: "b81d3e40-0d37-11ed-a1b7-b9fc58303b08", name: "Doug/Ryan- 6310 Emerald Dr.", type: "realEstate",…}
+1: {id: "e10b0690-02d1-11ed-abd9-415400327e94", name: "Jonathon Escobar- 7464 Rollingwood",…}
+2: {id: "59a23b20-09dd-11ed-9955-bf264b587266", name: "Diana Martinez- 9428 Blue Mountain",…}
+
+Search
+: {match: {campaignId: {query: "b81d3e40-0d37-11ed-a1b7-b9fc58303b08", operator: "or"}}}
+2: {match: {campaignId: {query: "59a23b20-09dd-11ed-9955-bf264b587266", operator: "or"}}}
+3: {match: {campaignId: {query: "e10b0690-02d1-11ed-abd9-415400327e94", operator: "or"}}}

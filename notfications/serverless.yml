@@ -320,3 +320,12 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  # notifications
+  sendNotification:
+    handler: handler.sendNotification
+    events:
+      - http:
+          path: notificaton
+          method: POST
+          cors: true
+          integration: lambda

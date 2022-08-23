@@ -225,6 +225,11 @@ export default class MessageService {
     // or swear words
     //
     let message = replyMessage.toLowerCase();
+
+    if (message === 'unstop') {
+      return MessageGroupStatus.active;
+    }
+
     if (message.indexOf('stop') !== -1 || message.indexOf('no') !== -1 || message.indexOf('fuck you') !== -1 || message.indexOf('fuck off') !== -1) {
       return MessageGroupStatus.stop;
     }
