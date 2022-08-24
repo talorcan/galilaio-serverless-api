@@ -113,16 +113,37 @@ export const getResponseNumber = (event, context, callback) => {
                 return callback('Failed getting numbers', null);
             }
 
-            const availableNumbers = res.data.payload;
-            const firstNumber: YtelNumber = availableNumbers[0];
-            // const randomNumber: YtelNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+            let availableNumbers = res.data.payload;
+
+            // uncomment if you want to force a number set
+            const filteredNumbers = [];
+            const goodNumbers = ['+18336233113', '+18333447948', '+18336872651', '+18336872652', '+18336449182', '+18336565507'];
+            availableNumbers.forEach((serverNumber) => {
+                if (goodNumbers.indexOf(serverNumber.phoneNumber) !== -1) {
+                    filteredNumbers.push(serverNumber);
+                }
+            });
+            availableNumbers = filteredNumbers;
+
+            let randomNumber: YtelNumber | null = null;
+            for (let i = 0; i < availableNumbers.length; i++) {
+                randomNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+                if ((randomNumber.reputationLevel === 'Neutral' || randomNumber.reputationLevel === '') && randomNumber.ftcComplaintCount === 0) {
+                    break;
+                }
+            }
+
+            if (randomNumber === null) {
+                return callback('No healthy numbers found', null);
+            }
+            
             const number: Number = {
-                dateCreated: firstNumber.purchaseDate,
-                dateofRenewal: firstNumber.renewalDate,
-                accountSid: firstNumber.accountSid,
-                phoneNumber: firstNumber.phoneNumber,
-                phoneSid: firstNumber.phoneSid,
-                region: firstNumber.region
+                dateCreated: randomNumber.purchaseDate,
+                dateofRenewal: randomNumber.renewalDate,
+                accountSid: randomNumber.accountSid,
+                phoneNumber: randomNumber.phoneNumber,
+                phoneSid: randomNumber.phoneSid,
+                region: randomNumber.region
             }
 
             callback(null, number);
