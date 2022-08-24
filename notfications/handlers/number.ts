@@ -59,14 +59,14 @@ export const getRandomNumber = (event, context, callback) => {
             let availableNumbers = res.data.payload;
             
             // uncomment if you want to force a number set
-            const filteredNumbers = [];
-            const goodNumbers = ['+18778175619', '+18778123288', '+18778096877', '+18667372904', '+18667365490'];
-            availableNumbers.forEach((serverNumber) => {
-                if (goodNumbers.indexOf(serverNumber.phoneNumber) !== -1) {
-                    filteredNumbers.push(serverNumber);
-                }
-            });
-            availableNumbers = filteredNumbers;
+            // const filteredNumbers = [];
+            // const goodNumbers = ['+18778175619', '+18778123288', '+18778096877', '+18667372904', '+18667365490'];
+            // availableNumbers.forEach((serverNumber) => {
+            //     if (goodNumbers.indexOf(serverNumber.phoneNumber) !== -1) {
+            //         filteredNumbers.push(serverNumber);
+            //     }
+            // });
+            // availableNumbers = filteredNumbers;
             
             // pick a random number from array
             let randomNumber: YtelNumber | null = null;
