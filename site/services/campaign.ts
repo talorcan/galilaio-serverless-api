@@ -556,7 +556,7 @@ export default class CampaignService {
       const userPhone: string = UtilsService.cleanPhoneNumber(messageBody.userPhone);
 
       // get from phone number
-      const randomRes = await axios.get(`${notificationApiUrl}/number/random`);
+      const randomRes = await axios.get(`${notificationApiUrl}/number/response`);
       const fromNumber = randomRes.data.phoneNumber;
 
       // build message
