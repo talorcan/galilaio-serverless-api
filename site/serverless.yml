@@ -479,6 +479,39 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
+  # campaign notes
+  getCampaignContactNotesByContactId:
+    handler: handler.getCampaignContactNotesByUserId
+    events:
+      - http:
+          path: campaign/contacts/notes/contact/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getCampaignContactNotesByCampaignIdContactId:
+    handler: handler.getCampaignContactNotesByCampaignIdContactId
+    events:
+      - http:
+          path: campaign/contacts/notes/campaign/{campaignId}/contact/{contactId}
+          method: GET
+          cors: true
+          integration: lambda
+  createCampaignContactNote:
+    handler: handler.createCampaignContactNote
+    events:
+      - http:
+          path: campaign/contact/note
+          method: POST
+          cors: true
+          integration: lambda
+  deleteCampaignContactNote:
+    handler: handler.deleteCampaignContactNote
+    events:
+      - http:
+          path: campaign/contact/note/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
   # lead
   getLeads:
     handler: handler.getLeads

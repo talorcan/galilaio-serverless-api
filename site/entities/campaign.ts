@@ -80,6 +80,7 @@ export interface CampaignContact {
   newMessage?: boolean;
   favoriteId?: string;
   shortLink?: string;
+  updatedDate: number;
   createdDate: number;
 }
 
@@ -137,6 +138,22 @@ export interface CampignContactFavorite {
   contactEmail: string;
   contactPhone: string;
   newMessage?: boolean;
+  updatedDate: number;
+  createdDate: number;
+}
+
+export interface CampignContactNote {
+  id: string;
+  userId: string;
+  userName: string;
+  campaignId: string;
+  campaignName: string;
+  contactId: string;
+  contactFirstName: string;
+  contactLastName: string;
+  contactEmail: string;
+  contactPhone: string;
+  note: string;
   updatedDate: number;
   createdDate: number;
 }

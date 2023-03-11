@@ -3,7 +3,7 @@ import * as AWS from 'aws-sdk';
 import axios from 'axios';
 import * as moment from 'moment';
 // entities
-import { Campaign, CampaignContact, MessageTemplate, CampignContactFavorite } from '../entities/campaign';
+import { Campaign, CampaignContact, MessageTemplate, CampignContactFavorite, CampignContactNote } from '../entities/campaign';
 // services
 import UtilsService, { SQSNames, DBNames } from './utils';
 import CampaignService from './campaign';
@@ -46,6 +46,7 @@ export default class CampaignContactService {
       newMessage: CampaignContactService.getBool(db.NewMessage),
       favoriteId: CampaignContactService.getString(db.FavoriteId),
       shortLink: CampaignContactService.getString(db.ShortLink),
+      updatedDate: CampaignContactService.getNumber(db.UpdatedDate),
       createdDate: CampaignContactService.getNumber(db.CreatedDate)
     }
   }
@@ -67,6 +68,24 @@ export default class CampaignContactService {
     }
   }
 
+  static getCampaignContactNoteEntity = (db: any): CampignContactNote => {
+    return {
+      id: CampaignContactService.getString(db.Id),
+      userId: CampaignContactService.getString(db.UserId),
+      userName: CampaignContactService.getString(db.UserName),
+      campaignId: CampaignContactService.getString(db.CampaignId),
+      campaignName: CampaignContactService.getString(db.CampaignName),
+      contactId: CampaignContactService.getString(db.ContactId),
+      contactFirstName: CampaignContactService.getString(db.ContactFirstName),
+      contactLastName: CampaignContactService.getString(db.ContactLastName),
+      contactEmail: CampaignContactService.getString(db.ContactEmail),
+      contactPhone: CampaignContactService.getString(db.ContactPhone),
+      note: CampaignContactService.getString(db.Note),
+      updatedDate: CampaignContactService.getNumber(db.UpdatedDate),
+      createdDate: CampaignContactService.getNumber(db.CreatedDate)
+    }
+  }
+
   static updateCampaignContactStatus = (campaignContactId: string, status: string) => {
 
     return new Promise((resolve, reject) => {
@@ -77,14 +96,15 @@ export default class CampaignContactService {
         Key: {
           "Id": { S: campaignContactId }
         },
-        UpdateExpression: "set #Status = :s, SentDate = :sd, NewMessage = :nm",
+        UpdateExpression: "set #Status = :s, SentDate = :sd, NewMessage = :nm, UpdatedDate = :ud",
         ExpressionAttributeNames: {
           "#Status": "Status"
         },
         ExpressionAttributeValues: {
           ":s": { S: status },
           ":sd": { S: sentDate },
-          ":nm": { BOOL: (status === 'active' ? true : false) }
+          ":nm": { BOOL: (status === 'active' ? true : false) },
+          ':ud': { N: new Date().getTime().toString() }
         },
         ReturnValues: "UPDATED_NEW"
       }

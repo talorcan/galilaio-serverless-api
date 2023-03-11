@@ -20,6 +20,7 @@ export enum DBNames {
   GalilaioTeamUser = "GalilaioTeamUser",
   GalilaioStat = "GalilaioStat",
   GalilaioContactFavorite = "GalilaioCampaignContactFavorite",
+  GalilaioCampaignContactNote = "GalilaioCampaignContactNote",
   GalilaioLog = "GalilaioLog",
   GalilaioUser = "GalilaioUser",
   GalilaioReport = "GalilaioReport",

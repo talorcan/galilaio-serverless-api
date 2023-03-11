@@ -592,7 +592,7 @@ export default class CampaignService {
 
     return new Promise((resolve, reject) => {
 
-      let message = `Galilaio Lead Alert! ${contactName} from Campaign ${campaignName} has replied. Click here to engage`;
+      let message = `Galilaio Lead Alert! - ${contactName} has replied or clicked through your campaign. Click here to engage.`;
 
       if (message.length > 140) {
         message = message.substring(0, 140);

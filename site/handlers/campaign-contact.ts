@@ -208,13 +208,15 @@ export const updateCampaignContact = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set #Status = :s, FavoriteId = :fi",
+    UpdateExpression: "set #Status = :s, FavoriteId = :fi, UpdatedDate = :ud",
     ExpressionAttributeNames: {
       "#Status": "Status"
     },
     ExpressionAttributeValues: {
       ":s": { S: data.status },
-      ":fi": { S: (data.favoriteId ? data.favoriteId : 'null') }
+      ":fi": { S: (data.favoriteId ? data.favoriteId : 'null') },
+      ":d": { S: (data.disposition ? data.disposition : 'null') },
+      ":ud": { N: new Date().getTime().toString() },
     },
     ReturnValues: "UPDATED_NEW"
   }
