@@ -55,6 +55,8 @@ export default class TokenService {
 
                     const resBody: any = JSON.parse(res.Item.Body.S);
 
+                    console.log("resBody", resBody);
+
                     // found item
                     // check timestamp
                     // token is only good for 24 hours

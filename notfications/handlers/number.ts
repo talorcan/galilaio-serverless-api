@@ -45,6 +45,15 @@ export const getAvailableNumbers = (event, context, callback) => {
 
 export const getRandomNumber = (event, context, callback) => {
 
+    callback(null, {
+        "dateCreated": 1661891910515,
+        "dateofRenewal": 1669927110515,
+        "accountSid": "e03413b5-dd85-4393-b9b0-794e1066bcf3",
+        "phoneNumber": "+18332119883",
+        "phoneSid": "b5517c30-28a3-11ed-8bfc-49ef017d41e3"
+    });
+
+    /*
     TokenService.getMessageToken().then((tokenRes) => {
 
         axios.get(`${process.env.YTEL_API}/number/`, TokenService.getMessageHeaders(tokenRes)).then((res) => {
@@ -57,7 +66,7 @@ export const getRandomNumber = (event, context, callback) => {
             }
 
             let availableNumbers = res.data.payload;
-            
+
             // uncomment if you want to force a number set
             // const filteredNumbers = [];
             // const goodNumbers = ['+18778175619', '+18778123288', '+18778096877', '+18667372904', '+18667365490'];
@@ -67,8 +76,17 @@ export const getRandomNumber = (event, context, callback) => {
             //     }
             // });
             // availableNumbers = filteredNumbers;
-            
-            // pick a random number from array
+
+            // filter out lead numbers
+            const filteredNumbers = [];
+            const excludeNumbers = ['+18668997114', '+18668997109', '+18668989512', '+18668989510', '+18668989170', '+18668989039'];
+            availableNumbers.forEach((serverNumber) => {
+                if (excludeNumbers.indexOf(serverNumber.phoneNumber) === -1) {
+                    filteredNumbers.push(serverNumber);
+                }
+            });
+            availableNumbers = filteredNumbers;
+
             let randomNumber: YtelNumber | null = null;
             for (let i = 0; i < availableNumbers.length; i++) {
                 randomNumber = availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
@@ -85,7 +103,8 @@ export const getRandomNumber = (event, context, callback) => {
                 dateCreated: randomNumber.purchaseDate,
                 dateofRenewal: randomNumber.renewalDate,
                 accountSid: randomNumber.accountSid,
-                phoneNumber: randomNumber.phoneNumber,
+                // phoneNumber: randomNumber.phoneNumber,
+                phoneNumber: '+18332119883',
                 phoneSid: randomNumber.phoneSid,
                 region: randomNumber.region
             }
@@ -97,11 +116,18 @@ export const getRandomNumber = (event, context, callback) => {
         });
 
     });
-
+    */
 }
 
 export const getResponseNumber = (event, context, callback) => {
-
+    callback(null, {
+        "dateCreated": 1661891910515,
+        "dateofRenewal": 1669927110515,
+        "accountSid": "e03413b5-dd85-4393-b9b0-794e1066bcf3",
+        "phoneNumber": "+18332119883",
+        "phoneSid": "b5517c30-28a3-11ed-8bfc-49ef017d41e3"
+    });
+    /*
     TokenService.getMessageToken().then((tokenRes) => {
 
         axios.get(`${process.env.YTEL_API}/number/`, TokenService.getMessageHeaders(tokenRes)).then((res) => {
@@ -115,9 +141,13 @@ export const getResponseNumber = (event, context, callback) => {
 
             let availableNumbers = res.data.payload;
 
+
+
             // uncomment if you want to force a number set
             const filteredNumbers = [];
-            const goodNumbers = ['+18336233113', '+18333447948', '+18336872651', '+18336872652', '+18336449182', '+18336565507'];
+            // const goodNumbers = ['+18668407103', '+18668407102', '+18668407099', '+18668407075', '+18668407062', '+18668407061', '+18668383113', '+18668383110'];
+            // const goodNumbers = ['+18336233113', '+18333447948', '+18336872651', '+18336872652', '+18336449182', '+18336565507'];
+            const goodNumbers = ['+18668997114', '+18668997109', '+18668989512', '+18668989510', '+18668989170', '+18668989039'];
             availableNumbers.forEach((serverNumber) => {
                 if (goodNumbers.indexOf(serverNumber.phoneNumber) !== -1) {
                     filteredNumbers.push(serverNumber);
@@ -136,12 +166,13 @@ export const getResponseNumber = (event, context, callback) => {
             if (randomNumber === null) {
                 return callback('No healthy numbers found', null);
             }
-            
+
             const number: Number = {
                 dateCreated: randomNumber.purchaseDate,
                 dateofRenewal: randomNumber.renewalDate,
                 accountSid: randomNumber.accountSid,
                 phoneNumber: randomNumber.phoneNumber,
+                // phoneNumber: '+18332119883',
                 phoneSid: randomNumber.phoneSid,
                 region: randomNumber.region
             }
@@ -153,7 +184,7 @@ export const getResponseNumber = (event, context, callback) => {
         });
 
     });
-
+    */
 }
 
 export const createNumber = (event, context, callback) => {

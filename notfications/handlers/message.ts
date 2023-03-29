@@ -47,6 +47,8 @@ export const sendMessage = (event, context, callback) => {
 
   TokenService.getMessageToken().then((tokenRes) => {
 
+    console.log('getMessageToken - tokenRes', tokenRes);
+
     const messageData = {
       from: data.fromPhoneNumber,
       to: data.toPhoneNumber,
@@ -55,7 +57,7 @@ export const sendMessage = (event, context, callback) => {
 
     axios.post(`${process.env.YTEL_API}/sms/`, messageData, TokenService.getMessageHeaders(tokenRes)).then((res) => {
 
-      console.log('res', res.data);
+      console.log('getMessageToken - res', res.data);
 
       if (!res.data.status) {
         if (res.data.error.length) {
@@ -199,7 +201,7 @@ export const hookIncomingMessage = (event, context, callback) => {
           console.log('hookIncomingMessage - newStatus', newStatus);
           const campaignStat = MessageService.getCampaignStatFromMessageResponse(newStatus);
           console.log('hookIncomingMessage - campaignStat', campaignStat);
-          const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus);
+          const campaignContactStatus = MessageService.getCampaignContactStatusFromMessageResponse(newStatus, groupRes.campaignId);
           console.log('hookIncomingMessage - campaignContactStatus', campaignContactStatus);
           const responseBody = MessageService.getResponseBody(groupRes.campaignId, groupRes.contactId, replyBody.Text);
           console.log('hookIncomingMessage - responseBody', responseBody);

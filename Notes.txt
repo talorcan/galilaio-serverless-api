@@ -138,3 +138,9 @@ Search
 : {match: {campaignId: {query: "b81d3e40-0d37-11ed-a1b7-b9fc58303b08", operator: "or"}}}
 2: {match: {campaignId: {query: "59a23b20-09dd-11ed-9955-bf264b587266", operator: "or"}}}
 3: {match: {campaignId: {query: "e10b0690-02d1-11ed-abd9-415400327e94", operator: "or"}}}
+
+
+leads
+- get all leads across campaigns
+- get by team id
+- fields

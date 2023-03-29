@@ -260,14 +260,14 @@ export default class MessageService {
     return { name: 'totalClicks', value: 1 };
   }
 
-  static getCampaignContactStatusFromMessageResponse = (status: MessageGroupStatus) => {
+  static getCampaignContactStatusFromMessageResponse = (status: MessageGroupStatus, campaignId: string) => {
     if (status === MessageGroupStatus.stop) {
-      return { status: 'optOut' };
+      return { status: 'optOut', campaignId };
     }
     if (status === MessageGroupStatus.clicked) {
-      return { status: 'clickThrough' };
+      return { status: 'clickThrough', campaignId };
     }
-    return { status: 'active' };
+    return { status: 'active', campaignId };
   }
 
   static createMessage = (data: MessageBody): Promise<CreateUpdateRes> => {

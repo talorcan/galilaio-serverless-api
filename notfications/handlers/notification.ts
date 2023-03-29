@@ -29,6 +29,12 @@ export const sendNotification = (event, context, callback) => {
     prospect
     */
 
+    /*
+    - find campaign
+    - update status and disposition
+    - send notification, if needed
+    */
+
     callback(null, {
         status: 'success'
     });
