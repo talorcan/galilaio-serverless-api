@@ -96,32 +96,36 @@ export const userQuery = async (event, context) => {
 */
 export const userQueryPost = async (event, context) => {
 
-    const data = event.body;
-    const url = `${process.env.ELASTIC_SEARCH_URL}/users/user/_search`;
+    try {
+        const data = event.body;
+        const url = `${process.env.ELASTIC_SEARCH_URL}/users/user/_search`;
 
-    console.log('url', url);
+        console.log('url', url);
 
-    if (!data) {
-        return { error: 'Search body required' };
-    }
-    
-    const parsed = [];
-    const searchRes = await axios.post(url, data, {
-        auth: {
-            username: process.env.ES_USERNAME,
-            password: process.env.ES_PASSWORD
+        if (!data) {
+            return { error: 'Search body required' };
         }
-    });
 
-    const hits = searchRes.data.hits;
-    hits.hits.forEach((hit) => {
-        parsed.push(UserService.getUserEntityES(hit._source));
-    });
+        const parsed = [];
+        const searchRes = await axios.post(url, data, {
+            auth: {
+                username: process.env.ES_USERNAME,
+                password: process.env.ES_PASSWORD
+            }
+        });
 
-    return {
-        results: parsed,
-        total: hits.total.value
-    };
+        const hits = searchRes.data.hits;
+        hits.hits.forEach((hit) => {
+            parsed.push(UserService.getUserEntityES(hit._source));
+        });
+
+        return {
+            results: parsed,
+            total: hits.total.value
+        };
+    } catch (error) {
+        return error;
+    }
 
 }
 
@@ -161,7 +165,7 @@ export const userStreamImport = (event, context, callback) => {
                     callback(null, res);
                 }
             });
-            
+
         }
     });
 

@@ -6,6 +6,8 @@ import { Lead } from '../entities/lead';
 // services
 import LeadService from '../services/lead';
 import UtilsService, { SQSNames, DBNames } from '../services/utils';
+import QueueService from '../services/queue';
+import CampaignContactService from '../services/campaign-contact';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -15,69 +17,26 @@ const dynamoDB = new AWS.DynamoDB({
 export const getLeads = (event, context, callback) => {
 
   const query = event.query;
-  const type = query.type ? query.type : '';
-  const limit = query.limit ? query.limit : 50;
 
-  if (type) {
-
-    const params = {
-      TableName: UtilsService.getDBName(DBNames.GalilaioLead),
-      IndexName: 'Type-CreatedDate-index',
-      ExpressionAttributeValues: { ":t": { S: type } },
-      KeyConditionExpression: "#Type = :t",
-      ExpressionAttributeNames: {
-        "#Type": "Type"
-      },
-      ScanIndexForward: false,
-      Limit: limit ? limit : 100
-    };
-
-    dynamoDB.query(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-      if (error) {
-        callback(error, null);
-      } else {
-
-        let leads: Lead[] = [];
-        result.Items.forEach((lead) => {
-          leads.push(LeadService.getLeadEntity(lead))
-        })
-
-        callback(null, {
-          results: leads,
-          lastKey: (result.LastEvaluatedKey ? {
-            keyId: result.LastEvaluatedKey.Id.S,
-            keyType: result.LastEvaluatedKey.Type.S
-          } : null)
-        });
-
-      }
-
-    });
-
-
-  } else {
-
-    const params = {
-      TableName: UtilsService.getDBName(DBNames.GalilaioLead)
-    };
-    dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-      if (error) {
-        callback(error, null);
-      } else {
-        let leads: Lead[] = [];
-        result.Items.forEach((lead) => {
-          leads.push(LeadService.getLeadEntity(lead))
-        })
-        callback(null, {
-          results: leads,
-          lastKey: (result.LastEvaluatedKey ? {
-            keyId: result.LastEvaluatedKey.Id.S
-          } : null)
-        });
-      }
-    });
-
-  }
+  const params = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead)
+  };
+  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let leads: Lead[] = [];
+      result.Items.forEach((lead) => {
+        leads.push(LeadService.getLeadEntity(lead))
+      })
+      callback(null, {
+        results: leads,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.Id.S
+        } : null)
+      });
+    }
+  });
 
 }
 
@@ -103,6 +62,60 @@ export const getLeadById = (event, context, callback) => {
 
 }
 
+export const getLeadCounts = (event, context, callback) => {
+  /*
+  const statusParams: AWS.DynamoDB.Types.QueryInput = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+    IndexName: 'CampaignId-Status-index',
+    ExpressionAttributeNames: {
+      "#Status": "Status"
+    },
+    KeyConditionExpression: "#Status = :s and CampaignId = :i",
+    Select: "COUNT"
+  };
+  */
+
+}
+
+export const getLeadsByCampaignId = (event, context, callback) => {
+
+  const id = event.path.id;
+  if (!id) {
+    callback('Lead ID required');
+  }
+
+  const query = event.query;
+  const limit = query.limit ? query.limit : 100;
+
+  const params = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+    IndexName: 'CampaignId-UpdatedDate-index',
+    ExpressionAttributeValues: { ":c": { S: id } },
+    KeyConditionExpression: "CampaignId = :c",
+    ScanIndexForward: false,
+    Limit: limit ? limit : 250
+  };
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let leads: Lead[] = [];
+      result.Items.forEach((c) => {
+        leads.push(LeadService.getLeadEntity(c))
+      })
+      callback(null, {
+        results: leads,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.Id.S,
+          keyUpdateDate: result.LastEvaluatedKey.UpdateDate.N
+        } : null)
+      });
+    }
+  });
+
+}
+
 export const createLead = (event, context, callback) => {
 
   const data = event.body;
@@ -111,33 +124,42 @@ export const createLead = (event, context, callback) => {
     callback('Lead data required', null);
   }
 
-  if (!data.type) {
-    callback('Type required', null);
+  if (!data.campaignId) {
+    callback('Campaign Id required', null);
+  }
+
+  if (!data.campaignName) {
+    callback('Campaign Name required', null);
   }
 
   if (!data.name) {
     callback('Name required', null);
   }
 
-  if (!data.email && !data.phone) {
-    callback('Email or Phone required', null);
+  if (!data.contactId) {
+    callback('Contact ID required', null);
+  }
+
+  if (!data.phone) {
+    callback('Phone required', null);
   }
 
   const newId = uuid();
   const params = {
     TableName: UtilsService.getDBName(DBNames.GalilaioLead),
     Item: {
-      'Id': { S: newId },
-      'Type': { S: data.type },
+      'Id': { S: uuid() },
+      'RefId': { S: data.refId ? data.refId : '' },
+      'CampaignId': { S: data.campaignId },
+      'CampaignName': { S: data.campaignName },
+      'ContactId': { S: data.contactId },
       'Name': { S: data.name },
+      'PhoneNumber': { S: data.phoneNumber },
       'Email': { S: (data.email ? data.email : 'null') },
-      'Phone': { S: (data.phone ? data.phone : 'null') },
-      'Message': { S: (data.message ? data.message : 'null') },
-      'AddressId': { S: (data.addressId ? data.addressId : 'null') },
-      'Address': { S: (data.address ? data.address : 'null') },
-      'EstimatedValue': { N: (data.estimatedValue ? data.estimatedValue.toString() : '0') },
-      'LoanBalance': { N: (data.loanBalance ? data.loanBalance.toString() : '0') },
-      'DreamRate': { N: (data.dreamRate ? data.dreamRate.toString() : '0') },
+      'ShortLink': { S: (data.shortLink ? data.shortLink : 'null') },
+      'Disposition': { S: (data.disposition ? data.disposition : 'null') },
+      'NewMessage': { BOOL: (data.NewMessage ? data.NewMessage : false) },
+      'UpdatedDate': { N: new Date().getTime().toString() },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -147,6 +169,35 @@ export const createLead = (event, context, callback) => {
     } else {
       callback(null, { id: newId });
     }
+  });
+
+}
+
+export const createCampaignLead = (event, context, callback) => {
+  
+  const data = event.body;
+
+  if (!data) {
+    callback('Lead data required', null);
+  }
+
+  if (!data.campaignId) {
+    callback('Campaign Id required', null);
+  }
+
+  if (!data.contactId) {
+    callback('Contact Id required', null);
+  }
+
+  const leadBody = {
+    contactId: data.contactId,
+    campaignId: data.campaignId,
+    status: data.status
+  };
+  QueueService.sendQueueMessage(`${UtilsService.getSqsName(SQSNames.GalilaioCampaignContact)}`, 'ContactLead', data.campaignId, leadBody, '').then((res) => {
+    callback(null, res);
+  }).catch((error) => {
+    callback(error, null);
   });
 
 }

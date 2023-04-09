@@ -1,15 +1,17 @@
 export interface Lead {
     id: string;
     type: string;
+    refId: string;
+    campaignId: string;
+    campaignName: string;
+    contactId: string;
     name: string;
+    phoneNumber: string;
     email: string;
-    phone: string;
-    message: string;
-    addressId: string;
-    address: string;
-    estimatedValue: number;
-    loanBalance: number;
-    dreamRate: number;
+    shortLink: string;
+    disposition: string;
+    newMessage: boolean;
+    updatedDate: number;
     createdDate: number;
 }
 
@@ -19,5 +21,6 @@ export enum LeadTypes {
     solarSunScore="solarSunScore",
     dreamRate="dreamRate",
     contact="contact",
-    incomplete="incomplete"
-}
+    incomplete="incomplete",
+    campaign="campaign"
+  }

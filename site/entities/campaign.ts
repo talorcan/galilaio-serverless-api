@@ -80,6 +80,7 @@ export interface CampaignContact {
   newMessage?: boolean;
   favoriteId?: string;
   shortLink?: string;
+  disposition?: string;
   updatedDate: number;
   createdDate: number;
 }

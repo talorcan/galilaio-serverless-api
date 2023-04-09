@@ -2,11 +2,14 @@ import * as async from 'async';
 import * as AWS from 'aws-sdk';
 import axios from 'axios';
 import * as moment from 'moment';
+import { v1 as uuid } from 'uuid';
 // entities
-import { Campaign, CampaignContact, MessageTemplate, CampignContactFavorite, CampignContactNote } from '../entities/campaign';
+import { Campaign, CampaignContact, MessageTemplate, CampignContactFavorite, CampignContactNote, CampaignContactStatus } from '../entities/campaign';
+import { Lead } from '../entities/lead';
 // services
 import UtilsService, { SQSNames, DBNames } from './utils';
 import CampaignService from './campaign';
+import LeadService from './lead';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -46,6 +49,7 @@ export default class CampaignContactService {
       newMessage: CampaignContactService.getBool(db.NewMessage),
       favoriteId: CampaignContactService.getString(db.FavoriteId),
       shortLink: CampaignContactService.getString(db.ShortLink),
+      disposition: CampaignContactService.getString(db.Disposition),
       updatedDate: CampaignContactService.getNumber(db.UpdatedDate),
       createdDate: CampaignContactService.getNumber(db.CreatedDate)
     }
@@ -159,7 +163,7 @@ export default class CampaignContactService {
       }).catch((error) => {
         reject(error);
       });
-      
+
     });
 
   }
@@ -484,6 +488,94 @@ export default class CampaignContactService {
     });
 
   }
+
+  static createCmampaignContactLead = (campaignId: string, contactId: string, status: string) => {
+
+    return new Promise((resolve, reject) => {
+
+      // get campaign
+      CampaignService.getCampaignById(campaignId).then((campaign: Campaign) => {
+
+        console.log('lead - campaign', campaign)
+
+        // get contact
+        CampaignContactService.getCampaignContactById(contactId).then((contact: CampaignContact) => {
+
+          console.log('lead - contact', contact)
+
+          // check if lead exists
+          LeadService.getCampaignLead(campaignId, contactId).then((leadRes: Lead | null) => {
+            if (leadRes) {  
+              console.log('lead - exists', leadRes)
+              // update new message flag
+              // maybe check the status here
+              const paramsUpdateLead = {
+                TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+                Key: { "Id": { S: leadRes.id } },
+                UpdateExpression: "set NewMessage = :nm, UpdatedDate = :ud",
+                ExpressionAttributeValues: {
+                  ":nm": { BOOL: true },
+                  ":ud": { N: new Date().getTime().toString() },
+                },
+                ReturnValues: "UPDATED_NEW"
+              }
+
+              console.log('lead - exists - params', paramsUpdateLead)
+            
+              dynamoDB.updateItem(paramsUpdateLead, (updateLeadError, resUpdateLead) => {
+                if (updateLeadError) {
+                  reject(updateLeadError);
+                } else {
+                  resolve(resUpdateLead);
+                }
+              });
+
+            } else {
+              const newId = uuid();
+              const params = {
+                TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+                Item: {
+                  'Id': { S: uuid() },
+                  'RefId': { S: 'null' },
+                  'CampaignId': { S: campaignId },
+                  'CampaignName': { S: campaign.name },
+                  'ContactId': { S: contactId },
+                  'Name': { S: contact.firstName + ' ' + contact.lastName },
+                  'PhoneNumber': { S: contact.phoneNumber },
+                  'Email': { S: (contact.email ? contact.email : 'null') },
+                  'ShortLink': { S: (contact.shortLink ? contact.shortLink : 'null') },
+                  'Disposition': { S: (contact.disposition ? contact.disposition : 'null') },
+                  'NewMessage': { BOOL: true },
+                  'UpdatedDate': { N: new Date().getTime().toString() },
+                  'CreatedDate': { N: new Date().getTime().toString() }
+                }
+              };
+              dynamoDB.putItem(params, (error, res) => {
+                console.log('lead - new', res)
+                if (error) {
+                  reject(error);
+                } else {
+                  resolve({ id: newId });
+                }
+              });
+            }
+          }).catch((leadError) => {
+            reject(leadError);
+          })
+
+        }).catch((contactError) => {
+          reject(contactError);
+        });
+
+      }).catch((campaignError) => {
+        reject(campaignError);
+      });
+
+    });
+
+  }
+
+
 
   static getDomain(campaign: Campaign) {
     let domain = 'galilaio.com';

@@ -208,7 +208,7 @@ export const updateCampaignContact = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set #Status = :s, FavoriteId = :fi, UpdatedDate = :ud",
+    UpdateExpression: "set #Status = :s, FavoriteId = :fi, Disposition = :d, UpdatedDate = :ud",
     ExpressionAttributeNames: {
       "#Status": "Status"
     },
@@ -225,11 +225,7 @@ export const updateCampaignContact = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      UtilsService.logger(LogTypes.CampaignContactUpdate, id, data).then(() => {
-        callback(null, id);
-      }).catch(() => {
-        callback(null, id);
-      });
+      callback(null, id);
     }
   });
 

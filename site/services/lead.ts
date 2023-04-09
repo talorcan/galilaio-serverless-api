@@ -6,23 +6,63 @@ import { Lead } from '../entities/lead';
 // services 
 import UtilsService, { SQSNames, DBNames } from './utils';
 
+const dynamoDB = new AWS.DynamoDB({
+  accessKeyId: process.env.M_AWS_KEY,
+  secretAccessKey: process.env.M_AWS_SECRET
+});
+
 export default class LeadService {
 
   static getLeadEntity = (db: any): Lead => {
     return {
       id: UtilsService.getString(db.Id),
       type: UtilsService.getString(db.Type),
+      refId: UtilsService.getString(db.RefId),
+      campaignId: UtilsService.getString(db.CampaignId),
+      campaignName: UtilsService.getString(db.CampaignName),
+      contactId: UtilsService.getString(db.ContactId),
       name: UtilsService.getString(db.Name),
+      phoneNumber: UtilsService.getString(db.PhoneNumber),
       email: UtilsService.getString(db.Email),
-      phone: UtilsService.getString(db.Phone),
-      message: UtilsService.getString(db.Message),
-      addressId: UtilsService.getString(db.AddressId),
-      address: UtilsService.getString(db.Address),
-      estimatedValue: UtilsService.getNumber(db.EstimatedValue),
-      loanBalance: UtilsService.getNumber(db.LoanBalance),
-      dreamRate: UtilsService.getNumber(db.DreamRate),
-      createdDate: UtilsService.getNumber(db.CreatedDate)
+      shortLink: UtilsService.getString(db.ShortLink),
+      disposition: UtilsService.getString(db.Disposition),
+      newMessage: UtilsService.getBool(db.NewMessage),
+      updatedDate: UtilsService.getNumber(db.UpdatedDate),
+      createdDate: UtilsService.getNumber(db.CreatedDate),
     }
+  }
+
+  static getCampaignLead = (campaignId: string, contactId: string): Promise<Lead | null> => {
+
+    return new Promise((resolve, reject) => {
+
+      const params: AWS.DynamoDB.Types.QueryInput = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+        IndexName: 'CampaignId-ContactId-index',
+        ExpressionAttributeValues: {
+          ":c": { S: campaignId },
+          ":ci": { S: contactId }
+        },
+        KeyConditionExpression: "CampaignId = :c and ContactId = :ci"
+      };
+
+      console.log('params', params);
+
+      dynamoDB.query(params, (error, result) => {
+        console.log('result', result)
+        if (error) {
+          reject(error);
+        } else {
+          if (result.Items.length) {
+            resolve(LeadService.getLeadEntity(result.Items[0]))
+          } else {
+            resolve(null);
+          }
+        }
+      });
+
+    });
+
   }
 
 }

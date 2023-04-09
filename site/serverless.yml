@@ -529,11 +529,27 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getLeadsByCampaignId:
+    handler: handler.getLeadsByCampaignId
+    events:
+      - http:
+          path: leads/campaign/{id}
+          method: GET
+          cors: true
+          integration: lambda
   createLead:
     handler: handler.createLead
     events:
       - http:
           path: lead
+          method: POST
+          cors: true
+          integration: lambda
+  createCampaignLead:
+    handler: handler.createCampaignLead
+    events:
+      - http:
+          path: lead/campaign
           method: POST
           cors: true
           integration: lambda

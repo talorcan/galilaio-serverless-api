@@ -170,20 +170,25 @@ export const queueCampaignContact = (event, context, callback) => {
       const campaignContactId = messageBody.id;
 
       CampaignContactService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
-
-        UtilsService.logger(LogTypes.CampaignContactStatus, campaignContactId, data).then(() => {
-          callback(null, res);
-        }).catch(() => {
-          callback(null, res);
-        });
-
+        if (data.status === CampaignContactStatus.clickThrough) {
+          const leadBody = {
+            contactId: campaignContactId,
+            campaignId: data.campaignId,
+            status: data.status
+          };
+          QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'ContactLead', campaignContactId, leadBody, '').then((leadRes) => {
+            callback(null, res);
+          }).catch((error) => {
+            callback(error, null);
+          });
+        }
       }).catch((error) => {
         callback(error, null);
       });
     }
 
     if (messageName === 'UpdateCampaignContactLinks') {
-    
+
       // loop through batch of contacts
       const contactMessages = [];
       data.forEach((batchContact) => {
@@ -222,13 +227,18 @@ export const queueCampaignContact = (event, context, callback) => {
       const user = data.user;
 
       CampaignContactService.sendContactTextMessage(campaignId, campaignContact, messageTemplate, user, token).then((res) => {
+        callback(null, res);
+      });
 
-        UtilsService.logger(LogTypes.CampaignContactMessage, campaignContact.id, data).then(() => {
-          callback(null, res);
-        }).catch(() => {
-          callback(null, res);
-        });
+    }
 
+    if (messageName === 'ContactLead') {
+      // 
+      console.log('ContactLead - data', data);
+      CampaignContactService.createCmampaignContactLead(data.campaignId, data.contactId, data.status).then((res) => {
+        callback(null, res);
+      }).catch((error) => {
+        callback(error, null);
       });
 
     }
