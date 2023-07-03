@@ -202,6 +202,99 @@ export const createCampaignLead = (event, context, callback) => {
 
 }
 
+export const updateLead = (event, context, callback) => {
+
+  const id = event.path.id;
+  const data = event.body;
+  if (!id) {
+    callback('Lead ID required');
+  }
+  if (!data) {
+    callback('Lead data required');
+  }
+
+  const paramsUpdateInvoice = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+    Key: {
+      "Id": { S: id }
+    },
+    UpdateExpression: "set Disposition = :d, NewMessage = :nm, UpdatedDate = :ud",
+    ExpressionAttributeValues: {
+      ":d": { S: (data.disposition ? data.disposition : 'null') },
+      ":nm": { S: (data.newMessage ? data.newMessage : false) },
+      ":ud": { N: new Date().getTime().toString() },
+    },
+    ReturnValues: "UPDATED_NEW"
+  }
+
+  dynamoDB.updateItem(paramsUpdateInvoice, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      callback(null, id);
+    }
+  });
+
+}
+
+export const updateContactLead = (event, context, callback) => {
+
+  const id = event.path.id;
+  const contactId = event.path.contactId;
+  const data = event.body;
+  if (!id || !contactId) {
+    callback('Lead ID and Contact ID required');
+  }
+  if (!data) {
+    callback('Lead data required');
+  }
+
+  const paramsUpdate = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+    Key: {
+      "Id": { S: id }
+    },
+    UpdateExpression: "set Disposition = :d, NewMessage = :nm, UpdatedDate = :ud",
+    ExpressionAttributeValues: {
+      ":d": { S: (data.disposition ? data.disposition : 'null') },
+      ":nm": { BOOL: (data.newMessage ? data.newMessage : false) },
+      ":ud": { N: new Date().getTime().toString() },
+    },
+    ReturnValues: "UPDATED_NEW"
+  }
+
+  dynamoDB.updateItem(paramsUpdate, (error, res) => {
+    if (error) {
+      callback(error, null);
+    } else {
+
+      const paramsUpdateContact = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+        Key: {
+          "Id": { S: contactId }
+        },
+        UpdateExpression: "set Disposition = :d, NewMessage = :nm, UpdatedDate = :ud",
+        ExpressionAttributeValues: {
+          ":d": { S: (data.disposition ? data.disposition : 'null') },
+          ":nm": { BOOL: (data.newMessage ? data.newMessage : false) },
+          ":ud": { N: new Date().getTime().toString() },
+        },
+        ReturnValues: "UPDATED_NEW"
+      }
+
+      dynamoDB.updateItem(paramsUpdateContact, (error, res) => {
+        if (error) {
+          callback(error, null);
+        } else {
+          callback(null, { id, contactId });
+        }
+      });
+
+    }
+  });
+
+}
+
 export const deleteLead = (event, context, callback) => {
 
   const id = event.path.id;

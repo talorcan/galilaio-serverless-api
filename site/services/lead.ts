@@ -53,7 +53,7 @@ export default class LeadService {
         if (error) {
           reject(error);
         } else {
-          if (result.Items.length) {
+          if (result.Count !== 0) {
             resolve(LeadService.getLeadEntity(result.Items[0]))
           } else {
             resolve(null);

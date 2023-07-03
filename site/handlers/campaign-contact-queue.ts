@@ -169,13 +169,15 @@ export const queueCampaignContact = (event, context, callback) => {
     if (messageName === 'UpdateCampaignContact') {
       const campaignContactId = messageBody.id;
 
+      console.log('UpdateCampaignContact - status', data.status);
       CampaignContactService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
-        if (data.status === CampaignContactStatus.clickThrough) {
+        if (data.status !== CampaignContactStatus.optOut) {
           const leadBody = {
             contactId: campaignContactId,
             campaignId: data.campaignId,
             status: data.status
           };
+          console.log('UpdateCampaignContact - lead', leadBody);
           QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'ContactLead', campaignContactId, leadBody, '').then((leadRes) => {
             callback(null, res);
           }).catch((error) => {

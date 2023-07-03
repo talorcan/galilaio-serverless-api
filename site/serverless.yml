@@ -4,7 +4,7 @@ useDotenv: true
 
 provider:
   name: aws
-  runtime: nodejs12.x
+  runtime: nodejs16.x
   profile: micazza
   region: ${env:M_AWS_REGION}
   stage: dev
@@ -551,6 +551,22 @@ functions:
       - http:
           path: lead/campaign
           method: POST
+          cors: true
+          integration: lambda
+  updateLead:
+    handler: handler.updateLead
+    events:
+      - http:
+          path: lead/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  updateContactLead:
+    handler: handler.updateContactLead
+    events:
+      - http:
+          path: lead/{id}/contact/{contactId}
+          method: PUT
           cors: true
           integration: lambda
   deleteLead:

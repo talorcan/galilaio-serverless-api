@@ -3,7 +3,7 @@ import { v1 as uuid } from 'uuid';
 import * as parse from 'csv-parse';
 import * as moment from 'moment';
 // entities
-import { CampaignContact } from '../entities/campaign';
+import { CampaignContact, CampaignContactStatus } from '../entities/campaign';
 // serives
 import CampaignService from '../services/campaign';
 import CampaignContactService from '../services/campaign-contact';
@@ -197,7 +197,7 @@ export const updateCampaignContact = (event, context, callback) => {
   const id = event.path.id;
   const data = event.body;
   if (!id) {
-    callback('Campaign ID required');
+    callback('Campaign Contact ID required');
   }
   if (!data) {
     callback('Campaign data required');
@@ -225,7 +225,21 @@ export const updateCampaignContact = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, id);
+      if (data.status !== CampaignContactStatus.optOut && data.campaignId) {
+        // send off lead 
+        const leadBody = {
+          contactId: id,
+          campaignId: data.campaignId,
+          status: data.status
+        };
+        QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'ContactLead', id, leadBody, '').then((leadRes) => {
+          callback(null, id);
+        }).catch((error) => {
+          callback(error, null);
+        });
+      } else {
+        callback(null, id);
+      }
     }
   });
 
