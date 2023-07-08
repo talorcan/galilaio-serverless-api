@@ -10,6 +10,7 @@ import { Lead } from '../entities/lead';
 import UtilsService, { SQSNames, DBNames } from './utils';
 import CampaignService from './campaign';
 import LeadService from './lead';
+import QueueService from './queue';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -555,7 +556,12 @@ export default class CampaignContactService {
                 if (error) {
                   reject(error);
                 } else {
-                  resolve({ id: newId });
+                  // update campaign lead counter
+                  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', campaignId, { name: 'totalLeads', value: 1 }).then((sqsLeadRes) => {
+                    resolve({ id: newId });
+                  }).catch((sqsLeadError) => {
+                    reject(sqsLeadError);
+                  });
                 }
               });
             }

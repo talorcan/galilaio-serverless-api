@@ -46,6 +46,7 @@ export default class CampaignService {
       totalOptOuts: UtilsService.getNumber(db.TotalOptOuts),
       totalNonResponsive: UtilsService.getNumber(db.TotalNonResponsive),
       totalApplications: UtilsService.getNumber(db.TotalApplications),
+      totalLeads: UtilsService.getNumber(db.TotalLeads),
       paymentId: UtilsService.getString(db.PaymentId)
     }
   }

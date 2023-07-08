@@ -183,6 +183,8 @@ export const queueCampaignContact = (event, context, callback) => {
           }).catch((error) => {
             callback(error, null);
           });
+        } else {
+          callback(null, res);
         }
       }).catch((error) => {
         callback(error, null);

@@ -36,6 +36,7 @@ export interface Campaign {
   totalOptOuts: number;
   totalNonResponsive: number;
   totalApplications: number;
+  totalLeads: number;
   paymentId?: string;
   newMessage?: boolean;
 }
