@@ -513,9 +513,10 @@ export default class CampaignContactService {
               const paramsUpdateLead = {
                 TableName: UtilsService.getDBName(DBNames.GalilaioLead),
                 Key: { "Id": { S: leadRes.id } },
-                UpdateExpression: "set NewMessage = :nm, UpdatedDate = :ud",
+                UpdateExpression: "set NewMessage = :nm, NextAction = :na, UpdatedDate = :ud",
                 ExpressionAttributeValues: {
                   ":nm": { BOOL: true },
+                  ":na": { S: 'followUp'},
                   ":ud": { N: new Date().getTime().toString() },
                 },
                 ReturnValues: "UPDATED_NEW"
@@ -547,6 +548,7 @@ export default class CampaignContactService {
                   'ShortLink': { S: (contact.shortLink ? contact.shortLink : 'null') },
                   'Disposition': { S: (contact.disposition ? contact.disposition : 'null') },
                   'NewMessage': { BOOL: true },
+                  'NextAction': { S: 'followUp' },
                   'UpdatedDate': { N: new Date().getTime().toString() },
                   'CreatedDate': { N: new Date().getTime().toString() }
                 }

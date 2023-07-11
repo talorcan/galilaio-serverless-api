@@ -27,6 +27,8 @@ export default class LeadService {
       shortLink: UtilsService.getString(db.ShortLink),
       disposition: UtilsService.getString(db.Disposition),
       newMessage: UtilsService.getBool(db.NewMessage),
+      nextAction: UtilsService.getString(db.NextAction),
+      nextActionType: UtilsService.getString(db.NextActionType),
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),
     }

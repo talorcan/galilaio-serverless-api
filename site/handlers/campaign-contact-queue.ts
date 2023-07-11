@@ -171,7 +171,7 @@ export const queueCampaignContact = (event, context, callback) => {
 
       console.log('UpdateCampaignContact - status', data.status);
       CampaignContactService.updateCampaignContactStatus(campaignContactId, data.status).then((res) => {
-        if (data.status !== CampaignContactStatus.optOut) {
+        if (data.status !== 'optOut') {
           const leadBody = {
             contactId: campaignContactId,
             campaignId: data.campaignId,

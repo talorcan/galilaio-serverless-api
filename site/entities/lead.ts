@@ -11,9 +11,17 @@ export interface Lead {
     shortLink: string;
     disposition: string;
     newMessage: boolean;
+    nextAction: string;
+    nextActionType: string;
     updatedDate: number;
     createdDate: number;
 }
+
+/*
+NextAction
+
+
+*/
 
 export enum LeadTypes {
     pmiRemoval="pmiRemoval",

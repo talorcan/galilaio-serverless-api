@@ -225,7 +225,7 @@ export const updateCampaignContact = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      if (data.status !== CampaignContactStatus.optOut && data.campaignId) {
+      if (data.status !== 'optOut' && data.campaignId) {
         // send off lead 
         const leadBody = {
           contactId: id,
