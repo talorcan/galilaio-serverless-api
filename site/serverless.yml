@@ -577,3 +577,27 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
+  leadStream:
+    handler: handler.leadStream
+    events:
+      - stream:
+          arn: arn:aws:dynamodb:us-west-2:184417857087:table/GalilaioLead/stream/2023-07-19T06:42:15.336
+          batchSize: 100
+          startingPosition: LATEST
+          enabled: true
+  leadQueryPost:
+    handler: handler.leadQueryPost
+    events:
+      - http:
+          path: leads/_search
+          method: POST
+          cors: true
+          integration: lambda
+  fixLeads:
+    handler: handler.fixLeads
+    events:
+      - http:
+          path: leads/fix/{id}
+          method: GET
+          cors: true
+          integration: lambda

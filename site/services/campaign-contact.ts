@@ -528,7 +528,12 @@ export default class CampaignContactService {
                 if (updateLeadError) {
                   reject(updateLeadError);
                 } else {
-                  resolve(resUpdateLead);
+                  // update campaign lead counter
+                  QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', campaignId, { name: 'totalLeads', value: 1 }).then((sqsLeadRes) => {
+                    resolve({ id: leadRes.id });
+                  }).catch((sqsLeadError) => {
+                    reject(sqsLeadError);
+                  });
                 }
               });
 

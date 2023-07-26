@@ -19,8 +19,11 @@ export interface Lead {
 
 /*
 NextAction
-
-
+- followUp
+- none
+NextActionType
+- call 
+- text
 */
 
 export enum LeadTypes {

@@ -8,8 +8,10 @@ import { Campaign, CampaignContact, PhoneScrubResponse, CampaignContactStatus, C
 import { Collaborator, TeamUser } from '../entities/team';
 import TeamService from './team';
 import CampaignCollaboratorService from './campaign-collaborator';
+import { Lead } from '../entities/lead';
 // services
 import UtilsService, { SQSNames, DBNames } from './utils';
+import LeadsService from './lead';
 import CampaignContactService from './campaign-contact';
 
 const dynamoDB = new AWS.DynamoDB({
@@ -78,17 +80,82 @@ export default class CampaignService {
 
       console.log('stat', statName, value);
 
-      // get campaign
-      const campaign = await CampaignService.getCampaignById(campaignId);
+      if (statName === 'totalLeads') {
+        return await CampaignService.updateCampaignLeads(campaignId);
+      } else {
+        // get campaign
+        const campaign = await CampaignService.getCampaignById(campaignId);
 
-      // update stat value
-      campaign[statName] = campaign[statName] + value;
+        // update stat value
+        campaign[statName] = campaign[statName] + value;
 
-      return await CampaignService.updateCampaign(campaign);
+        return await CampaignService.updateCampaign(campaign);
+      }
 
     } catch (error) {
       return error;
     }
+
+  }
+
+  static updateCampaignLeads = (campaignId: string) => {
+
+    return new Promise((resolve, reject) => {
+
+      const params = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+        IndexName: 'CampaignId-UpdatedDate-index',
+        ExpressionAttributeValues: { ":c": { S: campaignId } },
+        KeyConditionExpression: "CampaignId = :c",
+        ScanIndexForward: false,
+        Limit: 500
+      };
+
+      dynamoDB.query(params, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+          
+          let leads: Lead[] = [];
+          result.Items.forEach((c) => {
+            leads.push(LeadsService.getLeadEntity(c))
+          })
+
+          const totalLeads = result.Items.filter((l) => l.NewMessage);
+
+          console.log('updateCampaignLeads - campaignId', campaignId);
+          console.log('totalLeads', totalLeads.length);
+
+          if (totalLeads.length) {
+
+            const paramsUpdateCampaign = {
+              TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
+              Key: {
+                "Id": { S: campaignId }
+              },
+              UpdateExpression: "set TotalLeads = :tl, UpdatedDate = :ud",
+              ExpressionAttributeValues: {
+                ":tl": { N: totalLeads.length.toString() },
+                ":ud": { N: new Date().getTime().toString() },
+              },
+              ReturnValues: "UPDATED_NEW"
+            }
+
+            dynamoDB.updateItem(paramsUpdateCampaign, (error, res) => {
+              if (error) {
+                reject(error);
+              } else {
+                resolve(campaignId);
+              }
+            });
+          } else {
+            resolve(0);
+          }
+
+        }
+      });
+
+    });
 
   }
 
@@ -680,7 +747,7 @@ export default class CampaignService {
                 };
 
                 dynamoDB.getItem(params, (userError: any, userResult: any) => {
-                  
+
                   console.log('sendResponses - userResult', userResult);
 
                   if (userError || !userResult.Item) {
