@@ -46,18 +46,21 @@ export const getCampaigns = (event, context, callback) => {
   // filters
   const status = query.status ? query.status : '';
   const limit = query.limit ? query.limit : 100;
+  const keyId = query.keyId ?? '';
+  const keyStatus = query.keyStatus ?? '';
+  const keyCreatedDate = query.keyCreatedDate ?? '';
 
   console.log('principalId', principalId);
 
   // get campaigns by userid
   if (AuthService.hasRole(event, ['admin', 'superadmin'])) {
-    CampaignService.getCampaigns(status, limit).then((results) => {
+    CampaignService.getCampaigns(status, limit, keyId, keyStatus, keyCreatedDate).then((results) => {
       callback(null, results);
     }).catch((error) => {
       callback(error, null);
     });
   } else {
-    CampaignService.getCampaignsByUserId(principalId, status).then((results) => {
+    CampaignService.getCampaignsByUserId(principalId, status, keyId, principalId).then((results) => {
       callback(null, results);
     }).catch((error) => {
       callback(error, null);

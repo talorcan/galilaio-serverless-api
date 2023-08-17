@@ -232,18 +232,26 @@ export default class CampaignService {
 
   }
 
-  static getCampaignsByUserId = (userId: string, status: string) => {
+  static getCampaignsByUserId = (userId: string, status: string, keyId?: string, keyUserId?: string) => {
 
     return new Promise((resolve, reject) => {
 
       // get all campaign ids
-      const paramsImages = {
+      const params: any = {
         TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
         IndexName: 'UserId-index',
         ExpressionAttributeValues: { ":u": { S: userId } },
         KeyConditionExpression: "UserId = :u"
       };
-      dynamoDB.query(paramsImages, (error: any, result: any) => {
+
+      if (keyId && keyUserId) {
+        params.ExclusiveStartKey = {
+          Id: { S: keyId },
+          UserId: { S: keyUserId }
+        }
+      }
+
+      dynamoDB.query(params, (error: any, result: any) => {
         if (error) {
 
           reject(error);
@@ -322,13 +330,13 @@ export default class CampaignService {
 
   }
 
-  static getCampaigns = (status: string, limit?: number) => {
+  static getCampaigns = (status: string, limit?: number, keyId?: string, keyStatus?: string, keyCreatedDate?: number) => {
 
     return new Promise((resolve, reject) => {
 
       if (status) {
 
-        const params = {
+        const params: any = {
           TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
           IndexName: 'Status-CreatedDate-index',
           ExpressionAttributeValues: { ":s": { S: status } },
@@ -339,6 +347,14 @@ export default class CampaignService {
           ScanIndexForward: false,
           Limit: limit ? limit : 100
         };
+
+        if (keyId && keyStatus && keyCreatedDate) {
+          params.ExclusiveStartKey = {
+            Id: { S: keyId },
+            Status: { S: keyStatus },
+            CreatedDate: { N: keyCreatedDate }
+          }
+        }
 
         // const params: any = {
         //   TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
@@ -358,11 +374,13 @@ export default class CampaignService {
             result.Items.forEach((c) => {
               campaigns.push(CampaignService.getCampaignEntity(c))
             })
+            console.log('result.LastEvaluatedKey', result.LastEvaluatedKey)
             resolve({
               results: campaigns,
               lastKey: (result.LastEvaluatedKey ? {
                 keyId: result.LastEvaluatedKey.Id.S,
-                keyStatus: result.LastEvaluatedKey.Status.S
+                keyStatus: result.LastEvaluatedKey.Status.S,
+                keyCreatedDate: result.LastEvaluatedKey.CreatedDate.N
               } : null)
             });
           }
