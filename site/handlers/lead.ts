@@ -10,6 +10,7 @@ import QueueService from '../services/queue';
 import CampaignContactService from '../services/campaign-contact';
 import { stubTrue } from 'lodash';
 import CampaignService from '../services/campaign';
+import * as async from 'async';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -20,11 +21,11 @@ export const getLeads = (event, context, callback) => {
 
   const query = event.query;
   const action = query.action ?? "followUp";
-  const limit = query.limit ?? 500;
+  const limit = query.limit ?? 100;
 
   console.log('query', query.limit)
 
-  const params = {
+  const params: any = {
     TableName: UtilsService.getDBName(DBNames.GalilaioLead),
     IndexName: 'NextAction-UpdatedDate-index',
     ExpressionAttributeValues: { ":na": { S: action } },
@@ -32,6 +33,16 @@ export const getLeads = (event, context, callback) => {
     ScanIndexForward: false,
     Limit: limit
   };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      Id: { S: query.keyId },
+      NextAction: { S: query.keyNextAction },
+      UpdatedDate: { N: query.keyUpdatedDate },
+    }
+  }
+
+  console.log('params', params)
 
   dynamoDB.query(params, (error, result) => {
     if (error) {
@@ -41,10 +52,12 @@ export const getLeads = (event, context, callback) => {
       result.Items.forEach((c) => {
         leads.push(LeadService.getLeadEntity(c))
       })
+
       callback(null, {
         results: leads,
         lastKey: (result.LastEvaluatedKey ? {
-          keyId: result.LastEvaluatedKey.NextAction.S,
+          keyId: result.LastEvaluatedKey.Id.S,
+          keyNextAction: result.LastEvaluatedKey.NextAction.S,
           keyUpdatedDate: result.LastEvaluatedKey.UpdatedDate.N
         } : null)
       });
@@ -109,6 +122,64 @@ export const getLeadCounts = (event, context, callback) => {
     Select: "COUNT"
   };
   */
+
+}
+
+export const getLeadsByCampaignIds = (event, context, callback) => {
+
+  const data = event.body;
+
+  // get list of ids from body
+  console.log('data', data.campaigns);
+
+  const promises = [];
+
+  async.map(data.campaigns, (id, cb) => {
+
+    const params: any = {
+      TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+      IndexName: 'CampaignId-UpdatedDate-index',
+      ExpressionAttributeValues: { ":c": { S: id } },
+      KeyConditionExpression: "CampaignId = :c",
+      ScanIndexForward: false,
+      Limit: 250
+    };
+
+    dynamoDB.query(params, (error, result) => {
+      if (error) {
+        cb(error, null);
+      } else {
+        let leads: Lead[] = [];
+        result.Items.forEach((c) => {
+          leads.push(LeadService.getLeadEntity(c))
+        })
+        cb(null, leads);
+      }
+    });
+
+  }, (errorMap, results) => {
+
+    if (errorMap) {
+      callback(errorMap, null)
+    } else {
+      const flattened = [].concat.apply([], results);
+      callback(null, flattened.filter((f) => f.nextAction === 'followUp'))
+    }
+
+  });
+
+
+  // const id = event.path.id;
+  // if (!id) {
+  //   callback('Lead ID required');
+  // }
+
+  // const query = event.query;
+  // const limit = query.limit ? query.limit : 100;
+
+  
+
+  
 
 }
 

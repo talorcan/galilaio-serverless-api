@@ -50,8 +50,6 @@ export const getCampaigns = (event, context, callback) => {
   const keyStatus = query.keyStatus ?? '';
   const keyCreatedDate = query.keyCreatedDate ?? '';
 
-  console.log('principalId', principalId);
-
   // get campaigns by userid
   if (AuthService.hasRole(event, ['admin', 'superadmin'])) {
     CampaignService.getCampaigns(status, limit, keyId, keyStatus, keyCreatedDate).then((results) => {
@@ -60,7 +58,7 @@ export const getCampaigns = (event, context, callback) => {
       callback(error, null);
     });
   } else {
-    CampaignService.getCampaignsByUserId(principalId, status, keyId, principalId).then((results) => {
+    CampaignService.getCampaignsByUserId(principalId, status, keyId, principalId, limit).then((results) => {
       callback(null, results);
     }).catch((error) => {
       callback(error, null);
@@ -383,28 +381,30 @@ export const sendCampaignResponse = (event, context, callback) => {
     callback('Campign ID required', null);
   }
 
-  
-
   const campaignId = event.body.campaignId;
   const responseBody = {
     positiveResponse: true,
     contactId: event.body.contactId
   }
 
-  console.log('responseBody', responseBody);
+  const leadBody = {
+    contactId: event.body.contactId,
+    campaignId: campaignId,
+    status: 'followUp'
+  };
+  console.log('sendCampaignResponse - send lead', leadBody);
+  QueueService.sendQueueMessage(`${UtilsService.getSqsName(SQSNames.GalilaioCampaignContact)}`, 'ContactLead', campaignId, leadBody, '').then((res) => {
+    
+    CampaignService.sendResponses(campaignId, responseBody).then((res) => {
+      console.log('CampaignResponse - res', res);
+      callback(null, res);
+    }).catch((error) => {
+      console.log('CampaignResponse - error', error);
+      callback(error, null);
+    });
 
-  CampaignService.sendResponses(campaignId, responseBody).then((res) => {
-    console.log('CampaignResponse - res', res);
-    callback(null, res);
   }).catch((error) => {
-    console.log('CampaignResponse - error', error);
     callback(error, null);
   });
-
-  // QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignResponse', campaignId, responseBody, "").then((res) => {
-  //   callback(null, res);
-  // }).catch((error) => {
-  //   callback(error, null);
-  // });
 
 }

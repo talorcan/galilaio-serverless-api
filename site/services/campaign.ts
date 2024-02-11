@@ -232,16 +232,16 @@ export default class CampaignService {
 
   }
 
-  static getCampaignsByUserId = (userId: string, status: string, keyId?: string, keyUserId?: string) => {
+  static getCampaignsByUserId = (userId: string, status: string, keyId?: string, keyUserId?: string, limit?: number) => {
 
     return new Promise((resolve, reject) => {
 
       // get all campaign ids
-      const params: any = {
+      const params: AWS.DynamoDB.Types.QueryInput = {
         TableName: UtilsService.getDBName(DBNames.GalilaioCampaignCollaborator),
         IndexName: 'UserId-index',
         ExpressionAttributeValues: { ":u": { S: userId } },
-        KeyConditionExpression: "UserId = :u"
+        KeyConditionExpression: "UserId = :u",
       };
 
       if (keyId && keyUserId) {
@@ -249,6 +249,10 @@ export default class CampaignService {
           Id: { S: keyId },
           UserId: { S: keyUserId }
         }
+      }
+
+      if (limit) {
+        params.Limit = limit;
       }
 
       dynamoDB.query(params, (error: any, result: any) => {
