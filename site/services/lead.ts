@@ -29,6 +29,7 @@ export default class LeadService {
       newMessage: UtilsService.getBool(db.NewMessage),
       nextAction: UtilsService.getString(db.NextAction),
       nextActionType: UtilsService.getString(db.NextActionType),
+      status: UtilsService.getString(db.Status),
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),
     }

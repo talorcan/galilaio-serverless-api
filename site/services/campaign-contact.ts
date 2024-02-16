@@ -554,6 +554,7 @@ export default class CampaignContactService {
                   'Disposition': { S: (contact.disposition ? contact.disposition : 'null') },
                   'NewMessage': { BOOL: true },
                   'NextAction': { S: 'followUp' },
+                  'Status': { S: status || ''  },
                   'UpdatedDate': { N: new Date().getTime().toString() },
                   'CreatedDate': { N: new Date().getTime().toString() }
                 }

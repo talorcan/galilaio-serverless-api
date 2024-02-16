@@ -13,6 +13,7 @@ export interface Lead {
     newMessage: boolean;
     nextAction: string;
     nextActionType: string;
+    status: string;
     updatedDate: number;
     createdDate: number;
 }
