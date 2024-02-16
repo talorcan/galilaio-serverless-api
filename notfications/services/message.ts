@@ -257,6 +257,9 @@ export default class MessageService {
     if (status === MessageGroupStatus.stop) {
       return { name: 'totalOptOuts', value: 1 };
     }
+    if (status === MessageGroupStatus.active) {
+      return { name: 'totalActive', value: 1 };
+    }
     return { name: 'totalClicks', value: 1 };
   }
 
