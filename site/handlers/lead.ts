@@ -163,7 +163,11 @@ export const getLeadsByCampaignIds = (event, context, callback) => {
       callback(errorMap, null)
     } else {
       const flattened = [].concat.apply([], results);
-      callback(null, flattened.filter((f) => f.nextAction === 'followUp'))
+      callback(null, { 
+        leads: flattened.filter((f) => f.nextAction === 'followUp'),
+        clicks: flattened.filter((f) => f.status === 'clickThrough'),
+        replies: flattened.filter((f) => f.status === 'active'),
+      })
     }
 
   });
@@ -394,7 +398,14 @@ export const updateContactLead = (event, context, callback) => {
         if (error) {
           callback(error, null);
         } else {
-          callback(null, { id, contactId });
+
+          // update campaign totals for leads
+          CampaignService.updateCampaignLeads(data.campaignId).then(() => {
+            callback(null, { id, contactId });
+          }).catch((error) => {
+            callback(error, null);
+          })
+          
         }
       });
 

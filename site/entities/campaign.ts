@@ -38,7 +38,7 @@ export interface Campaign {
   totalApplications: number;
   totalLeads: number;
   paymentId?: string;
-  newMessage?: boolean;
+  newMessage: boolean;
 }
 
 export enum CampaignContactStatus {

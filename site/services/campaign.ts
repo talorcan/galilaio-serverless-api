@@ -49,7 +49,8 @@ export default class CampaignService {
       totalNonResponsive: UtilsService.getNumber(db.TotalNonResponsive),
       totalApplications: UtilsService.getNumber(db.TotalApplications),
       totalLeads: UtilsService.getNumber(db.TotalLeads),
-      paymentId: UtilsService.getString(db.PaymentId)
+      paymentId: UtilsService.getString(db.PaymentId),
+      newMessage: UtilsService.getBool(db.NewMessage),
     }
   }
 
@@ -115,44 +116,48 @@ export default class CampaignService {
         if (error) {
           reject(error);
         } else {
-          
+
           let leads: Lead[] = [];
           result.Items.forEach((c) => {
             leads.push(LeadsService.getLeadEntity(c))
           })
 
-          const totalLeads = result.Items.filter((l) => l.NewMessage);
+          const followUpLeads = leads.filter((l) => l.nextAction === 'followUp');
+          const activeLeads = leads.filter((l) => l.status === 'active');
+          const clickLeads = leads.filter((l) => l.status === 'clickThrough');
 
-          console.log('updateCampaignLeads - campaignId', campaignId);
-          console.log('totalLeads', totalLeads.length);
+          console.log('counts', {
+            ":tcl": { N: clickLeads.length.toString() },
+            ":ta": { N: activeLeads.length.toString() },
+            ":tl": { N: leads.length.toString() },
+            ":nm": { BOOL: followUpLeads.length > 0 ? true : false },
+          })
 
-          if (totalLeads.length) {
-
-            const paramsUpdateCampaign = {
-              TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
-              Key: {
-                "Id": { S: campaignId }
-              },
-              UpdateExpression: "set TotalLeads = :tl, UpdatedDate = :ud",
-              ExpressionAttributeValues: {
-                ":tl": { N: totalLeads.length.toString() },
-                ":ud": { N: new Date().getTime().toString() },
-              },
-              ReturnValues: "UPDATED_NEW"
-            }
-
-            dynamoDB.updateItem(paramsUpdateCampaign, (error, res) => {
-              if (error) {
-                reject(error);
-              } else {
-                resolve(campaignId);
-              }
-            });
-          } else {
-            resolve(0);
+          const paramsUpdateCampaign: any = {
+            TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
+            Key: {
+              "Id": { S: campaignId }
+            },
+            UpdateExpression: "set TotalClicks = :tcl, TotalActive = :ta, TotalLeads = :tl, NewMessage = :nm",
+            ExpressionAttributeValues: {
+              ":tcl": { N: clickLeads.length.toString() },
+              ":ta": { N: activeLeads.length.toString() },
+              ":tl": { N: leads.length.toString() },
+              ":nm": { BOOL: followUpLeads.length > 0 ? true : false },
+            },
+            ReturnValues: "UPDATED_NEW"
           }
 
+          dynamoDB.updateItem(paramsUpdateCampaign, (error, res) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve(campaignId);
+            }
+          });
+
         }
+
       });
 
     });
@@ -196,7 +201,7 @@ export default class CampaignService {
         Key: {
           "Id": { S: campaign.id }
         },
-        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalActive = :ta, TotalOptOuts = :too, TotalNonResponsive = :tnr, TotalApplications = :tap, PaymentId = :p",
+        UpdateExpression: "set #Name = :n, #Type = :t, Client = :c, #Status = :s, TotalContacts = :tc, TotalSent = :ts, TotalDoNotCall = :tdnc, TotalClicks = :tcl, TotalActive = :ta, TotalOptOuts = :too, TotalNonResponsive = :tnr, TotalApplications = :tap, PaymentId = :p, NewMessage = :nm",
         ExpressionAttributeNames: {
           "#Name": "Name",
           "#Type": "Type",
@@ -215,7 +220,8 @@ export default class CampaignService {
           ":too": { N: campaign.totalOptOuts.toString() },
           ":tnr": { N: campaign.totalNonResponsive.toString() },
           ":tap": { N: campaign.totalApplications ? campaign.totalApplications.toString() : "0" },
-          ":p": { S: campaign.paymentId }
+          ":p": { S: campaign.paymentId },
+          ":nm": { BOOL: campaign.newMessage ? true : false }
         },
         ReturnValues: "UPDATED_NEW"
       }
