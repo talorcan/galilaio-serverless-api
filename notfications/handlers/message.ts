@@ -52,7 +52,11 @@ export const sendMessage = (event, context, callback) => {
     const messageData = {
       from: data.fromPhoneNumber,
       to: data.toPhoneNumber,
-      text: data.message
+      text: data.message,
+      metadata: {
+        "campaignId": "57f3fce0-ccec-11ee-b312-a7dbaeb7bb6b",
+        "contactId": "63b75104-53ce-11ed-8bbe-df68e9d5bfa8"
+      }
     };
 
     axios.post(`${process.env.YTEL_API}/sms/`, messageData, TokenService.getMessageHeaders(tokenRes)).then((res) => {
