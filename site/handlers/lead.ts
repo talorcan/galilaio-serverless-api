@@ -172,19 +172,6 @@ export const getLeadsByCampaignIds = (event, context, callback) => {
 
   });
 
-
-  // const id = event.path.id;
-  // if (!id) {
-  //   callback('Lead ID required');
-  // }
-
-  // const query = event.query;
-  // const limit = query.limit ? query.limit : 100;
-
-  
-
-  
-
 }
 
 export const getLeadsByCampaignId = (event, context, callback) => {
@@ -197,7 +184,7 @@ export const getLeadsByCampaignId = (event, context, callback) => {
   const query = event.query;
   const limit = query.limit ? query.limit : 100;
 
-  const params = {
+  const params: any = {
     TableName: UtilsService.getDBName(DBNames.GalilaioLead),
     IndexName: 'CampaignId-UpdatedDate-index',
     ExpressionAttributeValues: { ":c": { S: id } },
@@ -205,6 +192,14 @@ export const getLeadsByCampaignId = (event, context, callback) => {
     ScanIndexForward: false,
     Limit: limit ? limit : 250
   };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      Id: { S: query.keyId },
+      CampaignId: { S: query.keyCampaignId },
+      UpdatedDate: { N: query.keyUpdatedDate },
+    }
+  }
 
   dynamoDB.query(params, (error, result) => {
     if (error) {
@@ -214,11 +209,13 @@ export const getLeadsByCampaignId = (event, context, callback) => {
       result.Items.forEach((c) => {
         leads.push(LeadService.getLeadEntity(c))
       })
+
       callback(null, {
         results: leads,
         lastKey: (result.LastEvaluatedKey ? {
           keyId: result.LastEvaluatedKey.Id.S,
-          keyUpdateDate: result.LastEvaluatedKey.UpdateDate.N
+          keyUpdatedDate: result.LastEvaluatedKey.UpdatedDate.N,
+          keyCampaignId: result.LastEvaluatedKey.CampaignId.S,
         } : null)
       });
     }
