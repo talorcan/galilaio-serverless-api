@@ -64,28 +64,6 @@ export const getLeads = (event, context, callback) => {
     }
   });
 
-  /*
-  const params = {
-    TableName: UtilsService.getDBName(DBNames.GalilaioLead)
-  };
-  dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      let leads: Lead[] = [];
-      result.Items.forEach((lead) => {
-        leads.push(LeadService.getLeadEntity(lead))
-      })
-      callback(null, {
-        results: leads,
-        lastKey: (result.LastEvaluatedKey ? {
-          keyId: result.LastEvaluatedKey.Id.S
-        } : null)
-      });
-    }
-  });
-  */
-
 }
 
 export const getLeadById = (event, context, callback) => {

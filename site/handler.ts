@@ -11,4 +11,5 @@ export * from './handlers/team';
 export * from './handlers/team-queue';
 export * from './handlers/lead';
 export * from './handlers/lead-search';
+export * from './handlers/disposition';
 export * from './handlers/auth';
