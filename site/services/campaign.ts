@@ -30,6 +30,7 @@ export default class CampaignService {
       id: UtilsService.getString(db.Id),
       name: UtilsService.getString(db.Name),
       type: UtilsService.getString(db.Type),
+      orderType: UtilsService.getString(db.OrderType),
       client: UtilsService.getString(db.Client),
       status: UtilsService.getString(db.Status),
       templateId: UtilsService.getString(db.TemplateId),

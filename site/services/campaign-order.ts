@@ -1,0 +1,34 @@
+import * as AWS from 'aws-sdk';
+// entities
+import { CampaignOrder } from '../entities/campaign';
+// services
+import UtilsService from './utils';
+
+const dynamoDB = new AWS.DynamoDB({
+    accessKeyId: process.env.M_AWS_KEY,
+    secretAccessKey: process.env.M_AWS_SECRET
+});
+
+export default class CampaignOrderService {
+
+    static getCampaignOrderEntity = (db: any): CampaignOrder => {
+        return {
+            id: UtilsService.getString(db.Id),
+            contactFirstName: UtilsService.getString(db.ContactFirstName),
+            contactLastName: UtilsService.getString(db.contactLastName),
+            contactEmail: UtilsService.getString(db.ContactEmail),
+            contactPhone: UtilsService.getString(db.ContactPhone),
+            campaignOrderType: UtilsService.getString(db.CampaignOrderType),
+            campaignType: UtilsService.getString(db.CampaignType),
+            campaignAddress: UtilsService.getString(db.CampaignAddress),
+            campaignAddress2: UtilsService.getString(db.CampaignAddress2),
+            campaignState: UtilsService.getString(db.CampaignState),
+            campaignZip: UtilsService.getString(db.CampaignZip),
+            campaignSendDate: UtilsService.getString(db.CampaignSendDate),
+            landingPage: UtilsService.getString(db.LandingPage),
+            status: UtilsService.getString(db.Status),
+            updatedDate: UtilsService.getNumber(db.UpdatedDate),
+            createdDate: UtilsService.getNumber(db.CreatedDate),
+        }
+    }
+}

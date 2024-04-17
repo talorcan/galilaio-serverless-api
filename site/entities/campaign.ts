@@ -14,10 +14,17 @@ export enum CampaignCollaboratorType {
   branch 
 }
 
+export enum CampaignOrderType {
+  Basic = "basic",
+  Premium = "premium",
+  ReferralPlus = "referralPlus"
+}
+
 export interface Campaign {
   id: string; 
   name: string; 
   type: string; // refinance.....
+  orderType: string;
   client: string;
   status: string; // new, active, archived
   templateId: string;
@@ -160,38 +167,27 @@ export interface CampignContactNote {
   createdDate: number;
 }
 
-/*
+export enum CampaignOrderStatus {
+  new="new",
+  paid="paid",
+  archived="archived"
+}
 
-if user
-look for campaigns with userId
-
-if team
-look
-
-Collaborator
-
-- id
-- campaignId
-- userId
-- typeId
-- type (team, branch, individual)
-
-
-- get userId from token
-
-option 1:
-- check permission type on campaign (individual, team, branch)
-- get team
-- get team indiviual
-
-
-- save campaign
-- 
-
-- get campaigns
-- lookup user and campaign in collaborator table
-
-
-
-
-*/
+export interface CampaignOrder {
+  id: string;
+  contactFirstName: string;
+  contactLastName: string;
+  contactEmail: string;
+  contactPhone: string;
+  campaignOrderType: string;
+  campaignType: string;
+  campaignAddress: string;
+  campaignAddress2: string;
+  campaignState: string;
+  campaignZip: string;
+  campaignSendDate: string;
+  landingPage: string;
+  status: string;
+  updatedDate: number;
+  createdDate: number;
+}

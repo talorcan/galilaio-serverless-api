@@ -7,6 +7,7 @@ export * from './handlers/campaign-contact-favorite';
 export * from './handlers/campaign-contact-note';
 export * from './handlers/campaign-collaborators';
 export * from './handlers/campaign-queue';
+export * from './handlers/campaign-order';
 export * from './handlers/team';
 export * from './handlers/team-queue';
 export * from './handlers/lead';

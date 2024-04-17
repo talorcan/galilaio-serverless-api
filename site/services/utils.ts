@@ -26,6 +26,7 @@ export enum DBNames {
   GalilaioReport = "GalilaioReport",
   GalilaioLead = "GalilaioLead",
   GalilaioDispositionHistory = "GalilaioDispositionHistory",
+  GalilaioOrder = "GalilaioOrder"
 }
 
 export enum LogTypes {

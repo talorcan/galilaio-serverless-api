@@ -1,0 +1,126 @@
+import * as AWS from 'aws-sdk';
+import { v1 as uuid } from 'uuid';
+// entities
+import { CampaignOrder } from '../entities/campaign';
+// serives
+import CampaignOrderService from '../services/campaign-order';
+import UtilsService, { DBNames } from '../services/utils';
+
+const dynamoDB = new AWS.DynamoDB({
+    accessKeyId: process.env.M_AWS_KEY,
+    secretAccessKey: process.env.M_AWS_SECRET,
+});
+
+export const getCampaignOrdersByStatus = (event, context, callback) => {
+    const query = event.query;
+    const action = query.status ?? "new";
+    const limit = query.limit ?? 100;
+
+    console.log('query', query)
+
+    const params: any = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioOrder),
+        IndexName: 'Status-CreatedDate-index',
+        ExpressionAttributeNames: {
+            "#Status": "Status"
+        },
+        ExpressionAttributeValues: { ":s": { S: action } },
+        KeyConditionExpression: "#Status = :s",
+        ScanIndexForward: false,
+        Limit: limit
+    };
+
+    if (query.keyId) {
+        params.ExclusiveStartKey = {
+            Id: { S: query.keyId },
+            NextAction: { S: query.keyNextAction },
+            CreatedDate: { N: query.keyCreatedDate },
+        }
+    }
+
+    dynamoDB.query(params, (error, result) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            let campaignOrders: CampaignOrder[] = [];
+            result.Items.forEach((c) => {
+                campaignOrders.push(CampaignOrderService.getCampaignOrderEntity(c))
+            })
+
+            callback(null, {
+                results: campaignOrders,
+                lastKey: (result.LastEvaluatedKey ? {
+                    keyId: result.LastEvaluatedKey.Id.S,
+                    keyStatus: result.LastEvaluatedKey.Status.S,
+                    keyCreatedDate: result.LastEvaluatedKey.CreatedDate.N
+                } : null)
+            });
+        }
+    });
+}
+
+export const createCampaignOrder = (event, context, callback) => {
+    const data = event.body;
+
+    if (!data.contactFirstName) {
+        callback('contactFirstName required', null);
+    }
+    if (!data.contactLastName) {
+        callback('contactLastName required', null);
+    }
+    if (!data.contactEmail) {
+        callback('contactEmail required', null);
+    }
+    if (!data.contactPhone) {
+        callback('contactPhone required', null);
+    }
+    if (!data.campaignOrderType) {
+        callback('campaignOrderType required', null);
+    }
+    if (!data.campaignType) {
+        callback('campaignType required', null);
+    }
+    if (!data.campaignAddress) {
+        callback('campaignAddress required', null);
+    }
+    if (!data.campaignState) {
+        callback('campaignState required', null);
+    }
+    if (!data.campaignZip) {
+        callback('campaignZip required', null);
+    }
+    if (!data.campaignSendDate) {
+        callback('campaignSendDate required', null);
+    }
+
+    const newId = uuid();
+    const params = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioOrder),
+        Item: {
+            'Id': { S: newId },
+            'ContactFirstName': { S: data.contactFirstName },
+            'ContactLastName': { S: data.contactLastName },
+            'ContactEmail': { S: data.contactEmail },
+            'ContactPhone': { S: data.contactPhone },
+            'CampaignOrderType': { S: data.campaignOrderType },
+            'CampaignType': { S: data.campaignType },
+            'CampaignAddress': { S: data.campaignAddress },
+            'CampaignAddress2': { S: data.campaignAddress2 || 'null' },
+            'CampaignState': { S: data.campaignState },
+            'CampaignZip': { S: data.campaignZip },
+            'CampaignSendDate': { S: data.campaignSendDate },
+            'LandingPage': { S: data.landingPage || 'null' },
+            'Status': { S: data.status || 'new' },
+            'UpdatedDate': { N: new Date().getTime().toString() },
+            'CreatedDate': { N: new Date().getTime().toString() }
+        }
+    };
+    dynamoDB.putItem(params, (error, res) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            callback(null, { id: newId });
+        }
+    })
+}
+

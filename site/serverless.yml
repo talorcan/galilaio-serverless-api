@@ -512,6 +512,23 @@ functions:
           method: DELETE
           cors: true
           integration: lambda
+  # campign order
+  getCampaignOrdersByStatus:
+    handler: handler.getCampaignOrdersByStatus
+    events:
+      - http:
+          path: campaign/orders
+          method: GET
+          cors: true
+          integration: lambda
+  createCampaignOrder:
+    handler: handler.createCampaignOrder
+    events:
+      - http:
+          path: campaign/order
+          method: POST
+          cors: true
+          integration: lambda
   # lead
   getLeads:
     handler: handler.getLeads

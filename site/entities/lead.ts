@@ -21,8 +21,10 @@ export interface Lead {
 /*
 NextAction
 - followUp
+- followedUp
 - none
 NextActionType
+- 
 - call 
 - text
 */

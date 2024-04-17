@@ -144,3 +144,43 @@ leads
 - get all leads across campaigns
 - get by team id
 - fields
+
+Campaign Order:
+- Id
+- ContactFirstName
+- ContactLastName
+- ContactEmail
+- ContactPhone
+- CampaignOrderType
+- CampaignType
+- CampaignAddress
+- CampaignAddress2
+- CampaignState
+- CampaignZip
+- CampaignSendDate
+- LandingPage
+- Status (New, Archived. Deleted)
+- UpdatedDate
+- CreatedDate
+
+lead cron:
+- pull all leads daily
+- put all leads into queue
+- process each lead
+    - get campaign
+    - check campaign type
+    - check if status needs to be updated
+        - Basic: no auto follow up
+        - Premium: 
+            - if >= 24 hrs and 2 touch - set status followUpText
+            -
+
+Text team:
+    - sees all leads that are text only
+    - admin/leads/text
+    - followUpText
+    - send text/disposition and add touch
+Call team:
+    - sees all leads that are call only
+    - admin/leads/call
+    - followUpCall
