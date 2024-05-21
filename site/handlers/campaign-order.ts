@@ -1,5 +1,6 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
+import axios from 'axios';
 // entities
 import { CampaignOrder } from '../entities/campaign';
 // serives
@@ -10,6 +11,8 @@ const dynamoDB = new AWS.DynamoDB({
     accessKeyId: process.env.M_AWS_KEY,
     secretAccessKey: process.env.M_AWS_SECRET,
 });
+
+const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
 
 export const getCampaignOrdersByStatus = (event, context, callback) => {
     const query = event.query;
@@ -120,6 +123,16 @@ export const createCampaignOrder = (event, context, callback) => {
             callback(error, null);
         } else {
             callback(null, { id: newId });
+            // const messageDataBody = {
+            //     toPhoneNumber: '+17609852619',
+            //     fromPhoneNumber: '+18332119883',
+            //     message: 'New Order Created! - https://www.galilaio.com/admin/orders',
+            // };
+            // axios.post(`${notificationApiUrl}/message/send`, messageDataBody).then(() => {
+            //     callback(null, { id: newId });
+            // }).catch((messageError) => {
+            //     callback(messageError, null);
+            // });
         }
     })
 }
