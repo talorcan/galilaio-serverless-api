@@ -454,6 +454,10 @@ export default class CampaignContactService {
         message = message.replace('%ref_id%', contact.refId);
       }
 
+      if (contact && contact.city) {
+        message = message.replace('%city%', contact.city);
+      }
+
       if (contact && campaign.contactName) {
         message = message.replace('%agent_first_name%', campaign.contactName);
       }
