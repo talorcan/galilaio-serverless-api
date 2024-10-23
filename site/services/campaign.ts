@@ -52,6 +52,7 @@ export default class CampaignService {
       totalLeads: UtilsService.getNumber(db.TotalLeads),
       paymentId: UtilsService.getString(db.PaymentId),
       newMessage: UtilsService.getBool(db.NewMessage),
+      orderId: UtilsService.getString(db.OrderId),
     }
   }
 

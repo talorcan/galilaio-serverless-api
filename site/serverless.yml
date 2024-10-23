@@ -513,6 +513,14 @@ functions:
           cors: true
           integration: lambda
   # campign order
+  getCampaignOrderById:
+    handler: handler.getCampaignOrderById
+    events:
+      - http:
+          path: campaign/order/{id}
+          method: GET
+          cors: true
+          integration: lambda
   getCampaignOrdersByStatus:
     handler: handler.getCampaignOrdersByStatus
     events:
@@ -527,6 +535,14 @@ functions:
       - http:
           path: campaign/order
           method: POST
+          cors: true
+          integration: lambda
+  updateCampaignOrder:
+    handler: handler.updateCampaignOrder
+    events:
+      - http:
+          path: campaign/order/{id}
+          method: PUT
           cors: true
           integration: lambda
   # lead

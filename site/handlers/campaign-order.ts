@@ -12,7 +12,28 @@ const dynamoDB = new AWS.DynamoDB({
     secretAccessKey: process.env.M_AWS_SECRET,
 });
 
-const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
+export const getCampaignOrderById = (event, context, callback) => {
+
+    const id = event.path.id;
+    if (!id) {
+        callback('Campaign Order ID required');
+    }
+
+    const params = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioOrder),
+        Key: { 'Id': { S: id } }
+    };
+
+    dynamoDB.getItem(params, (error, result) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            callback(null, CampaignOrderService.getCampaignOrderEntity(result.Item));
+        }
+    });
+
+}
+
 
 export const getCampaignOrdersByStatus = (event, context, callback) => {
     const query = event.query;
@@ -135,5 +156,42 @@ export const createCampaignOrder = (event, context, callback) => {
             // });
         }
     })
+}
+
+export const updateCampaignOrder = (event, context, callback) => {
+
+    const id = event.path.id;
+    const data = event.body;
+    if (!id) {
+        callback('Campaign Order ID required');
+    }
+    if (!data) {
+        callback('Campaign Order data required');
+    }
+
+    const paramsUpdateCampaignOrder = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+        Key: {
+            "Id": { S: id }
+        },
+        UpdateExpression: "set #Status = :s, UpdatedDate = :ud",
+        ExpressionAttributeNames: {
+            "#Status": "Status"
+        },
+        ExpressionAttributeValues: {
+            ":s": { S: data.status },
+            ":ud": { N: new Date().getTime().toString() },
+        },
+        ReturnValues: "UPDATED_NEW"
+    }
+
+    dynamoDB.updateItem(paramsUpdateCampaignOrder, (error, res) => {
+        if (error) {
+            callback(error, null);
+        } else {
+            callback(null, id);
+        }
+    });
+
 }
 

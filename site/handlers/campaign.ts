@@ -303,7 +303,8 @@ export const createCampaign = (event, context, callback) => {
       'TotalOptOuts': { N: "0" },
       'TotalNonResponsive': { N: "0" },
       'TotalApplications': { N: "0" },
-      'PaymentId': { S: data.paymentId ? data.paymentId : 'null' }
+      'PaymentId': { S: data.paymentId ? data.paymentId : 'null' },
+      'OrderId': { S: data.orderId ? data.orderId : 'null' }
     }
   };
   dynamoDB.putItem(params, (error, res) => {

@@ -46,6 +46,7 @@ export interface Campaign {
   totalLeads: number;
   paymentId?: string;
   newMessage: boolean;
+  orderId?: string;
 }
 
 export enum CampaignContactStatus {
@@ -169,6 +170,7 @@ export interface CampignContactNote {
 
 export enum CampaignOrderStatus {
   new="new",
+  created="created",
   paid="paid",
   archived="archived"
 }
