@@ -290,3 +290,29 @@ export const getToken = (event, context, callback) => {
 export const refreshToken = (event, context, callback) => {
 
 }
+
+export const archiveCampaigns = (event, context, callback) => {
+  // get all active campaigns
+  // loop until re have retreived all
+  // post into SQS queue
+  // queue will process one-by-one
+
+  const paramsImages = {
+    TableName: tableName,
+    IndexName: 'TypeId-index',
+    ExpressionAttributeValues: { ":t": { S: id } },
+    KeyConditionExpression: "TypeId = :t"
+  };
+  dynamoDB.query(paramsImages, (error: any, result: AWS.DynamoDB.QueryOutput) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let logs: Log[] = [];
+      result.Items.forEach((log) => {
+        logs.push(LogService.convertToEntity(log));
+      });
+      callback(null, logs);
+    }
+  });
+
+}

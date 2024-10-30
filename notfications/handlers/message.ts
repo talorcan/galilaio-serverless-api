@@ -214,37 +214,42 @@ export const hookIncomingMessage = (event, context, callback) => {
             QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaignContact), 'UpdateCampaignContact', groupRes.contactId, campaignContactStatus).then((res) => {
               QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', groupRes.campaignId, campaignStat).then((res) => {
                 QueueService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignResponse', groupRes.campaignId, responseBody).then((res) => {
-                  //log
-                  UtilsService.logger(LogTypes.MessageReply, groupRes.contactId, messageBody).then(() => {
-                    // all done
-                    cb(null, messageRes);
-                  }).catch(() => {
-                    cb(null, messageRes);
+
+                  // success return tracing data
+                  cb(null, {
+                    contactId: groupRes.contactId,
+                    campaignId: groupRes.campaignId,
+                    messageId: messageRes.id,
+                    newStatus,
+                    campaignStat,
+                    campaignContactStatus,
+                    responseBody
                   });
+
                 }).catch((error) => {
-                  UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+                  console.log('hookIncomingMessage - error - CampaignResponse', error);
                   cb(error, null);
                 });
               }).catch((error) => {
-                UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+                console.log('hookIncomingMessage - error - CampaignStat', error);
                 cb(error, null);
               });
             }).catch((error) => {
-              UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+              console.log('hookIncomingMessage - error - UpdateCampaignContact', error);
               cb(error, null);
             });
           }).catch((error) => {
-            UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+            console.log('hookIncomingMessage - error - updateMessageGroupStatus', error);
             cb(error, null);
           });
         }).catch((error) => {
-          UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+          console.log('hookIncomingMessage - error - createMessage', error);
           cb(error, null);
         });
 
       }, (error: any, results: any) => {
-        console.log('hookIncomingMessage - error', error);
         if (error) {
+          console.log('hookIncomingMessage - error - async', error);
           callback(error, null);
         } else {
           callback(null, results);
@@ -253,14 +258,13 @@ export const hookIncomingMessage = (event, context, callback) => {
       });
 
     }).catch((error) => {
-      // log
-      UtilsService.logger(LogTypes.MessageError, replyBody.messageId, error);
+      console.log('hookIncomingMessage - error - getMessageGroupsByPhone', error);
       callback(error, null);
     });
 
 
   } catch (error) {
-    UtilsService.logger(LogTypes.MessageError, event.body.messageId, error);
+    console.log('hookIncomingMessage - error', error);
     callback('webhook error', null);
   }
 
