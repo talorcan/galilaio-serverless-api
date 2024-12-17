@@ -30,7 +30,6 @@ export default class CampaignService {
       id: UtilsService.getString(db.Id),
       name: UtilsService.getString(db.Name),
       type: UtilsService.getString(db.Type),
-      orderType: UtilsService.getString(db.OrderType),
       client: UtilsService.getString(db.Client),
       status: UtilsService.getString(db.Status),
       templateId: UtilsService.getString(db.TemplateId),
@@ -53,6 +52,7 @@ export default class CampaignService {
       paymentId: UtilsService.getString(db.PaymentId),
       newMessage: UtilsService.getBool(db.NewMessage),
       orderId: UtilsService.getString(db.OrderId),
+      orderType: UtilsService.getString(db.OrderType),
     }
   }
 

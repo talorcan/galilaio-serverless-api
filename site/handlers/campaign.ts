@@ -1,7 +1,7 @@
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 // entities
-import { Campaign } from '../entities/campaign';
+import { Campaign, CampaignOrderType } from '../entities/campaign';
 // serives
 import CampaignService from '../services/campaign';
 import QueueService from '../services/queue';
@@ -304,7 +304,8 @@ export const createCampaign = (event, context, callback) => {
       'TotalNonResponsive': { N: "0" },
       'TotalApplications': { N: "0" },
       'PaymentId': { S: data.paymentId ? data.paymentId : 'null' },
-      'OrderId': { S: data.orderId ? data.orderId : 'null' }
+      'OrderId': { S: data.orderId ? data.orderId : 'null' },
+      'OrderType': { S: data.orderType ? data.orderType : CampaignOrderType.Basic },
     }
   };
   dynamoDB.putItem(params, (error, res) => {
