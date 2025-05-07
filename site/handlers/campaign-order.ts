@@ -107,6 +107,9 @@ export const createCampaignOrder = (event, context, callback) => {
     if (!data.campaignAddress) {
         callback('campaignAddress required', null);
     }
+    if (!data.campaignCity) {
+        callback('campaignCity required', null);
+    }
     if (!data.campaignState) {
         callback('campaignState required', null);
     }
@@ -130,6 +133,7 @@ export const createCampaignOrder = (event, context, callback) => {
             'CampaignType': { S: data.campaignType },
             'CampaignAddress': { S: data.campaignAddress },
             'CampaignAddress2': { S: data.campaignAddress2 || 'null' },
+            'CampaignCity': { S: data.campaignCity },
             'CampaignState': { S: data.campaignState },
             'CampaignZip': { S: data.campaignZip },
             'CampaignSendDate': { S: data.campaignSendDate },
@@ -170,7 +174,7 @@ export const updateCampaignOrder = (event, context, callback) => {
     }
 
     const paramsUpdateCampaignOrder = {
-        TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+        TableName: UtilsService.getDBName(DBNames.GalilaioOrder),
         Key: {
             "Id": { S: id }
         },
@@ -194,4 +198,25 @@ export const updateCampaignOrder = (event, context, callback) => {
     });
 
 }
+
+export const deleteCampaignOrder = (event, context, callback) => {
+
+    const id = event.path.id;
+    if (!id) {
+      callback('Order ID Required');
+    }
+  
+    const params = {
+      Key: { 'Id': { S: id } },
+      TableName: UtilsService.getDBName(DBNames.GalilaioOrder)
+    };
+    dynamoDB.deleteItem(params, (err, data) => {
+      if (err) {
+        callback(err, null);
+      } else {
+        callback(null, data);
+      }
+    });
+  
+  }
 

@@ -170,6 +170,7 @@ export interface CampignContactNote {
 
 export enum CampaignOrderStatus {
   new="new",
+  sent="sent",
   created="created",
   paid="paid",
   archived="archived"

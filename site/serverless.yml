@@ -545,6 +545,14 @@ functions:
           method: PUT
           cors: true
           integration: lambda
+  deleteCampaignOrder:
+    handler: handler.deleteCampaignOrder
+    events:
+      - http:
+          path: campaign/order/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
   # lead
   getLeads:
     handler: handler.getLeads

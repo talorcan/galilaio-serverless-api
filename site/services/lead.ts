@@ -30,6 +30,7 @@ export default class LeadService {
       nextAction: UtilsService.getString(db.NextAction),
       nextActionType: UtilsService.getString(db.NextActionType),
       status: UtilsService.getString(db.Status),
+      userId: UtilsService.getString(db.UserId),
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),
     }

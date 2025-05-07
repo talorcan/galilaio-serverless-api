@@ -14,6 +14,7 @@ export interface Lead {
     nextAction: string;
     nextActionType: string;
     status: string;
+    userId: string;
     updatedDate: number;
     createdDate: number;
 }
