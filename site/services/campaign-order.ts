@@ -27,6 +27,7 @@ export default class CampaignOrderService {
       campaignZip: UtilsService.getString(db.CampaignZip),
       campaignSendDate: UtilsService.getString(db.CampaignSendDate),
       landingPage: UtilsService.getString(db.LandingPage),
+      linkPage: UtilsService.getString(db.LinkPage),
       shortLink: UtilsService.getString(db.ShortLink),
       status: UtilsService.getString(db.Status),
       templateId: UtilsService.getString(db.TemplateId),

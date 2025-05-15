@@ -138,6 +138,7 @@ export const createCampaignOrder = (event, context, callback) => {
             'CampaignZip': { S: data.campaignZip },
             'CampaignSendDate': { S: data.campaignSendDate },
             'LandingPage': { S: data.landingPage || 'null' },
+            'LinkPage': { S: data.linkPage || 'null' },
             'ShortLink': { S: data.shortLink || 'null' },
             'TemplateId': { S: data.templateId || 'null' },
             'Status': { S: data.status || 'new' },
@@ -184,7 +185,7 @@ export const updateCampaignOrder = (event, context, callback) => {
         Key: {
             "Id": { S: id }
         },
-        UpdateExpression: "set #Status = :s, TemplateId = :ti, Tags = :t, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
+        UpdateExpression: "set #Status = :s, TemplateId = :ti, Tags = :t, LinkPage = :lp, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
         ExpressionAttributeNames: {
             "#Status": "Status"
         },
@@ -192,6 +193,7 @@ export const updateCampaignOrder = (event, context, callback) => {
             ":s": { S: data.status },
             ":ti": { S: data.templateId || 'null' },
             ":t": { S: data.tags ? JSON.stringify(data.tags) : 'null' },
+            ":lp": { S: data.linkPage || 'null' },
             ":sl": { S: data.shortLink || 'null' },
             ":pr": { S: data.paidReceipt || 'null' },
             ":pd": { N: data.paidDate ? data.paidDate.toString() : '0' },

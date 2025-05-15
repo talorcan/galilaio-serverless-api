@@ -191,6 +191,7 @@ export interface CampaignOrder {
   campaignZip: string;
   campaignSendDate: string;
   landingPage: string;
+  linkPage: string;
   shortLink: string;
   templateId: string;
   status: string;
