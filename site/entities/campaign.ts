@@ -186,11 +186,18 @@ export interface CampaignOrder {
   campaignType: string;
   campaignAddress: string;
   campaignAddress2: string;
+  campaignCity: string;
   campaignState: string;
   campaignZip: string;
   campaignSendDate: string;
   landingPage: string;
+  shortLink: string;
+  templateId: string;
   status: string;
+  tags: string;
+  userId: string;
+  paidReceipt: string;
+  paidDate: string;
   updatedDate: number;
   createdDate: number;
 }

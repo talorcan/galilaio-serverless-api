@@ -138,7 +138,13 @@ export const createCampaignOrder = (event, context, callback) => {
             'CampaignZip': { S: data.campaignZip },
             'CampaignSendDate': { S: data.campaignSendDate },
             'LandingPage': { S: data.landingPage || 'null' },
+            'ShortLink': { S: data.shortLink || 'null' },
+            'TemplateId': { S: data.templateId || 'null' },
             'Status': { S: data.status || 'new' },
+            'Tags': { S: data.tags ? JSON.stringify(data.tags) : 'null' },
+            'UserId' : { S: data.userId || 'null' },
+            'PaidReceipt' : { S: data.paidReceipt || 'null' },
+            'PaidDate' : { N: data.paidDate ? data.paidDate.toString() : '0' },
             'UpdatedDate': { N: new Date().getTime().toString() },
             'CreatedDate': { N: new Date().getTime().toString() }
         }
@@ -178,12 +184,17 @@ export const updateCampaignOrder = (event, context, callback) => {
         Key: {
             "Id": { S: id }
         },
-        UpdateExpression: "set #Status = :s, UpdatedDate = :ud",
+        UpdateExpression: "set #Status = :s, TemplateId = :ti, Tags = :t, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
         ExpressionAttributeNames: {
             "#Status": "Status"
         },
         ExpressionAttributeValues: {
             ":s": { S: data.status },
+            ":ti": { S: data.templateId || 'null' },
+            ":t": { S: data.tags ? JSON.stringify(data.tags) : 'null' },
+            ":sl": { S: data.shortLink || 'null' },
+            ":pr": { S: data.paidReceipt || 'null' },
+            ":pd": { N: data.paidDate ? data.paidDate.toString() : '0' },
             ":ud": { N: new Date().getTime().toString() },
         },
         ReturnValues: "UPDATED_NEW"

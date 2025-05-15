@@ -113,16 +113,16 @@ export default class MessageService {
 
       const paramsUpdateInvoice = {
         TableName: tableMessageGroup,
-        Key:{
+        Key: {
           "Id": { S: groupId }
         },
         UpdateExpression: "set GroupStatus = :s",
-        ExpressionAttributeValues:{
-            ":s" : { S: MessageGroupStatus[status] }
+        ExpressionAttributeValues: {
+          ":s": { S: MessageGroupStatus[status] }
         },
-        ReturnValues:"UPDATED_NEW"
+        ReturnValues: "UPDATED_NEW"
       }
-      
+
       dynamoDB.updateItem(paramsUpdateInvoice, (error, res) => {
         if (error) {
           reject(error);
@@ -245,8 +245,8 @@ export default class MessageService {
     if (message.indexOf('yes') !== -1 || message.indexOf('interested') !== -1 || message.indexOf('tell me more') !== -1) {
       positiveResponse = true;
     }
-    return { 
-      campaignId, 
+    return {
+      campaignId,
       contactId,
       messageText: replyMessage,
       positiveResponse
@@ -302,7 +302,7 @@ export default class MessageService {
 
   }
 
-  
+
 
 
 
