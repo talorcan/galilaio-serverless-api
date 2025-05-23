@@ -143,6 +143,7 @@ export const createCampaignOrder = (event, context, callback) => {
             'TemplateId': { S: data.templateId || 'null' },
             'Status': { S: data.status || 'new' },
             'Tags': { S: data.tags ? JSON.stringify(data.tags) : 'null' },
+            'Attributes': { S: data.attributes ? JSON.stringify(data.attributes) : 'null' },
             'UserId' : { S: data.userId || 'null' },
             'PaidReceipt' : { S: data.paidReceipt || 'null' },
             'PaidDate' : { N: data.paidDate ? data.paidDate.toString() : '0' },

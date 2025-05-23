@@ -196,6 +196,7 @@ export interface CampaignOrder {
   templateId: string;
   status: string;
   tags: string;
+  atrributes: string;
   userId: string;
   paidReceipt: string;
   paidDate: string;
