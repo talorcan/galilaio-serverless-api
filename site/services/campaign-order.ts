@@ -32,10 +32,11 @@ export default class CampaignOrderService {
       status: UtilsService.getString(db.Status),
       templateId: UtilsService.getString(db.TemplateId),
       tags: UtilsService.getJson(db.Tags),
-      atrributes: UtilsService.getJson(db.Atrributes),
+      attributes: UtilsService.getJson(db.Attributes),
       userId: UtilsService.getString(db.UserId),
       paidReceipt: UtilsService.getString(db.PaidReceipt),
       paidDate: UtilsService.getString(db.PaidDate),
+      createdByUserId: UtilsService.getString(db.CreatedByUserId),
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),
     }

@@ -147,6 +147,7 @@ export const createCampaignOrder = (event, context, callback) => {
             'UserId' : { S: data.userId || 'null' },
             'PaidReceipt' : { S: data.paidReceipt || 'null' },
             'PaidDate' : { N: data.paidDate ? data.paidDate.toString() : '0' },
+            'CreatedByUserId' : { S: data.createdByUserId || 'null' },
             'UpdatedDate': { N: new Date().getTime().toString() },
             'CreatedDate': { N: new Date().getTime().toString() }
         }
