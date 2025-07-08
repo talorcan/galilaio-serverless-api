@@ -1,0 +1,171 @@
+service: galilaioLead
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  profile: micazza
+  region: ${env:M_AWS_REGION}
+  stage: dev
+  environment:
+    STAGE: ${env:STAGE}
+    ENVIRONMENT: ${env:ENVIRONMENT}
+    M_AWS_REGION: ${env:M_AWS_REGION}
+    M_AWS_KEY: ${env:M_AWS_KEY}
+    M_AWS_SECRET: ${env:M_AWS_SECRET}
+    M_CLOUDFRONT: ${env:M_CLOUDFRONT}
+    M_SQS_URL: ${env:M_SQS_URL}
+    DNC_KEY: ${env:DNC_KEY}
+    ELASTIC_SEARCH_URL: ${env:ELASTIC_SEARCH_URL}
+    API_NOTIFICATION: ${env:API_NOTIFICATION}
+    API_CORE: ${env:API_CORE}
+    ES_USERNAME: ${env:ES_USERNAME}
+    ES_PASSWORD: ${env:ES_PASSWORD}
+
+plugins:
+  - serverless-webpack
+  - serverless-offline
+  - serverless-offline-sqs 
+  - serverless-offline-schedule
+  - serverless-prune-plugin
+
+custom:
+  webpackIncludeModules: true
+  serverless-offline:
+    lambdaPort: 5007
+    httpPort: 4007
+  serverless-offline-sqs:
+    region: ${env:M_AWS_REGION}
+    accessKeyId: ${env:M_AWS_KEY}
+    secretAccessKey: ${env:M_AWS_SECRET}
+
+functions:
+  auth:
+    handler: handler.auth
+  # sqs
+  queueLead:
+     handler: handler.queueLead
+     timeout: 60
+     events:
+      - sqs: 
+          arn: arn:aws:sqs:us-west-2:184417857087:qalilaio-lead
+          batchSize: 1
+  # cron
+  leadScheduler:
+    handler: handler.leadScheduler
+    events:
+      - schedule: rate(1 day)
+  # lead
+  getLeads:
+    handler: handler.getLeads
+    events:
+      - http:
+          path: leads
+          method: GET
+          cors: true
+          integration: lambda
+  getLeadById:
+    handler: handler.getLeadById
+    events:
+      - http:
+          path: lead/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getLeadsByCampaignId:
+    handler: handler.getLeadsByCampaignId
+    events:
+      - http:
+          path: leads/campaign/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getLeadsByCampaignIds:
+    handler: handler.getLeadsByCampaignIds
+    events:
+      - http:
+          path: leads/campaigns
+          method: POST
+          cors: true
+          integration: lambda
+  createLead:
+    handler: handler.createLead
+    events:
+      - http:
+          path: lead
+          method: POST
+          cors: true
+          integration: lambda
+  createCampaignLead:
+    handler: handler.createCampaignLead
+    events:
+      - http:
+          path: lead/campaign
+          method: POST
+          cors: true
+          integration: lambda
+  updateLead:
+    handler: handler.updateLead
+    events:
+      - http:
+          path: lead/{id}
+          method: PUT
+          cors: true
+          integration: lambda
+  updateContactLead:
+    handler: handler.updateContactLead
+    events:
+      - http:
+          path: lead/{id}/contact/{contactId}
+          method: PUT
+          cors: true
+          integration: lambda
+  deleteLead:
+    handler: handler.deleteLead
+    events:
+      - http:
+          path: lead/{id}
+          method: DELETE
+          cors: true
+          integration: lambda
+  leadStream:
+    handler: handler.leadStream
+    events:
+      - stream:
+          arn: arn:aws:dynamodb:us-west-2:184417857087:table/GalilaioLead/stream/2023-07-19T06:42:15.336
+          batchSize: 100
+          startingPosition: LATEST
+          enabled: true
+  leadQueryPost:
+    handler: handler.leadQueryPost
+    events:
+      - http:
+          path: leads/_search
+          method: POST
+          cors: true
+          integration: lambda
+  fixLeads:
+    handler: handler.fixLeads
+    events:
+      - http:
+          path: leads/fix/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  # lead disposition 
+  getDispositionHistoryByLeadId:
+    handler: handler.getDispositionHistoryByLeadId
+    events:
+      - http:
+          path: disposition/history/lead/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createDispositionHistory:
+    handler: handler.createDispositionHistory
+    events:
+      - http:
+          path: disposition/history
+          method: POST
+          cors: true
+          integration: lambda

@@ -1,0 +1,13 @@
+diff --git a/node_modules/serverless-offline-schedule/dist/src/scheduler.js b/node_modules/serverless-offline-schedule/dist/src/scheduler.js
+index 4081c6f..546c4b2 100644
+--- a/node_modules/serverless-offline-schedule/dist/src/scheduler.js
++++ b/node_modules/serverless-offline-schedule/dist/src/scheduler.js
+@@ -37,7 +37,7 @@ class OfflineScheduler {
+                 return scheduleEvents.map(event => {
+                     return {
+                         functionName,
+-                        cron: utils_1.convertExpressionToCron(event['schedule'].rate),
++                        cron: utils_1.convertExpressionToCron(event['schedule']),
+                         input: event['schedule'].input || {},
+                     };
+                 });
