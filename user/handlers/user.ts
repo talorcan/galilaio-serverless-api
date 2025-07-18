@@ -111,13 +111,13 @@ export const getUsers = (event, context, callback) => {
 
     const email = event.query.email.replace(' ', '+');
 
-    const paramsImages = {
+    const paramsUsers = {
       TableName: table,
       IndexName: 'Email-index',
       ExpressionAttributeValues: { ":e": { S: email } },
       KeyConditionExpression: "Email = :e"
     };
-    dynamoDB.query(paramsImages, (error: any, res: any) => {
+    dynamoDB.query(paramsUsers, (error: any, res: any) => {
       if (error) {
         callback(error, null);
       } else {
@@ -136,9 +136,18 @@ export const getUsers = (event, context, callback) => {
 
   } else {
 
-    const params = {
-      TableName: table
+    const limit = event.query.limit ? event.query.limit : 100;
+    const lastKey = event.query.lastKey || '';
+
+    const params: any = {
+      TableName: table,
+      Limit: limit ? limit : 100
     };
+    if (lastKey) {
+      params.ExclusiveStartKey = {
+        UserId: { S: lastKey }
+      }
+    }
     dynamoDB.scan(params, (error, result: AWS.DynamoDB.ScanOutput) => {
       if (error) {
         callback(error, null);
@@ -208,6 +217,7 @@ export const createUser = (event, context, callback) => {
       'Name': { S: data.name },
       'Email': { S: data.email },
       'Phone': { S: (data.phone ? data.phone : '0') },
+      'Type': { S: (data.type ? data.type : 'user') },
       'Role': { S: (data.role ? data.role : 'user') },
       'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
       'Image': { S: (data.image ? data.image : 'null') },
@@ -310,7 +320,7 @@ export const updateUser = (event, context, callback) => {
       ":p": { S: data.phone },
       ":r": { S: data.role },
       ":ei": { S: (data.externalId ? data.externalId : 'null') },
-      ":i": { S: data.image },
+      ":i": { S: data.image ? data.image : 'null' },
       ':ct': { BOOL: (data.canText ? data.canText : false) },
       ":s": { S: (data.status ? data.status : 'active') }
     },

@@ -1,3 +1,17 @@
+// roles
+// will used to hide and show items on the page
+/*
+admin
+accountManager - galilaio users
+leads - view and respond to next actions
+callCenter - can only see call leads
+textCenter - can only see text leads
+realator - ???
+lender - ???
+title - ???
+*/
+
+
 export interface User {
     id: string;
     userId?: string;
@@ -11,6 +25,21 @@ export interface User {
     status: string;
     canText: boolean;
     createdDate: number;
+}
+
+export enum Roles {
+    user = "user",
+    admin = "admin",
+    accountManager = "accountManager",
+    leads = "leads",
+    loanofficer = "loanofficer",
+    branchmanager = "branchmanager",
+    orgadmin = "orgadmin",
+    textCenter = "textCenter",
+    callcenter = "callcenter",
+    realtor = "realtor",
+    lender = "lender",
+    title = "title"
 }
 
 export enum UserStatus {
