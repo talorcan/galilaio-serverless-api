@@ -31,13 +31,12 @@
   },
   "devDependencies": {
     "@types/async": "^3.2.12",
-    "@types/lodash": "^4.14.182",
-    "@types/node": "^10.17.60",
+    "@types/lodash": "^4.17.20",
+    "@types/node": "^16.11.39",
     "serverless-offline": "8.8.0",
-    "serverless-webpack": "^5.7.0",
-    "ts-loader": "^6.2.2",
-    "typescript": "^3.9.10",
-    "webpack": "^4.46.0",
-    "webpack-node-externals": "^1.7.2"
+    "serverless-webpack": "^5.15.1",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.7.2",
+    "webpack-node-externals": "^3.0.0"
   }
 }

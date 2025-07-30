@@ -15,6 +15,8 @@ export default class UserService {
       image: UserService.getImage(userDB.Image),
       status: UserService.getString(userDB.Status),  
       canText: UserService.getBool(userDB.CanText),
+      type: UserService.getString(userDB.Type),
+      parentId: UserService.getString(userDB.ParentId),
       createdDate: UserService.getNumber(userDB.CreatedDate)
     }
   }

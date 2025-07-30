@@ -4,6 +4,7 @@ import { User } from '../entities/user';
 import UserService from '../services/user';
 import Auth from '@aws-amplify/auth';
 import Amplify from '@aws-amplify/core';
+import { CognitoIdentityServiceProvider } from 'aws-sdk';
 
 Amplify.configure({
   Auth: {
@@ -85,7 +86,7 @@ export const userPasswordReset = (event, context, callback) => {
   }
 
   const params = {
-    Password: 'Password1,',
+    Password: data.password || 'Password1,',
     UserPoolId: process.env.M_USER_POOL_ID, /* required */
     Username: data.username,
     Permanent: true
@@ -193,6 +194,50 @@ export const getUserById = (event, context, callback) => {
   });
 }
 
+export const getUserByType = (event, context, callback) => {
+  
+  const userType = event.path.id;
+  const query = event.query;
+  const limit = query.limit ? query.limit : 100;
+
+  const params: any = {
+    TableName: table,
+    IndexName: 'Type-index',
+    ExpressionAttributeNames: {
+      "#Type": "Type"
+    },
+    ExpressionAttributeValues: { ":t": { S: userType } },
+    KeyConditionExpression: "#Type = :t",
+    Limit: limit
+  };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      UserId: { S: query.keyId },
+      Type: { S: query.keyType }
+    }
+  }
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let users: User[] = [];
+        result.Items.forEach((user) => {
+          users.push(UserService.getUserEntity(user))
+        });
+
+      callback(null, {
+        results: users,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.UserId.S,
+          keyType: result.LastEvaluatedKey.Type.S,
+        } : null)
+      });
+    }
+  });
+}
+
 export const createUser = (event, context, callback) => {
 
   const data = event.body;
@@ -217,12 +262,13 @@ export const createUser = (event, context, callback) => {
       'Name': { S: data.name },
       'Email': { S: data.email },
       'Phone': { S: (data.phone ? data.phone : '0') },
-      'Type': { S: (data.type ? data.type : 'user') },
       'Role': { S: (data.role ? data.role : 'user') },
       'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
       'Image': { S: (data.image ? data.image : 'null') },
       'Status': { S: (data.status ? data.status : 'active') },
       'CanText': { BOOL: (data.canText ? data.canText : false) },
+      'Type': { S: (data.type ? data.type : 'user') },
+      'ParentId': { S: (data.parentId ? data.parentId : 'null') },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
   };
@@ -268,6 +314,8 @@ export const createAuthUser = (event, context, callback) => {
           'ExternalId': { S: (data.externalId ? data.externalId : 'null') },
           'Image': { S: (data.image ? data.image : 'null') },
           'CanText': { BOOL: (data.canText ? data.canText : false) },
+          'Type': { S: (data.type ? data.type : 'user') },
+          'ParentId': { S: (data.parentId ? data.parentId : 'null') },
           'CreatedDate': { N: new Date().getTime().toString() }
         }
       };
@@ -307,11 +355,12 @@ export const updateUser = (event, context, callback) => {
     Key: {
       "UserId": { S: userId }
     },
-    UpdateExpression: "set AuthId = :a, #Name = :n, Email = :e, Phone = :p, #Role = :r, ExternalId = :ei, Image = :i, CanText = :ct,#Status = :s",
+    UpdateExpression: "set AuthId = :a, #Name = :n, Email = :e, Phone = :p, #Role = :r, ExternalId = :ei, Image = :i, CanText = :ct, #Status = :s, #Type = :t, ParentId = :pi",
     ExpressionAttributeNames: {
       "#Status": "Status",
       "#Name": "Name",
-      "#Role": "Role"
+      "#Role": "Role",
+      "#Type": "Type"
     },
     ExpressionAttributeValues: {
       ":a": { S: (data.authId ? data.authId : 'null') },
@@ -322,7 +371,9 @@ export const updateUser = (event, context, callback) => {
       ":ei": { S: (data.externalId ? data.externalId : 'null') },
       ":i": { S: data.image ? data.image : 'null' },
       ':ct': { BOOL: (data.canText ? data.canText : false) },
-      ":s": { S: (data.status ? data.status : 'active') }
+      ":s": { S: (data.status ? data.status : 'active') },
+      ":t": { S: (data.type ? data.type : 'user') },
+      ":pi": { S: (data.parentId ? data.parentId : 'null') },
     },
     ReturnValues: "UPDATED_NEW"
   }
@@ -343,6 +394,24 @@ export const deleteUser = (event, context, callback) => {
   if (!id) {
     callback('Message User ID Required');
   }
+
+  // const params: CognitoIdentityServiceProvider.Types.DeleteUserRequest = {
+
+  //   Password: data.password || 'Password1,',
+  //   UserPoolId: process.env.M_USER_POOL_ID, /* required */
+  //   Username: data.username,
+  //   Permanent: true
+  // };
+  // cognito.deleteUser(params, (err, data) => {
+  //   if (err) {
+  //     console.log(err, err.stack);
+  //     callback(err, null);
+  //   } else {
+  //     console.log(data);
+  //     callback(null, data);
+  //   }
+
+  // });
 
   const params = {
     Key: { 'Id': { S: id } },

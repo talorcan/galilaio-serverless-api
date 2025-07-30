@@ -72,6 +72,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getUserByType:
+    handler: handler.getUserByType
+    events:
+      - http:
+          path: user/type/{id}
+          method: GET
+          cors: true
+          integration: lambda
   createUser:
     handler: handler.createUser
     events:

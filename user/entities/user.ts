@@ -1,3 +1,11 @@
+// types
+// indes to get list of users by type
+/*
+admin
+accountManager
+user
+*/
+
 // roles
 // will used to hide and show items on the page
 /*
@@ -24,6 +32,8 @@ export interface User {
     image: string;
     status: string;
     canText: boolean;
+    type: string;
+    parentId: string;
     createdDate: number;
 }
 
@@ -40,6 +50,12 @@ export enum Roles {
     realtor = "realtor",
     lender = "lender",
     title = "title"
+}
+
+export enum UserType {
+    user = "user",
+    admin = "admin",
+    accountManager = "accountManager"
 }
 
 export enum UserStatus {

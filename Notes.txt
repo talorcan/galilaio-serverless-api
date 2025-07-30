@@ -184,3 +184,11 @@ Call team:
     - sees all leads that are call only
     - admin/leads/call
     - followUpCall
+
+Assign users to users
+Get list of account managers
+    - get user by type (accountManager)
+GalilaioUser
+    - add parentId (string)
+lead
+    - Add parentId to the lead object
