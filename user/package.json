@@ -15,28 +15,28 @@
     "@aws-amplify/auth": "^3.2.13",
     "@aws-amplify/core": "^3.3.3",
     "async": "^3.2.3",
-    "aws-sdk": "^2.1119.0",
     "axios": "^0.26.1",
     "cheerio": "^1.0.0-rc.10",
     "csv-parse": "^5.0.3",
     "jsonwebtoken": "^8.5.1",
     "jwk-to-pem": "^2.0.5",
     "lodash": "^4.17.21",
-    "moment": "^2.29.1",
     "nodemailer": "^6.6.5",
     "nodemailer-smtp-transport": "^2.7.4",
     "uuid": "^8.3.2",
-    "winston-aws-cloudwatch": "^3.0.0",
     "xml-js": "^1.6.11"
   },
   "devDependencies": {
+    "aws-sdk": "^2.1119.0",
     "@types/async": "^3.2.12",
     "@types/lodash": "^4.17.20",
     "@types/node": "^16.11.39",
     "serverless-offline": "8.8.0",
     "serverless-webpack": "^5.15.1",
+    "serverless-prune-plugin": "^2.1.0",
     "ts-loader": "^9.5.1",
     "typescript": "^5.7.2",
-    "webpack-node-externals": "^3.0.0"
+    "webpack-node-externals": "^3.0.0",
+    "webpack": "^5.101.0"
   }
 }
