@@ -238,6 +238,47 @@ export const getUserByType = (event, context, callback) => {
   });
 }
 
+export const getUserByParentId = (event, context, callback) => {
+  
+  const parentId = event.path.id;
+  const query = event.query;
+  const limit = query.limit ? query.limit : 100;
+
+  const params: any = {
+    TableName: table,
+    IndexName: 'ParentId-index',
+    ExpressionAttributeValues: { ":pi": { S: parentId } },
+    KeyConditionExpression: "ParentId = :pi",
+    Limit: limit
+  };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      UserId: { S: query.keyId },
+      ParentId: { S: query.keyParentId }
+    }
+  }
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let users: User[] = [];
+        result.Items.forEach((user) => {
+          users.push(UserService.getUserEntity(user))
+        });
+
+      callback(null, {
+        results: users,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.UserId.S,
+          keyParentId: result.LastEvaluatedKey.ParentId.S,
+        } : null)
+      });
+    }
+  });
+}
+
 export const createUser = (event, context, callback) => {
 
   const data = event.body;

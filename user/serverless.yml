@@ -81,6 +81,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getUserByParentId:
+    handler: handler.getUserByParentId
+    events:
+      - http:
+          path: user/parent/{id}
+          method: GET
+          cors: true
+          integration: lambda
   createUser:
     handler: handler.createUser
     events:
