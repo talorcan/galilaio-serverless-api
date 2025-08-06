@@ -1,4 +1,3 @@
-import * as async from 'async';
 import * as AWS from 'aws-sdk';
 import { v1 as uuid } from 'uuid';
 // entities
@@ -6,7 +5,7 @@ import { Lead } from '../entities/lead';
 import { Campaign, CampaignContact } from '../entities/campaign';
 // services 
 import UtilsService, { SQSNames, DBNames } from './utils';
-import CampaignService from './campaign';
+import CampaignService, { CampaignData } from './campaign';
 
 interface LeadTouch {
   description: string;
@@ -41,6 +40,8 @@ export default class LeadService {
       nextActionType: UtilsService.getString(db.NextActionType),
       status: UtilsService.getString(db.Status),
       touches: UtilsService.getNumber(db.Touches),
+      parentId: UtilsService.getString(db.ParentId),
+      userId: UtilsService.getString(db.UserId),
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),
     }
@@ -148,87 +149,106 @@ export default class LeadService {
 
     return new Promise((resolve, reject) => {
 
+      CampaignService.getCampaignData(campaignId, contactId).then((campaignData: CampaignData) => {
+
+        console.log('lead - campaign data', campaignData);
+        const campaign = campaignData.campaign;
+        const contact = campaignData.campaignContact;
+
+        // check if lead exists
+        LeadService.getCampaignLead(campaignId, contactId).then((leadRes: Lead | null) => {
+          if (leadRes) {
+            console.log('lead - exists', leadRes)
+            // update new message flag
+            // maybe check the status here
+            const paramsUpdateLead = {
+              TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+              Key: { "Id": { S: leadRes.id } },
+              UpdateExpression: "set NewMessage = :nm, NextAction = :na, UpdatedDate = :ud",
+              ExpressionAttributeValues: {
+                ":nm": { BOOL: true },
+                ":na": { S: 'followUp' },
+                ":ud": { N: new Date().getTime().toString() },
+              },
+              ReturnValues: "UPDATED_NEW"
+            }
+
+            console.log('lead - exists - params', paramsUpdateLead)
+
+            dynamoDB.updateItem(paramsUpdateLead, (updateLeadError, resUpdateLead) => {
+              if (updateLeadError) {
+                reject(updateLeadError);
+              } else {
+                // update campaign lead counter
+                UtilsService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', campaignId, { name: 'totalLeads', value: 1 }).then((sqsLeadRes) => {
+                  resolve({ id: leadRes.id });
+                }).catch((sqsLeadError) => {
+                  reject(sqsLeadError);
+                });
+              }
+            });
+
+          } else {
+
+            if (campaign.userId) {
+
+            }
+
+            const newId = uuid();
+            const params = {
+              TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+              Item: {
+                'Id': { S: uuid() },
+                'RefId': { S: 'null' },
+                'CampaignId': { S: campaignId },
+                'CampaignName': { S: campaign ? campaign.name : 'null' },
+                'ContactId': { S: contactId },
+                'Name': { S: contact.firstName + ' ' + contact.lastName },
+                'PhoneNumber': { S: contact.phoneNumber },
+                'Email': { S: (contact.email ? contact.email : 'null') },
+                'ShortLink': { S: (contact.shortLink ? contact.shortLink : 'null') },
+                'Disposition': { S: (contact.disposition ? contact.disposition : 'null') },
+                'NewMessage': { BOOL: true },
+                'NextAction': { S: 'followUp' },
+                'NextActionType': { S: 'text' },
+                'Status': { S: status || '' },
+                'Touches': { N: '0' },
+                'ParentId': { S: campaignData.parentId ? campaignData.parentId : 'null'},
+                'UserId': { S: campaign.userId ? campaign.userId : 'null'},
+                'UpdatedDate': { N: new Date().getTime().toString() },
+                'CreatedDate': { N: new Date().getTime().toString() }
+              }
+            };
+            dynamoDB.putItem(params, (error, res) => {
+              console.log('lead - new', res)
+              if (error) {
+                reject(error);
+              } else {
+                // update campaign lead counter
+                UtilsService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', campaignId, { name: 'totalLeads', value: 1 }).then((sqsLeadRes) => {
+                  resolve({ id: newId });
+                }).catch((sqsLeadError) => {
+                  reject(sqsLeadError);
+                });
+              }
+            });
+          }
+
+      }).catch((leadError) => {
+        reject(leadError);
+      })
+
       // get campaign
       CampaignService.getCampaignById(campaignId).then((campaign: Campaign) => {
 
-        console.log('lead - campaign', campaign)
+        
 
         // get contact
         CampaignService.getCampaignContactById(contactId).then((contact: CampaignContact) => {
 
           console.log('lead - contact', contact)
 
-          // check if lead exists
-          LeadService.getCampaignLead(campaignId, contactId).then((leadRes: Lead | null) => {
-            if (leadRes) {
-              console.log('lead - exists', leadRes)
-              // update new message flag
-              // maybe check the status here
-              const paramsUpdateLead = {
-                TableName: UtilsService.getDBName(DBNames.GalilaioLead),
-                Key: { "Id": { S: leadRes.id } },
-                UpdateExpression: "set NewMessage = :nm, NextAction = :na, UpdatedDate = :ud",
-                ExpressionAttributeValues: {
-                  ":nm": { BOOL: true },
-                  ":na": { S: 'followUp' },
-                  ":ud": { N: new Date().getTime().toString() },
-                },
-                ReturnValues: "UPDATED_NEW"
-              }
-
-              console.log('lead - exists - params', paramsUpdateLead)
-
-              dynamoDB.updateItem(paramsUpdateLead, (updateLeadError, resUpdateLead) => {
-                if (updateLeadError) {
-                  reject(updateLeadError);
-                } else {
-                  // update campaign lead counter
-                  UtilsService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', campaignId, { name: 'totalLeads', value: 1 }).then((sqsLeadRes) => {
-                    resolve({ id: leadRes.id });
-                  }).catch((sqsLeadError) => {
-                    reject(sqsLeadError);
-                  });
-                }
-              });
-
-            } else {
-              const newId = uuid();
-              const params = {
-                TableName: UtilsService.getDBName(DBNames.GalilaioLead),
-                Item: {
-                  'Id': { S: uuid() },
-                  'RefId': { S: 'null' },
-                  'CampaignId': { S: campaignId },
-                  'CampaignName': { S: campaign.name },
-                  'ContactId': { S: contactId },
-                  'Name': { S: contact.firstName + ' ' + contact.lastName },
-                  'PhoneNumber': { S: contact.phoneNumber },
-                  'Email': { S: (contact.email ? contact.email : 'null') },
-                  'ShortLink': { S: (contact.shortLink ? contact.shortLink : 'null') },
-                  'Disposition': { S: (contact.disposition ? contact.disposition : 'null') },
-                  'NewMessage': { BOOL: true },
-                  'NextAction': { S: 'followUp' },
-                  'NextActionType': { S: 'text' },
-                  'Status': { S: status || '' },
-                  'Touches': { N: '0' },
-                  'UpdatedDate': { N: new Date().getTime().toString() },
-                  'CreatedDate': { N: new Date().getTime().toString() }
-                }
-              };
-              dynamoDB.putItem(params, (error, res) => {
-                console.log('lead - new', res)
-                if (error) {
-                  reject(error);
-                } else {
-                  // update campaign lead counter
-                  UtilsService.sendQueueMessage(UtilsService.getSqsName(SQSNames.GalilaioCampaign), 'CampaignStat', campaignId, { name: 'totalLeads', value: 1 }).then((sqsLeadRes) => {
-                    resolve({ id: newId });
-                  }).catch((sqsLeadError) => {
-                    reject(sqsLeadError);
-                  });
-                }
-              });
-            }
+          
           }).catch((leadError) => {
             reject(leadError);
           })
@@ -306,7 +326,7 @@ export default class LeadService {
   static checkLead = async (campaign: Campaign, lead: Lead) => {
 
     console.log('checkLead - lead', lead);
-    
+
     /*
     Basic = "basic",
     Premium = "premium",
@@ -493,28 +513,47 @@ export default class LeadService {
 
       if (needsTouch) {
         console.log('checkLead - touch', touch);
-        const paramsUpdate: any = {
-          TableName: UtilsService.getDBName(DBNames.GalilaioLead),
-          Key: {
-            "Id": { S: lead.id }
-          },
-          UpdateExpression: "set NewTouch = :nt, UpdatedDate = :ud, NextAction = :na, NextActionType = :nat",
-          ExpressionAttributeValues: {
-            ":nt": { S: true },
-            ":na": { S: 'followUp' },
-            ":nat": { S: touch.type },
-            ":ud": { N: new Date().getTime().toString() },
-          },
-          ReturnValues: "UPDATED_NEW"
-        }
 
-        dynamoDB.updateItem(paramsUpdate, (error, res) => {
-          if (error) {
-            reject(error);
-          } else {
-            resolve(lead.id);
+        // check we need to add a manager id
+        let parentId = "null";
+        const paramsUser = {
+          TableName: UtilsService.getDBName(DBNames.GalilaioUser),
+          Key: { 'UserId': { S: lead.contactId } }
+        };
+
+        dynamoDB.getItem(paramsUser, (error, result) => {
+
+          if (result.Item.ParentId) {
+            parentId = UtilsService.getString(result.Item.ParentId);
+            console.log('checkLead - parentId', parentId);
           }
+
+          const paramsUpdate: any = {
+            TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+            Key: {
+              "Id": { S: lead.id }
+            },
+            UpdateExpression: "set NewTouch = :nt, UpdatedDate = :ud, NextAction = :na, NextActionType = :nat, ParentId = :pi",
+            ExpressionAttributeValues: {
+              ":nt": { S: true },
+              ":na": { S: 'followUp' },
+              ":nat": { S: touch.type },
+              ":pi": { S: parentId },
+              ":ud": { N: new Date().getTime().toString() },
+            },
+            ReturnValues: "UPDATED_NEW"
+          }
+
+          dynamoDB.updateItem(paramsUpdate, (error, res) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve(lead.id);
+            }
+          });
+
         });
+
       } else if (isDone) {
         const paramsUpdate: any = {
           TableName: UtilsService.getDBName(DBNames.GalilaioLead),
@@ -539,7 +578,7 @@ export default class LeadService {
             resolve(lead.id);
           }
         });
-        
+
       } else {
         resolve(null);
       }

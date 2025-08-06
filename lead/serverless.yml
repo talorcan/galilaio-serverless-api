@@ -1,6 +1,9 @@
 service: galilaioLead
 useDotenv: true
 
+build:
+  esbuild: false
+
 provider:
   name: aws
   runtime: nodejs22.x
@@ -42,6 +45,14 @@ custom:
 functions:
   auth:
     handler: handler.auth
+  token: 
+    handler: handler.token
+    events:
+      - http:
+          path: token
+          method: POST
+          cors: true
+          integration: lambda
   # sqs
   queueLead:
      handler: handler.queueLead
@@ -80,6 +91,22 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getLeadsByContactId:
+    handler: handler.getLeadsByContactId
+    events:
+      - http:
+          path: leads/contact/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  getLeadsByParentId:
+    handler: handler.getLeadsByParentId
+    events:
+      - http:
+          path: leads/parent/{id}
+          method: GET
+          cors: true
+          integration: lambda
   getLeadsByCampaignIds:
     handler: handler.getLeadsByCampaignIds
     events:
@@ -96,6 +123,15 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  createLeadGenerate:
+    handler: handler.createLeadGenerate
+    events:
+      - http:
+          path: lead/generate
+          method: POST
+          cors: true
+          integration: lambda
+          authorizer: auth
   createCampaignLead:
     handler: handler.createCampaignLead
     events:

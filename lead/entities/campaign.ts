@@ -25,6 +25,7 @@ export interface Campaign {
   paymentId?: string;
   newMessage: boolean;
   orderId?: string;
+  userId?: string;
 }
 
 export interface CampaignContact {

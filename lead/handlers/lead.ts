@@ -146,10 +146,6 @@ export const getLeadsByCampaignIds = (event, context, callback) => {
 export const getLeadsByCampaignId = (event, context, callback) => {
 
   const id = event.path.id;
-  if (!id) {
-    callback('Lead ID required');
-  }
-
   const query = event.query;
   const limit = query.limit ? query.limit : 100;
 
@@ -185,6 +181,96 @@ export const getLeadsByCampaignId = (event, context, callback) => {
           keyId: result.LastEvaluatedKey.Id.S,
           keyUpdatedDate: result.LastEvaluatedKey.UpdatedDate.N,
           keyCampaignId: result.LastEvaluatedKey.CampaignId.S,
+        } : null)
+      });
+    }
+  });
+
+}
+
+export const getLeadsByContactId = (event, context, callback) => {
+
+  const id = event.path.id;
+  const query = event.query;
+  const limit = query.limit ? query.limit : 100;
+
+  const params: any = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+    IndexName: 'ContactId-UpdatedDate-index',
+    ExpressionAttributeValues: { ":c": { S: id } },
+    KeyConditionExpression: "ContactId = :c",
+    ScanIndexForward: false,
+    Limit: limit ? limit : 250
+  };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      Id: { S: query.keyId },
+      ContactId: { S: query.keyContactId },
+      UpdatedDate: { N: query.keyUpdatedDate },
+    }
+  }
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let leads: Lead[] = [];
+      result.Items.forEach((c) => {
+        leads.push(LeadService.getLeadEntity(c))
+      })
+
+      callback(null, {
+        results: leads,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.Id.S,
+          keyUpdatedDate: result.LastEvaluatedKey.UpdatedDate.N,
+          keyContactId: result.LastEvaluatedKey.ContactId.S,
+        } : null)
+      });
+    }
+  });
+
+}
+
+export const getLeadsByParentId = (event, context, callback) => {
+
+  const id = event.path.id;
+  const query = event.query;
+  const limit = query.limit ? query.limit : 250;
+
+  const params: any = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+    IndexName: 'ParentId-UpdatedDate-index',
+    ExpressionAttributeValues: { ":p": { S: id } },
+    KeyConditionExpression: "ParentId = :p",
+    ScanIndexForward: false,
+    Limit: limit
+  };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      Id: { S: query.keyId },
+      ParentId: { S: query.keyParentId },
+      UpdatedDate: { N: query.keyUpdatedDate },
+    }
+  }
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let leads: Lead[] = [];
+      result.Items.forEach((c) => {
+        leads.push(LeadService.getLeadEntity(c))
+      })
+
+      callback(null, {
+        results: leads,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.Id.S,
+          keyUpdatedDate: result.LastEvaluatedKey.UpdatedDate.N,
+          keyParentId: result.LastEvaluatedKey.ParentId.S,
         } : null)
       });
     }
@@ -250,6 +336,23 @@ export const createLead = (event, context, callback) => {
 
 }
 
+export const createLeadGenerate = (event, context, callback) => {
+  // requires a auth token
+  // used to generate leads from external websites
+  // waiting on final payload
+  /*
+    {
+      name (string),
+      email (string),
+      phone (string),
+      type (string),
+      customer ( object || string ),
+      externalId (string),
+    }
+  */
+  callback("comming soon", null);
+}
+
 export const createCampaignLead = (event, context, callback) => {
   
   const data = event.body;
@@ -295,12 +398,13 @@ export const updateLead = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set Disposition = :d, NewMessage = :nm, NewTouch = :nt, UpdatedDate = :ud, NextAction = :na",
+    UpdateExpression: "set Disposition = :d, NewMessage = :nm, NewTouch = :nt, UpdatedDate = :ud, NextAction = :na, Touches = :t",
     ExpressionAttributeValues: {
       ":d": { S: (data.disposition ? data.disposition : 'null') },
       ":nm": { S: (data.newMessage ? data.newMessage : false) },
       ":nt": { S: (data.newTouch ? data.newTouch : false) },
       ":na": { S: (data.nextAction ? data.nextAction : 'followedUp') }, // followUp, followedUp, dead
+      ":t": { N: (data.touches ? data.touches.toString() : '0') },
       ":ud": { N: new Date().getTime().toString() },
     },
     ReturnValues: "UPDATED_NEW"

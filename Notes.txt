@@ -192,3 +192,11 @@ GalilaioUser
     - add parentId (string)
 lead
     - Add parentId to the lead object
+
+
+Get leads by manager id
+- Add userId to Order
+- UserId is added to campaign from Order
+- UserId is added to lead
+- ParentId is added to lead from userId
+- Leads are pulled by parentId

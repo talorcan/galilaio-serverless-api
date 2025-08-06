@@ -7,6 +7,12 @@ const dynamoDB = new AWS.DynamoDB({
   secretAccessKey: process.env.M_AWS_SECRET
 });
 
+export interface CampaignData {
+  campaign: Campaign;
+  campaignContact: CampaignContact;
+  parentId: string;
+}
+
 export default class CampaignService {
 
   static getCampaignEntity = (db: any): Campaign => {
@@ -37,6 +43,7 @@ export default class CampaignService {
       paymentId: UtilsService.getString(db.PaymentId),
       newMessage: UtilsService.getBool(db.NewMessage),
       orderId: UtilsService.getString(db.OrderId),
+      userId: UtilsService.getString(db.UserId),
     }
   }
 
@@ -108,6 +115,75 @@ export default class CampaignService {
         } else {
           resolve(result.Item ? CampaignService.getCampaignContactEntity(result.Item) : null);
         }
+      });
+
+    });
+
+  }
+
+  static getCampaignData = (campaignId: string, contactId: string): Promise<CampaignData> => {
+
+    return new Promise((resolve, reject) => {
+
+      let parentId = '';
+
+      const paramsCampaign = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
+        Key: { 'Id': { S: campaignId } }
+      };
+
+      dynamoDB.getItem(paramsCampaign, (error, result) => {
+        if (error) {
+          reject(error);
+        } else {
+
+          const campaign = result.Item ? CampaignService.getCampaignEntity(result.Item) : null;
+
+          const paramsContact = {
+            TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+            Key: { 'Id': { S: contactId } }
+          };
+
+          dynamoDB.getItem(paramsContact, (error, result) => {
+            if (error) {
+              reject(error);
+            } else {
+
+              const campaignContact = result.Item ? CampaignService.getCampaignContactEntity(result.Item) : null;
+
+              if (campaign && campaign.userId) {
+
+                const paramsUser = {
+                  TableName: UtilsService.getDBName(DBNames.GalilaioUser),
+                  Key: { 'UserId': { S: campaign.userId } }
+                };
+
+                dynamoDB.getItem(paramsUser, (error, result) => {
+                  if (error) {
+                    reject(error);
+                  } else {
+
+                    parentId = result.Item ? UtilsService.getString(result.Item.ParentId) : null;
+
+                    resolve({
+                      campaign,
+                      campaignContact,
+                      parentId
+                    });
+                  }
+                });
+
+              } else {
+                resolve({
+                  campaign,
+                  campaignContact,
+                  parentId
+                });
+              }
+            }
+          });
+        }
+
       });
 
     });

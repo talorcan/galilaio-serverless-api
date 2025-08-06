@@ -1,6 +1,4 @@
 import * as AWS from 'aws-sdk';
-import { v1 as uuid } from 'uuid';
-import axios from 'axios';
 // entities
 import { Campaign } from '../entities/campaign';
 // services

@@ -1,11 +1,6 @@
 import * as AWS from 'aws-sdk';
-import { v1 as uuid } from 'uuid';
-import axios from 'axios';
-// services
-import UtilsService, { DBNames } from '../services/utils'
 // services
 import LeadService from '../services/lead';
-import { SQSNames } from '../services/utils';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
