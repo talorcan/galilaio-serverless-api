@@ -12,7 +12,7 @@ const dynamoDB = new AWS.DynamoDB({
 });
 
 export default class LeadService {
-
+s
   static getLeadEntity = (db: any): Lead => {
     return {
       id: UtilsService.getString(db.Id),
@@ -26,10 +26,13 @@ export default class LeadService {
       email: UtilsService.getString(db.Email),
       shortLink: UtilsService.getString(db.ShortLink),
       disposition: UtilsService.getString(db.Disposition),
+      newTouch: UtilsService.getBool(db.NewTouch),
       newMessage: UtilsService.getBool(db.NewMessage),
       nextAction: UtilsService.getString(db.NextAction),
       nextActionType: UtilsService.getString(db.NextActionType),
+      touches: UtilsService.getNumber(db.Touches),
       status: UtilsService.getString(db.Status),
+      parentId: UtilsService.getString(db.ParentId),
       userId: UtilsService.getString(db.UserId),
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),

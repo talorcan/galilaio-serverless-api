@@ -24,7 +24,6 @@ export interface Campaign {
   id: string; 
   name: string; 
   type: string; // refinance.....
-  orderType: string;
   client: string;
   status: string; // new, active, archived
   templateId: string;
@@ -47,6 +46,8 @@ export interface Campaign {
   paymentId?: string;
   newMessage: boolean;
   orderId?: string;
+  orderType: string;
+  userId?: string;
 }
 
 export enum CampaignContactStatus {

@@ -10,11 +10,14 @@ export interface Lead {
     email: string;
     shortLink: string;
     disposition: string;
+    newTouch: boolean;
     newMessage: boolean;
     nextAction: string;
     nextActionType: string;
     status: string;
-    userId: string;
+    touches: number; // any action on the frontend will bump this number
+    parentId: string; // get all leads by the manager ids
+    userId?: string; // the user id set on the campaign
     updatedDate: number;
     createdDate: number;
 }
