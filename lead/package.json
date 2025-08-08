@@ -7,23 +7,24 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "serverless offline start",
     "build": "serverless webpack",
-    "setup": "npm i"
+    "setup": "npm i",
+    "postinstall": "patch-package"
   },
   "author": "Jonathon Gray",
   "license": "ISC",
   "dependencies": {
     "@aws-amplify/auth": "^3.2.13",
     "@aws-amplify/core": "^3.3.3",
+    "@serverless/utils": "^6.15.0",
     "date-fns": "^4.1.0",
     "jsonwebtoken": "^8.5.1",
     "jwk-to-pem": "^2.0.3",
+    "patch-package": "^8.0.0",
     "uuid": "^11.0.3"
   },
   "devDependencies": {
-    "@serverless/utils": "^6.15.0",
     "@types/node": "^22.10.1",
     "aws-sdk": "^2.1119.0",
-    "patch-package": "^8.0.0",
     "serverless-offline": "^14.4.0",
     "serverless-offline-schedule": "^1.0.4",
     "serverless-offline-sqs": "^8.0.0",

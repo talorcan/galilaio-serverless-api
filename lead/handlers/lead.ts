@@ -437,11 +437,12 @@ export const updateContactLead = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set Disposition = :d, NewMessage = :nm, UpdatedDate = :ud, NextAction = :na",
+    UpdateExpression: "set Disposition = :d, NewMessage = :nm, UpdatedDate = :ud, NextAction = :na, Touches = :t",
     ExpressionAttributeValues: {
       ":d": { S: (data.disposition ? data.disposition : 'null') },
       ":nm": { BOOL: (data.newMessage ? data.newMessage : false) },
       ":na": { S: (data.nextAction ? data.nextAction : 'followedUp') }, // followUp, followedUp, dead
+      ":t": { N: (data.touches ? data.touches.toString() : '0') },
       ":ud": { N: new Date().getTime().toString() },
     },
     ReturnValues: "UPDATED_NEW"
