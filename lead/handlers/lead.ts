@@ -1,15 +1,18 @@
-import * as AWS from 'aws-sdk';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 import { v1 as uuid } from 'uuid';
 // entities
 import { Lead } from '../entities/lead';
 // services
 import LeadService from '../services/lead';
 import UtilsService, { SQSNames, DBNames } from '../services/utils';
-import * as async from 'async';
+import { map as AsyncMap } from 'async';
 
-const dynamoDB = new AWS.DynamoDB({
-  accessKeyId: process.env.M_AWS_KEY,
-  secretAccessKey: process.env.M_AWS_SECRET
+const dynamoDB = new DynamoDB({ 
+  credentials: { 
+    accessKeyId: process.env.M_AWS_KEY, 
+    secretAccessKey: process.env.M_AWS_SECRET 
+  }, 
+  region: "us-west-2" 
 });
 
 export const getLeads = (event, context, callback) => {
@@ -103,7 +106,7 @@ export const getLeadsByCampaignIds = (event, context, callback) => {
 
   const promises = [];
 
-  async.map(data.campaigns, (id, cb) => {
+  AsyncMap(data.campaigns, (id, cb) => {
 
     const params: any = {
       TableName: UtilsService.getDBName(DBNames.GalilaioLead),
@@ -393,7 +396,7 @@ export const updateLead = (event, context, callback) => {
     callback('Lead data required');
   }
 
-  const paramsUpdateInvoice = {
+  const paramsUpdateInvoice: any = {
     TableName: UtilsService.getDBName(DBNames.GalilaioLead),
     Key: {
       "Id": { S: id }
@@ -432,7 +435,7 @@ export const updateContactLead = (event, context, callback) => {
     callback('Lead data required');
   }
 
-  const paramsUpdate = {
+  const paramsUpdate: any = {
     TableName: UtilsService.getDBName(DBNames.GalilaioLead),
     Key: {
       "Id": { S: id }
@@ -453,7 +456,7 @@ export const updateContactLead = (event, context, callback) => {
       callback(error, null);
     } else {
 
-      const paramsUpdateContact = {
+      const paramsUpdateContact: any = {
         TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
         Key: {
           "Id": { S: contactId }
@@ -509,13 +512,10 @@ export const deleteLead = (event, context, callback) => {
 }
 
 export const fixLeads = (event, context, callback) => {
-  
   const id = event.path.id;
-
   LeadService.updateCampaignLeads(id).then(() => {
     callback(null, id);
   }).catch((error) => {
     callback(error, null);
   });
-
 } 

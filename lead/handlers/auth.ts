@@ -1,5 +1,5 @@
 import axios from 'axios';
-import * as AWS from 'aws-sdk';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 import Auth, { CognitoUser } from '@aws-amplify/auth';
 import Amplify from '@aws-amplify/core';
 const jwk = require('jsonwebtoken');
@@ -7,9 +7,12 @@ const jwkToPem = require('jwk-to-pem');
 
 import AuthService from '../../common/auth';
 
-const dynamoDB = new AWS.DynamoDB({
-  accessKeyId: process.env.M_AWS_KEY,
-  secretAccessKey: process.env.M_AWS_SECRET
+const dynamoDB = new DynamoDB({ 
+  credentials: { 
+    accessKeyId: process.env.M_AWS_KEY, 
+    secretAccessKey: process.env.M_AWS_SECRET 
+  }, 
+  region: "us-west-2" 
 });
 
 Amplify.configure({

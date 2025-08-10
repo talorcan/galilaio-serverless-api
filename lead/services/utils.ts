@@ -1,4 +1,4 @@
-import * as AWS from 'aws-sdk';
+import { SQS } from '@aws-sdk/client-sqs';
 
 export enum SQSNames {
   GalilaioLead = "qalilaio-lead",
@@ -82,9 +82,11 @@ export default class UtilsService {
 
     return new Promise((resolve, reject) => {
 
-      const sqs = new AWS.SQS({
-        accessKeyId: process.env.M_AWS_KEY,
-        secretAccessKey: process.env.M_AWS_SECRET
+      const sqs = new SQS({
+        credentials: {
+          accessKeyId: process.env.M_AWS_KEY,
+          secretAccessKey: process.env.M_AWS_SECRET
+        }
       });
 
         const data = {

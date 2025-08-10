@@ -1,4 +1,4 @@
-import * as AWS from 'aws-sdk';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 import { v1 as uuid } from 'uuid';
 // entities
 import { DispositionHistory } from '../entities/disposition';
@@ -6,10 +6,13 @@ import { DispositionHistory } from '../entities/disposition';
 import UtilsService, { DBNames } from '../services/utils';
 import DispositionService from '../services/disposition';
 
-const dynamoDB = new AWS.DynamoDB({
-    accessKeyId: process.env.M_AWS_KEY,
-    secretAccessKey: process.env.M_AWS_SECRET
-});
+const dynamoDB = new DynamoDB({ 
+    credentials: { 
+      accessKeyId: process.env.M_AWS_KEY, 
+      secretAccessKey: process.env.M_AWS_SECRET 
+    }, 
+    region: "us-west-2" 
+  });
 
 export const getDispositionHistoryByLeadId = (event, context, callback) => {
 

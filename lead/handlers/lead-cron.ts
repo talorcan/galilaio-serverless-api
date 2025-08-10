@@ -1,14 +1,16 @@
-import * as AWS from 'aws-sdk';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 // entities
 import { Campaign } from '../entities/campaign';
 // services
 import UtilsService, { DBNames, SQSNames } from '../services/utils';
 import CampaignService from '../services/campaign';
-import { isFuture } from 'date-fns';
 
-const dynamoDB = new AWS.DynamoDB({
-  accessKeyId: process.env.M_AWS_KEY,
-  secretAccessKey: process.env.M_AWS_SECRET
+const dynamoDB = new DynamoDB({ 
+  credentials: { 
+    accessKeyId: process.env.M_AWS_KEY, 
+    secretAccessKey: process.env.M_AWS_SECRET 
+  }, 
+  region: "us-west-2" 
 });
 
 export const leadScheduler = (event, context, callback) => {
@@ -39,7 +41,7 @@ export const leadScheduler = (event, context, callback) => {
 
       // only add active campaigns that have not hit the end date
       // only add campaigns that are not basic
-      campaigns = campaigns.filter((c) => isFuture(c.endDate) && c.orderType !== 'basic')
+      campaigns = campaigns.filter((c) => new Date(c.endDate) > new Date() && c.orderType !== 'basic')
       
       console.log('leadScheduler - campaigns', campaigns);
       campaigns = [campaigns[0]];

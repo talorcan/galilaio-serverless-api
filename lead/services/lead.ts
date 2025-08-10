@@ -1,4 +1,4 @@
-import * as AWS from 'aws-sdk';
+import { DynamoDB, QueryInput } from '@aws-sdk/client-dynamodb';
 import { v1 as uuid } from 'uuid';
 // entities
 import { Lead } from '../entities/lead';
@@ -14,9 +14,12 @@ interface LeadTouch {
   type: 'text' | 'call'
 }
 
-const dynamoDB = new AWS.DynamoDB({
-  accessKeyId: process.env.M_AWS_KEY,
-  secretAccessKey: process.env.M_AWS_SECRET
+const dynamoDB = new DynamoDB({ 
+  credentials: { 
+    accessKeyId: process.env.M_AWS_KEY, 
+    secretAccessKey: process.env.M_AWS_SECRET 
+  }, 
+  region: "us-west-2" 
 });
 
 export default class LeadService {
@@ -51,7 +54,7 @@ export default class LeadService {
 
     return new Promise((resolve, reject) => {
 
-      const params: AWS.DynamoDB.Types.QueryInput = {
+      const params: QueryInput = {
         TableName: UtilsService.getDBName(DBNames.GalilaioLead),
         IndexName: 'CampaignId-ContactId-index',
         ExpressionAttributeValues: {
@@ -161,7 +164,7 @@ export default class LeadService {
             console.log('lead - exists', leadRes)
             // update new message flag
             // maybe check the status here
-            const paramsUpdateLead = {
+            const paramsUpdateLead: any = {
               TableName: UtilsService.getDBName(DBNames.GalilaioLead),
               Key: { "Id": { S: leadRes.id } },
               UpdateExpression: "set NewMessage = :nm, NextAction = :na, UpdatedDate = :ud",

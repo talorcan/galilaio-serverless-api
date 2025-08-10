@@ -1,10 +1,13 @@
-import * as AWS from 'aws-sdk';
+import { DynamoDB } from '@aws-sdk/client-dynamodb';
 // services
 import LeadService from '../services/lead';
 
-const dynamoDB = new AWS.DynamoDB({
-  accessKeyId: process.env.M_AWS_KEY,
-  secretAccessKey: process.env.M_AWS_SECRET
+const dynamoDB = new DynamoDB({ 
+  credentials: { 
+    accessKeyId: process.env.M_AWS_KEY, 
+    secretAccessKey: process.env.M_AWS_SECRET 
+  }, 
+  region: "us-west-2" 
 });
 
 export const queueLead = (event, context, callback) => {
