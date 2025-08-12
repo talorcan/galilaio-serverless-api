@@ -66,6 +66,50 @@ export const getCampaigns = (event, context, callback) => {
   }
 
 }
+export const getCampaignsByUserId = (event, context, callback) => {
+
+  const id = event.path.id;
+  const query = event.query;
+  const limit = query.limit ? query.limit : 100;
+
+  const params: any = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaign),
+    IndexName: 'UserId-CreatedDate-index',
+    ExpressionAttributeValues: { ":u": { S: id } },
+    KeyConditionExpression: "UserId = :u",
+    ScanIndexForward: false,
+    Limit: limit ? limit : 250
+  };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      Id: { S: query.keyId },
+      UserId: { S: query.keyUserId },
+      CreatedDate: { N: query.keyCreatedDate },
+    }
+  }
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let campaigns: Campaign[] = [];
+      result.Items.forEach((c) => {
+        campaigns.push(CampaignService.getCampaignEntity(c))
+      })
+
+      callback(null, {
+        results: campaigns,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.Id.S,
+          keyCreatedDate: result.LastEvaluatedKey.CreatedDate.N,
+          keyUserId: result.LastEvaluatedKey.UserId.S,
+        } : null)
+      });
+    }
+  });
+
+}
 
 export const getCampaignById = (event, context, callback) => {
 

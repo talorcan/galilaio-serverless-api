@@ -218,6 +218,15 @@ functions:
           cors: true
           integration: lambda
           authorizer: auth
+  getCampaignsByUserId:
+    handler: handler.getCampaignsByUserId
+    events:
+      - http:
+          path: campaigns/user/{id}
+          method: GET
+          cors: true
+          integration: lambda
+          authorizer: auth
   getCampaignById:
     handler: handler.getCampaignById
     events:
