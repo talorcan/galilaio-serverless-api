@@ -64,8 +64,18 @@ functions:
   # cron
   leadScheduler:
     handler: handler.leadScheduler
+    timeout: 60
     events:
       - schedule: rate(1 day)
+  leadSchedulerManual:
+    handler: handler.leadScheduler
+    timeout: 60
+    events:
+      - http:
+          path: leads/cron/manual
+          method: GET
+          cors: true
+          integration: lambda
   # lead
   getLeads:
     handler: handler.getLeads

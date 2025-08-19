@@ -27,7 +27,7 @@ export const leadScheduler = (event, context, callback) => {
       "#Status": "Status"
     },
     ScanIndexForward: false,
-    Limit: 10 // for testing, bump this
+    Limit: 100 // for testing, bump this
   };
 
   dynamoDB.query(params, (error, result) => {
@@ -41,7 +41,7 @@ export const leadScheduler = (event, context, callback) => {
 
       // only add active campaigns that have not hit the end date
       // only add campaigns that are not basic
-      campaigns = campaigns.filter((c) => new Date(c.endDate) > new Date() && c.orderType !== 'basic')
+      campaigns = campaigns.filter((c) => new Date(c.endDate) > new Date() && c.orderType !== 'basic' && c.id === '6a49c880-7488-11f0-83ae-b785d0ceb2fa')
       
       console.log('leadScheduler - campaigns', campaigns);
       campaigns = [campaigns[0]];
@@ -58,7 +58,5 @@ export const leadScheduler = (event, context, callback) => {
 
     }
   });
-
-
 
 }

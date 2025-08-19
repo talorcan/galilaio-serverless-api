@@ -14,12 +14,12 @@ interface LeadTouch {
   type: 'text' | 'call'
 }
 
-const dynamoDB = new DynamoDB({ 
-  credentials: { 
-    accessKeyId: process.env.M_AWS_KEY, 
-    secretAccessKey: process.env.M_AWS_SECRET 
-  }, 
-  region: "us-west-2" 
+const dynamoDB = new DynamoDB({
+  credentials: {
+    accessKeyId: process.env.M_AWS_KEY,
+    secretAccessKey: process.env.M_AWS_SECRET
+  },
+  region: "us-west-2"
 });
 
 export default class LeadService {
@@ -216,8 +216,8 @@ export default class LeadService {
                 'NextActionType': { S: 'text' },
                 'Status': { S: status || '' },
                 'Touches': { N: '0' },
-                'ParentId': { S: campaignData.parentId ? campaignData.parentId : 'null'},
-                'UserId': { S: campaign.userId ? campaign.userId : 'null'},
+                'ParentId': { S: campaignData.parentId ? campaignData.parentId : 'null' },
+                'UserId': { S: campaign.userId ? campaign.userId : 'null' },
                 'UpdatedDate': { N: new Date().getTime().toString() },
                 'CreatedDate': { N: new Date().getTime().toString() }
               }
@@ -237,21 +237,21 @@ export default class LeadService {
             });
           }
 
-      }).catch((leadError) => {
-        reject(leadError);
-      })
+        }).catch((leadError) => {
+          reject(leadError);
+        })
 
-      // get campaign
-      CampaignService.getCampaignById(campaignId).then((campaign: Campaign) => {
+        // get campaign
+        CampaignService.getCampaignById(campaignId).then((campaign: Campaign) => {
 
-        
 
-        // get contact
-        CampaignService.getCampaignContactById(contactId).then((contact: CampaignContact) => {
 
-          console.log('lead - contact', contact)
+          // get contact
+          CampaignService.getCampaignContactById(contactId).then((contact: CampaignContact) => {
 
-          
+            console.log('lead - contact', contact)
+
+
           }).catch((leadError) => {
             reject(leadError);
           })
@@ -328,155 +328,154 @@ export default class LeadService {
 
   static checkLead = async (campaign: Campaign, lead: Lead) => {
 
-    console.log('checkLead - lead', lead);
-
     /*
-    Basic = "basic",
-    Premium = "premium",
-    ReferralPlus = "referralPlus"
-    */
+      Basic = "basic",
+      Premium = "premium",
+      ReferralPlus = "referralPlus"
+      */
 
-    // all db dates are in unix time
-    const threeDays = 60 * 60 * 72;
-    const sevenDays = 60 * 60 * 168;
-    const thirtyDays = 60 * 60 * 720;
-    const maxDays = 60 * 60 * 4464;
+      // all db dates are in unix time (milliseconds)
+      const threeDays = 60 * 60 * 72 * 1000;
+      const sevenDays = 60 * 60 * 168 * 1000;
+      const thirtyDays = 60 * 60 * 720 * 1000;
+      const maxDays = 60 * 60 * 4464 * 1000;
 
-    // 6 touches
-    // 8 total texts/calls
-    // max length 1 month
-    const premiumTouches: LeadTouch[] = [
-      {
-        description: 'touch 0: ice breaker',
-        needsTouch: false,
-        followupTime: 0,
-        type: 'text'
-      },
-      {
-        description: 'touch 1: first followup',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 2: call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 3: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 4: another followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 5: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 6: final followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      }
-    ];
+      // 6 touches
+      // 8 total texts/calls
+      // max length 1 month
+      const premiumTouches: LeadTouch[] = [
+        {
+          description: 'touch 0: ice breaker',
+          needsTouch: false,
+          followupTime: 0,
+          type: 'text'
+        },
+        {
+          description: 'touch 1: first followup',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 2: call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 3: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 4: another followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 5: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 6: final followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        }
+      ];
 
-    // 186 days (4464 hours)
-    const referralPlusTouches: LeadTouch[] = [
-      {
-        description: 'touch 0: ice breaker',
-        needsTouch: false,
-        followupTime: 0,
-        type: 'text'
-      },
-      {
-        description: 'touch 1: first followup',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 2: call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 3: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 4: another followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 5: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 6: final followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 7: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 8: final followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 9: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 10: final followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-      {
-        description: 'touch 11: another followup text',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'text'
-      },
-      {
-        description: 'touch 12: final followup call',
-        needsTouch: true,
-        followupTime: threeDays,
-        type: 'call'
-      },
-    ];
-
+      // 186 days (4464 hours)
+      const referralPlusTouches: LeadTouch[] = [
+        {
+          description: 'touch 0: ice breaker',
+          needsTouch: false,
+          followupTime: 0,
+          type: 'text'
+        },
+        {
+          description: 'touch 1: first followup',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 2: call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 3: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 4: another followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 5: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 6: final followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 7: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 8: final followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 9: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 10: final followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+        {
+          description: 'touch 11: another followup text',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'text'
+        },
+        {
+          description: 'touch 12: final followup call',
+          needsTouch: true,
+          followupTime: threeDays,
+          type: 'call'
+        },
+      ];
 
     return new Promise((resolve, reject) => {
 
+      console.log('checkLead - lead', lead);
+
       const currentTime = new Date().getTime();
-      const updatedDiff = lead.updatedDate - currentTime;
+      const updatedDiff = currentTime - lead.updatedDate;
 
       let touch: LeadTouch | null = null;
       let isDone = false;
@@ -511,17 +510,17 @@ export default class LeadService {
           isDone = true;
         }
       }
-
       const needsTouch = touch && touch.needsTouch && !isDone ? updatedDiff >= touch.followupTime : false;
 
+
       if (needsTouch) {
-        console.log('checkLead - touch', touch);
+        console.log('checkLead - needsTouch', touch);
 
         // check we need to add a manager id
         let parentId = "null";
         const paramsUser = {
           TableName: UtilsService.getDBName(DBNames.GalilaioUser),
-          Key: { 'UserId': { S: lead.contactId } }
+          Key: { 'UserId': { S: lead.userId } }
         };
 
         dynamoDB.getItem(paramsUser, (error, result) => {
@@ -538,7 +537,7 @@ export default class LeadService {
             },
             UpdateExpression: "set NewTouch = :nt, UpdatedDate = :ud, NextAction = :na, NextActionType = :nat, ParentId = :pi",
             ExpressionAttributeValues: {
-              ":nt": { S: true },
+              ":nt": { BOOL: true },
               ":na": { S: 'followUp' },
               ":nat": { S: touch.type },
               ":pi": { S: parentId },
@@ -565,8 +564,8 @@ export default class LeadService {
           },
           UpdateExpression: "set NewTouch = :nt, NewMessage = :nm, UpdatedDate = :ud, NextAction = :na, NextActionType = :nat",
           ExpressionAttributeValues: {
-            ":nt": { S: false },
-            ":nm": { S: false },
+            ":nt": { BOOL: false },
+            ":nm": { BOOL: false },
             ":na": { S: 'done' },
             ":nat": { S: 'none' },
             ":ud": { N: new Date().getTime().toString() },
