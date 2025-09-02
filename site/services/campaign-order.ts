@@ -18,6 +18,7 @@ export default class CampaignOrderService {
       contactLastName: UtilsService.getString(db.ContactLastName),
       contactEmail: UtilsService.getString(db.ContactEmail),
       contactPhone: UtilsService.getString(db.ContactPhone),
+      contactId: UtilsService.getString(db.ContactId),
       campaignOrderType: UtilsService.getString(db.CampaignOrderType),
       campaignType: UtilsService.getString(db.CampaignType),
       campaignAddress: UtilsService.getString(db.CampaignAddress),

@@ -129,6 +129,7 @@ export const createCampaignOrder = (event, context, callback) => {
             'ContactLastName': { S: data.contactLastName },
             'ContactEmail': { S: data.contactEmail },
             'ContactPhone': { S: data.contactPhone },
+            'ContactId': { S: data.contactId },
             'CampaignOrderType': { S: data.campaignOrderType },
             'CampaignType': { S: data.campaignType },
             'CampaignAddress': { S: data.campaignAddress },
@@ -187,12 +188,13 @@ export const updateCampaignOrder = (event, context, callback) => {
         Key: {
             "Id": { S: id }
         },
-        UpdateExpression: "set #Status = :s, TemplateId = :ti, Tags = :t, LinkPage = :lp, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
+        UpdateExpression: "set #Status = :s, UserId = :ui, TemplateId = :ti, Tags = :t, LinkPage = :lp, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
         ExpressionAttributeNames: {
             "#Status": "Status"
         },
         ExpressionAttributeValues: {
             ":s": { S: data.status },
+            ":ui": { S: data.userId || 'null' },
             ":ti": { S: data.templateId || 'null' },
             ":t": { S: data.tags ? JSON.stringify(data.tags) : 'null' },
             ":lp": { S: data.linkPage || 'null' },

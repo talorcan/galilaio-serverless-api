@@ -183,6 +183,7 @@ export interface CampaignOrder {
   contactLastName: string;
   contactEmail: string;
   contactPhone: string;
+  contactId: string;
   campaignOrderType: string;
   campaignType: string;
   campaignAddress: string;
