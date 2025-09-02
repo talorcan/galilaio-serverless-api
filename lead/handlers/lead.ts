@@ -281,6 +281,54 @@ export const getLeadsByParentId = (event, context, callback) => {
 
 }
 
+export const getLeadsByParentIdAndTouch = (event, context, callback) => {
+
+  const parentId = event.path.id;
+  const touch = event.path.touch;
+  const query = event.query;
+  const limit = query.limit ? query.limit : 250;
+
+  const params: any = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+    IndexName: 'ParentId-Touches-index',
+    ExpressionAttributeValues: { 
+      ":t": { N: touch },
+      ":p": { S: parentId  }
+    },
+    KeyConditionExpression: "Touches = :t and ParentId = :p",
+    Limit: limit
+  };
+
+  if (query.keyId) {
+    params.ExclusiveStartKey = {
+      Id: { S: query.keyId },
+      Touches: { N: query.keyTouches },
+      ParentId: { N: query.keyParentId},
+    }
+  }
+
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let leads: Lead[] = [];
+      result.Items.forEach((c) => {
+        leads.push(LeadService.getLeadEntity(c))
+      })
+
+      callback(null, {
+        results: leads,
+        lastKey: (result.LastEvaluatedKey ? {
+          keyId: result.LastEvaluatedKey.Id.S,
+          keyParentId: result.LastEvaluatedKey.ParentId.N,
+          keyTouches: result.LastEvaluatedKey.Touches.N,
+        } : null)
+      });
+    }
+  });
+
+}
+
 export const createLead = (event, context, callback) => {
 
   const data = event.body;

@@ -2,9 +2,9 @@ export interface Lead {
     id: string;
     type: string;
     refId: string;
-    campaignId: string;
+    campaignId: string; // index
     campaignName: string;
-    contactId: string;
+    contactId: string; // index
     name: string;
     phoneNumber: string;
     email: string;
@@ -12,18 +12,18 @@ export interface Lead {
     disposition: string;
     newTouch: boolean;
     newMessage: boolean;
-    nextAction: string;
+    nextAction: string; // index
     nextActionType: string;
     status: string;
-    touches: number; // any action on the frontend will bump this number
-    parentId: string; // get all leads by the manager ids
+    touches: number; // any action on the frontend will bump this number // index
+    parentId: string; // get all leads by the manager ids // index
     userId?: string; // the user id set on the campaign
     updatedDate: number;
     createdDate: number;
 }
 
 /*
-NextAction
+NextAction - index
 - followUp
 - followedUp
 - done

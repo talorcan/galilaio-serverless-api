@@ -117,6 +117,14 @@ functions:
           method: GET
           cors: true
           integration: lambda
+  getLeadsByParentIdAndTouch:
+    handler: handler.getLeadsByParentIdAndTouch
+    events:
+      - http:
+          path: leads/parent/{id}/touch/{touch}
+          method: GET
+          cors: true
+          integration: lambda
   getLeadsByCampaignIds:
     handler: handler.getLeadsByCampaignIds
     events:
