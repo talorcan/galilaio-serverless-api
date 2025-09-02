@@ -45,9 +45,7 @@ export const sendMessage = (event, context, callback) => {
     return callback('Auth user required', null);
   }
 
-  TokenService.getMessageToken().then((tokenRes) => {
-
-    console.log('getMessageToken - tokenRes', tokenRes);
+  TokenService.getMessageTokenNew().then((tokenRes) => {
 
     const messageData = {
       from: data.fromPhoneNumber,
@@ -79,14 +77,13 @@ export const sendMessage = (event, context, callback) => {
         status: res.data.status
       };
 
-      // log message
-      UtilsService.logger(`Message-Sent-${messageRes.messageSid}`, messageRes.messageSid, { message: messageReturn, user: data.user });
-
       callback(null, messageReturn);
     }).catch((error) => {
       callback(error, null);
     });
 
+  }).catch((error) => {
+    callback(error, null);
   });
 
 }
