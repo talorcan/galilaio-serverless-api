@@ -12,6 +12,7 @@
   "author": "Jonathon Gray",
   "license": "ISC",
   "dependencies": {
+    "aws-sdk": "^2.1119.0",
     "@aws-amplify/auth": "^3.2.13",
     "@aws-amplify/core": "^3.3.3",
     "async": "^3.2.3",
@@ -27,7 +28,6 @@
     "xml-js": "^1.6.11"
   },
   "devDependencies": {
-    "aws-sdk": "^2.1119.0",
     "@types/async": "^3.2.12",
     "@types/lodash": "^4.17.20",
     "@types/node": "^16.11.39",
