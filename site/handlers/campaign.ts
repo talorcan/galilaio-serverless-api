@@ -350,7 +350,8 @@ export const createCampaign = (event, context, callback) => {
       'PaymentId': { S: data.paymentId ? data.paymentId : 'null' },
       'OrderId': { S: data.orderId ? data.orderId : 'null' },
       'OrderType': { S: data.orderType ? data.orderType : CampaignOrderType.Basic },
-      'UserId': { S: data.userId ? data.userId : 'null'}
+      'UserId': { S: data.userId ? data.userId : 'null'},
+      'ParentId': { S: data.parentId ? data.parentId : 'null'}
     }
   };
   dynamoDB.putItem(params, (error, res) => {

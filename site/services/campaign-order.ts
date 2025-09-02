@@ -18,7 +18,6 @@ export default class CampaignOrderService {
       contactLastName: UtilsService.getString(db.ContactLastName),
       contactEmail: UtilsService.getString(db.ContactEmail),
       contactPhone: UtilsService.getString(db.ContactPhone),
-      contactId: UtilsService.getString(db.ContactId),
       campaignOrderType: UtilsService.getString(db.CampaignOrderType),
       campaignType: UtilsService.getString(db.CampaignType),
       campaignAddress: UtilsService.getString(db.CampaignAddress),
@@ -34,7 +33,8 @@ export default class CampaignOrderService {
       templateId: UtilsService.getString(db.TemplateId),
       tags: UtilsService.getJson(db.Tags),
       attributes: UtilsService.getJson(db.Attributes),
-      userId: UtilsService.getString(db.UserId),
+      userId: UtilsService.getString(db.UserId), // campaign owner
+      parentId: UtilsService.getString(db.ParentId), // account manager
       paidReceipt: UtilsService.getString(db.PaidReceipt),
       paidDate: UtilsService.getString(db.PaidDate),
       createdByUserId: UtilsService.getString(db.CreatedByUserId),

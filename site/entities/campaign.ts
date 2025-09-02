@@ -48,6 +48,7 @@ export interface Campaign {
   orderId?: string;
   orderType: string;
   userId?: string;
+  parentId?: string;
 }
 
 export enum CampaignContactStatus {
@@ -183,7 +184,6 @@ export interface CampaignOrder {
   contactLastName: string;
   contactEmail: string;
   contactPhone: string;
-  contactId: string;
   campaignOrderType: string;
   campaignType: string;
   campaignAddress: string;
@@ -199,7 +199,8 @@ export interface CampaignOrder {
   status: string;
   tags: string;
   attributes: string;
-  userId: string;
+  userId: string; // owner of campaigns
+  parentId?: string; // account manager
   paidReceipt: string;
   paidDate: string;
   createdByUserId: string;
