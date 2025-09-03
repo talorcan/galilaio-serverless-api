@@ -26,6 +26,7 @@ export interface Campaign {
   newMessage: boolean;
   orderId?: string;
   userId?: string;
+  parentId?: string;
 }
 
 export interface CampaignContact {

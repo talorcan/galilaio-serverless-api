@@ -2,12 +2,12 @@ import UtilsService, { DBNames } from './utils';
 import { DynamoDB } from '@aws-sdk/client-dynamodb';
 import { Campaign, CampaignContact } from '../entities/campaign';
 
-const dynamoDB = new DynamoDB({ 
-  credentials: { 
-    accessKeyId: process.env.M_AWS_KEY, 
-    secretAccessKey: process.env.M_AWS_SECRET 
-  }, 
-  region: "us-west-2" 
+const dynamoDB = new DynamoDB({
+  credentials: {
+    accessKeyId: process.env.M_AWS_KEY,
+    secretAccessKey: process.env.M_AWS_SECRET
+  },
+  region: "us-west-2"
 });
 
 export interface CampaignData {
@@ -47,6 +47,7 @@ export default class CampaignService {
       newMessage: UtilsService.getBool(db.NewMessage),
       orderId: UtilsService.getString(db.OrderId),
       userId: UtilsService.getString(db.UserId),
+      parentId: UtilsService.getString(db.ParentId),
     }
   }
 
@@ -128,6 +129,11 @@ export default class CampaignService {
 
     return new Promise((resolve, reject) => {
 
+      const accountManagers = [
+        "43a64d28-5645-4f82-b245-868615243198", // blank 
+        "b03b655f-bdf6-4566-ba3b-6e87fb064423", // jay
+        "d7b50696-262b-4519-bd76-1e21c5e39998" // gabe
+      ];
       let parentId = '';
 
       const paramsCampaign = {
@@ -154,35 +160,18 @@ export default class CampaignService {
 
               const campaignContact = result.Item ? CampaignService.getCampaignContactEntity(result.Item) : null;
 
-              if (campaign && campaign.userId) {
-
-                const paramsUser = {
-                  TableName: UtilsService.getDBName(DBNames.GalilaioUser),
-                  Key: { 'UserId': { S: campaign.userId } }
-                };
-
-                dynamoDB.getItem(paramsUser, (error, result) => {
-                  if (error) {
-                    reject(error);
-                  } else {
-
-                    parentId = result.Item ? UtilsService.getString(result.Item.ParentId) : null;
-
-                    resolve({
-                      campaign,
-                      campaignContact,
-                      parentId
-                    });
-                  }
-                });
-
-              } else {
-                resolve({
-                  campaign,
-                  campaignContact,
-                  parentId
-                });
+              if (!campaign.parentId) {
+                parentId = accountManagers[Math.floor(Math.random() * accountManagers.length)];
               }
+
+              console.log('parentId', parentId);
+
+              resolve({
+                campaign,
+                campaignContact,
+                parentId
+              });
+
             }
           });
         }

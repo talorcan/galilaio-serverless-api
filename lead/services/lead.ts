@@ -193,10 +193,6 @@ export default class LeadService {
 
           } else {
 
-            if (campaign.userId) {
-
-            }
-
             const newId = uuid();
             const params = {
               TableName: UtilsService.getDBName(DBNames.GalilaioLead),
