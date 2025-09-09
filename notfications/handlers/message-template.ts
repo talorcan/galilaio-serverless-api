@@ -154,6 +154,7 @@ export const createMessageTemplate = (event, context, callback) => {
           'Category': { S: (data.category ? data.category : 'null') },
           'UserId': { S: (data.userId ? data.userId : 'null') },
           'CampaignId': { S: (data.campaignId ? data.campaignId : 'null') },
+          'OrderId': { S: (data.orderId ? data.orderId : 'null') },
           'CreatedDate': { N: new Date().getTime().toString() }
       }
   };

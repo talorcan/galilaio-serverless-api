@@ -62,6 +62,7 @@ export default class MessageService {
       category: UtilsService.getString(messageDB.Category),
       userId: UtilsService.getString(messageDB.UserId),
       campaignId: UtilsService.getString(messageDB.CampaignId),
+      orderId: UtilsService.getString(messageDB.OrderId),
       createdDate: UtilsService.getNumber(messageDB.CreatedDate)
     }
   }

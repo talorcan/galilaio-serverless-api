@@ -50,9 +50,10 @@ export interface MessageTemplate {
   description: string;
   rate: number;
   client: string; // homewise
-  type: string; // response | campaign
+  type: string; // response | campaign | order
   category: string; // restaurant 
   userId: string;
   campaignId: string;
+  orderId: string;
   createdDate: number;
 }
