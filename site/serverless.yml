@@ -546,6 +546,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  orderWebhook:
+    handler: handler.orderWebhook
+    events:
+      - http:
+          path: order/webhook
+          method: POST
+          cors: true
+          integration: lambda
   updateCampaignOrder:
     handler: handler.updateCampaignOrder
     events:

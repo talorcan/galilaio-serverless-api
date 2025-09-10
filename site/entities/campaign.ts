@@ -192,8 +192,9 @@ export interface CampaignOrder {
   campaignState: string;
   campaignZip: string;
   campaignSendDate: string;
-  landingPage: string;
-  linkPage: string;
+  propertyUrl: string;  // redfin/zillow url
+  landingPageUrl: string; // kaydoh/price hubble url
+  landingPageImageFolder: string; // {property-hash}-{timestamp}
   shortLink: string;
   templateId: string;
   status: string;
