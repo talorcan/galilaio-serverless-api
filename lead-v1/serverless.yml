@@ -1,0 +1,68 @@
+service: galilaioLeadV1
+useDotenv: true
+
+build:
+  esbuild: false
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  profile: micazza
+  region: ${env:M_AWS_REGION}
+  stage: v1
+  environment:
+    STAGE: ${env:STAGE}
+    ENVIRONMENT: ${env:ENVIRONMENT}
+    M_AWS_REGION: ${env:M_AWS_REGION}
+    M_AWS_KEY: ${env:M_AWS_KEY}
+    M_AWS_SECRET: ${env:M_AWS_SECRET}
+
+plugins:
+  - serverless-webpack
+  - serverless-offline
+  - serverless-prune-plugin
+  - serverless-domain-manager
+
+custom:
+  webpackIncludeModules: true
+  serverless-offline:
+    lambdaPort: 5008
+    httpPort: 4008
+  serverless-offline-sqs:
+    region: ${env:M_AWS_REGION}
+    accessKeyId: ${env:M_AWS_KEY}
+    secretAccessKey: ${env:M_AWS_SECRET}
+  customDomain:
+    domainName: api-lead.galilaio.com
+    basePath: ''
+    stage: v1
+    createRoute53Record: true
+
+functions:
+  auth:
+    handler: handler.auth
+  token: 
+    handler: handler.token
+    events:
+      - http:
+          path: token
+          method: POST
+          cors: true
+          integration: lambda
+  # lead
+  getLeadById:
+    handler: handler.getLeadById
+    events:
+      - http:
+          path: lead/{id}
+          method: GET
+          cors: true
+          integration: lambda
+  createLead:
+    handler: handler.createLead
+    events:
+      - http:
+          path: lead
+          method: POST
+          cors: true
+          integration: lambda
