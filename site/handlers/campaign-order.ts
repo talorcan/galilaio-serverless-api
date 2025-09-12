@@ -182,6 +182,8 @@ export const orderWebhook = (event, context, callback) => {
     callback('orderId required', null);
   }
 
+  console.log('webhook - body', data);
+
   // order update
   /*
       orderId: string;
@@ -189,6 +191,8 @@ export const orderWebhook = (event, context, callback) => {
       landingPageImageFolder: string; // {property-hash}-{timestamp}
       templates: []
   */
+
+
 
   if (data.landingPageUrl && data.landingPageImageFolder) {
     try {
@@ -200,7 +204,7 @@ export const orderWebhook = (event, context, callback) => {
         typeId: data.orderId,
         type: 'redirect',
         contactId: data.orderId
-      }).then((res) => {
+      }).then((resShortlink) => {
 
         const paramsUpdateCampaignOrder = {
           TableName: UtilsService.getDBName(DBNames.GalilaioOrder),
@@ -211,30 +215,93 @@ export const orderWebhook = (event, context, callback) => {
           ExpressionAttributeValues: {
             ":lpu": { S: data.landingPageUrl },
             ":lpif": { S: data.landingPageImageFolder },
-            ":sl": { S: res.data.shortLink ? res.data.shortLink : 'null' },
+            ":sl": { S: resShortlink.data.shortLink ? resShortlink.data.shortLink : 'null' },
             ":ud": { N: new Date().getTime().toString() },
           },
           ReturnValues: "UPDATED_NEW"
         }
-  
+
         dynamoDB.updateItem(paramsUpdateCampaignOrder, (error, res) => {
           if (error) {
             callback(error, null);
           } else {
-            callback(null, data.orderId);
+
+            // send slack message
+
+            const msgTempBody: any = {
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "Automation - Landing Page Created!"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": `*OrderId:*\n${data.orderId}`
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Landing Page*\n${data.landingPageUrl}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Landing Page Image Folder*\n${data.landingPageImageFolder}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Shortlink*\n${resShortlink.data.shortLink}`
+                    },
+                  ]
+                }
+              ]
+            };
+            axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
+              callback(null, {
+                "message": "Landing page created successfully",
+                "id": data.orderId,
+                "status": "created"
+              });
+            }).catch((error) => {
+              callback(error, null);
+            });
+
           }
         });
 
       }).catch((error) => {
         callback('Error creating shortlink', error);
       });
-      
+
     } catch (error) {
       callback('One or more operations failed:', error);
     }
-  } else if (data.templates.length > 0) {
+  } else if (data.templates && data.templates.length > 0) {
     try {
       const createItems = [];
+      const msgTempBody: any = [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Automation - Templates Created!"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": `*OrderId:*\n${data.orderId}`
+          }
+        }
+      ];
       data.templates.forEach((template: string, index: number) => {
         const newId = uuid();
         const params = {
@@ -242,7 +309,7 @@ export const orderWebhook = (event, context, callback) => {
           Item: {
             'Id': { S: newId },
             'Name': { S: `Automated template - ${index}` },
-            'Description': { S: data.description },
+            'Description': { S: template || 'null' },
             'Rate': { S: index.toString() },
             'Client': { S: 'galilaio' },
             'OrderId': { S: data.orderId },
@@ -254,9 +321,30 @@ export const orderWebhook = (event, context, callback) => {
           }
         };
         createItems.push(dynamoDB.putItem(params).promise());
+        msgTempBody.push({
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": `*Template - ${index + 1}:*\n${template}`
+          }
+        })
       })
       Promise.all(createItems).then((updateRes) => {
-        callback(null, updateRes);
+
+        // send slack message
+        const msgBody = {
+          "blocks": msgTempBody
+        }
+        axios.post('SLACK_WEBHOOK_URL_REDACTED', msgBody).then(() => {
+          callback(null, {
+            "message": "Templates created successfully",
+            "id": data.orderId,
+            "status": "created"
+          });
+        }).catch((error) => {
+          callback(error, null);
+        });
+
       }).catch((error) => {
         callback('One or more operations failed:', error);
       })
@@ -266,7 +354,6 @@ export const orderWebhook = (event, context, callback) => {
   } else {
     callback(null, "Nothing to update");
   }
-
 
 }
 
