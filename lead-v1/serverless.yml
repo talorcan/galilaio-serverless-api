@@ -6,7 +6,7 @@ build:
 
 provider:
   name: aws
-  runtime: nodejs22.x
+  runtime: nodejs18.x
   profile: micazza
   region: ${env:M_AWS_REGION}
   stage: v1
@@ -28,13 +28,9 @@ custom:
   serverless-offline:
     lambdaPort: 5008
     httpPort: 4008
-  serverless-offline-sqs:
-    region: ${env:M_AWS_REGION}
-    accessKeyId: ${env:M_AWS_KEY}
-    secretAccessKey: ${env:M_AWS_SECRET}
   customDomain:
     domainName: api-lead.galilaio.com
-    basePath: ''
+    basePath: 'v1'
     stage: v1
     createRoute53Record: true
 
@@ -58,6 +54,7 @@ functions:
           method: GET
           cors: true
           integration: lambda
+          authorizer: auth
   createLead:
     handler: handler.createLead
     events:
@@ -66,3 +63,4 @@ functions:
           method: POST
           cors: true
           integration: lambda
+          authorizer: auth
