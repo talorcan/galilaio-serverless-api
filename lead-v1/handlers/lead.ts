@@ -42,42 +42,69 @@ export const createLead = (event, context, callback) => {
 
   const data = event.body;
   const checkForCampaign = false;
+  const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
 
   console.log('New external lead - body', data);
 
   /*
   price hubble payload
-  { 
-    "url": { "type": "string" }, // mircosite url
-    "dossierId": { "type": "string" }, // PH id for the property object behind the microsite
-    "leadId": { "type": "string" }, // pricehubble leadId
-    "firstName": { "type": "string" }, 
-    "lastName": { "type": "string" }, 
-    "title": { "type": ["string", "null"] },
-    "type": { "type": ["string", "null"] }, // hot lead, price update.....
-    "phoneNumber": { "type": "string" }, 
-    "email": { "type": "string", "format": "email" }, 
-  }
-  
-  {
-    "url": "",
-    "contact": {
-      "type": "contactRealtor",
-      "email": "charles.alzon@pricehubble.com",
-      "phone": "0033668706066",
-      "value": "",
-      "leadId": "",
-      "lastName": "Alzon",
-      "firstName": "cashoffer"
-    },
-    "realtor": {
-      "email": "jake.sales@pricehubble.com",
-      "phone": "(559) 271-4655",
-      "lastName": "Brown",
-      "firstName": "Sabrina"
-    },
-    "dossierId": "88438cd4-6313-4ae4-a126-64b63ae11832"
+    {
+      "contact": {
+        "type": "cashOfferRequested",
+        "email": "",
+        "phone": "",
+        "value": "",
+        "lastName": "",
+        "firstName": ""
+      },
+      "dossier": {
+        "property": {
+          "buildingYear": 2017,
+          "livingArea": 1502,
+          "location": {
+            "address": {
+              "city": "AURORA",
+              "houseNumber": "4905",
+              "postCode": "80016",
+              "state": "CO",
+              "street": "S ALGONQUIAN WAY"
+            },
+            "coordinates": {
+              "latitude": 39.627228,
+              "longitude": -104.715972
+            }
+          },
+          "numberOfBathrooms": 3,
+          "numberOfBedrooms": 2,
+          "propertyType": {
+            "code": "house"
+          }
+        },
+        "dossierId": "a5fcbaa6-e1a6-4d0a-bce5-c67b8a77baad",
+        "micrositeLink": "a5fcbaa6-e1a6-4d0a-bce5-c67b8a77baad"
+      },
+      "realtor": {
+        "email": "",
+        "phone": "",
+        "lastName": "",
+        "firstName": ""
+      }
     }
+  
+
+    dossier attributes
+     dossierId -> the key to match with leads and realtors in your systems
+      micrositeLink -> link to the webpage shared with user
+      property -> all property attributes we have stored to help identify further
+    contact
+      contact.type > working properly for all those listed:
+      * contactRealtor -> hot lead, could come from property page generic CTAs as owner or as potential buyer AND/OR from a new property to check (Check out another home)
+      * contactLoanManager -> hot lead, request load manager to callback about financing options (mixes HELOC, cash-out, new loan, refinance)
+      * cashOfferRequested -> cash offer quote request
+      * temptMePriceDefined -> anchor price where I can start discussing
+      * revaluation -> don’t agree with the valuation displayed
+      * targetInterestRate -> target rate the user has defined as a goal before refinancing
+      contact.value: either stores the user valuation or interest rate targeted
 
   types
   contactRequest -> hot lead, could come from property page (owner) or another property page (buyer)
@@ -90,7 +117,18 @@ export const createLead = (event, context, callback) => {
     callback('Lead data required', null);
   }
 
-  if (data.dossierId && checkForCampaign) {
+  const refId = data?.dossier.dossierId;
+  const landingPageUrl = data?.dossier.micrositeLink;
+  
+  if (!refId) {
+    callback('Dossier ID required', null);
+  }
+  
+  if (!landingPageUrl) {
+    callback('Microsite Link required', null);
+  }
+
+  if (refId && checkForCampaign) {
 
     // get campaign by data.dossierId
     // ref id on campaign
@@ -98,110 +136,127 @@ export const createLead = (event, context, callback) => {
 
   } else {
 
-    const newId = uuid();
-    const params = {
-      TableName: UtilsService.getDBName(DBNames.GalilaioLead),
-      Item: {
-        'Id': { S: newId },
-        'RefId': { S: data.dossierId || 'null' }, // optional extra id of site e.g. dossierId
-        'ExternalLeadId': { S: data?.contact.leadId || 'null' }, // optional extra external id
-        'Client': { S: data.client || 'pricehubble' },
-        'Type': { S: data?.contact.type || 'null' },
-        'Value': { N: data?.contact.value || '0' },
-        'LandingPageUrl': { S: data.url || 'null' },
-        'CampaignId': { S: data.campaignId || 'null' },
-        'CampaignName': { S: data.campaignName || 'null' },
-        'ContactId': { S: data?.contact.leadId || 'null' },
-        'Name': { S: `${data?.contact.firstName} ${data?.contact.lastName}` },
-        'PhoneNumber': { S: data?.contact.phone || 'null' },
-        'Email': { S: data?.contact.email || 'null' },
-        'ShortLink': { S: data.shortLink || 'null' },
-        'Disposition': { S: data.disposition || 'null' },
-        'NewMessage': { BOOL: true },
-        'NextAction': { S: data.nextAction || 'followUp' },
-        'NextActionType': { S: data.nextActionType || 'text' },
-        'Touches': { N: '0' },
-        'Status': { S: 'active' },
-        'ParentId': { S: data.parentId || CommonUtilsService.getLeadParentId() },
-        'UpdatedDate': { N: new Date().getTime().toString() },
-        'CreatedDate': { N: new Date().getTime().toString() }
-      }
-    };
-    console.log('params', params);
-    dynamoDB.putItem(params, (error, res) => {
-      if (error) {
-        callback(error, null);
-      } else {
+    axios.post(`https://yihr62ec2d.execute-api.us-west-2.amazonaws.com/dev/shortlink`, {
+      domain: 'galilaio.com',
+      redirect: landingPageUrl,
+      title: refId,
+      typeId: refId,
+      type: 'redirect',
+      contactId: refId
+    }).then((shortLinkRes) => {
 
-        const msgTempBody: any = {
-          "blocks": [
-            {
-              "type": "section",
-              "text": {
-                "type": "mrkdwn",
-                "text": "External Lead Alert!"
-              }
-            },
-            {
-              "type": "section",
-              "text": {
-                "type": "mrkdwn",
-                "text": `*Client:*\n${data.client || 'Pricehubble'}`
-              }
-            },
-            {
-              "type": "section",
-              "text": {
-                "type": "mrkdwn",
-                "text": `*Lead Id:*\n${newId}`
-              }
-            },
-            {
-              "type": "section",
-              "text": {
-                "type": "mrkdwn",
-                "text": `*External Lead Id:*\n${data.dossierId}`
-              }
-            },
-            {
-              "type": "section",
-              "fields": [
-                {
-                  "type": "mrkdwn",
-                  "text": `*Landing Page*\n${data.url || 'n/a'}`
-                },
-                {
-                  "type": "mrkdwn",
-                  "text": `*Type*\n${data?.contact.type || 'n/a'}`
-                },
-                {
-                  "type": "mrkdwn",
-                  "text": `*Name*\n${data?.contact.firstName} ${data?.contact.lastName}`
-                },
-                {
-                  "type": "mrkdwn",
-                  "text": `*Phone*\n${data?.contact.phone}`
-                },
-                {
-                  "type": "mrkdwn",
-                  "text": `*Email*\n${data?.contact.email}`
-                },
-              ]
-            }
-          ]
-        };
-        axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
-          callback(null, {
-            "message": "Lead created successfully",
-            "id": newId,
-            "status": "created"
-          });
-        }).catch((error) => {
+      const newId = uuid();
+      const params = {
+        TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+        Item: {
+          'Id': { S: newId },
+          'RefId': { S: refId || 'null' }, // optional extra id of site e.g. dossierId
+          'Client': { S: data.client || 'pricehubble' },
+          'Type': { S: data?.contact.type || 'null' },
+          'Value': { N: data?.contact.value || '0' },
+          'LandingPageUrl': { S: landingPageUrl || 'null' },
+          'CampaignId': { S: data.campaignId || 'null' },
+          'CampaignName': { S: data.campaignName || 'null' },
+          'ContactId': { S: data?.contact.leadId || 'null' },
+          'Name': { S: `${data?.contact.firstName} ${data?.contact.lastName}` },
+          'PhoneNumber': { S: data?.contact.phone || 'null' },
+          'Email': { S: data?.contact.email || 'null' },
+          'ShortLink': { S: shortLinkRes.data.shortLink || 'null' },
+          'Disposition': { S: data.disposition || 'null' },
+          'NewMessage': { BOOL: true },
+          'NextAction': { S: data.nextAction || 'followUp' },
+          'NextActionType': { S: data.nextActionType || 'text' },
+          'Touches': { N: '0' },
+          'Status': { S: 'active' },
+          'ParentId': { S: data.parentId || CommonUtilsService.getLeadParentId() },
+          'UpdatedDate': { N: new Date().getTime().toString() },
+          'CreatedDate': { N: new Date().getTime().toString() }
+        }
+      };
+      console.log('params', params);
+      dynamoDB.putItem(params, (error, res) => {
+        if (error) {
           callback(error, null);
-        });
+        } else {
 
-      }
+          const msgTempBody: any = {
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "External Lead Alert!"
+                }
+              },
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": `*Client:*\n${data.client || 'Pricehubble'}`
+                }
+              },
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": `*Lead Id:*\n${newId}`
+                }
+              },
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": `*External Lead Id:*\n${data?.dossier.dossierId}`
+                }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": `*Landing Page*\n${data?.dossier.micrositeLink || 'n/a'}`
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": `*Shortlink*\n${shortLinkRes.data.shortLink || 'n/a'}`
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": `*Type*\n${data?.contact.type || 'n/a'}`
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": `*Name*\n${data?.contact.firstName} ${data?.contact.lastName}`
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": `*Phone*\n${data?.contact.phone}`
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": `*Email*\n${data?.contact.email}`
+                  },
+                ]
+              }
+            ]
+          };
+          axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
+            callback(null, {
+              "message": "Lead created successfully",
+              "id": newId,
+              "status": "created"
+            });
+          }).catch((error) => {
+            callback(error, null);
+          });
+
+        }
+      });
+
+    }).catch((error) => {
+      callback(error, null);
     });
+
   }
 
 }
