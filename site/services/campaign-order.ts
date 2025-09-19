@@ -30,8 +30,9 @@ export default class CampaignOrderService {
       propertyUrl: UtilsService.getString(db.PropertyUrl),
       landingPageUrl: UtilsService.getString(db.LandingPageUrl),
       landingPageImageFolder: UtilsService.getString(db.LandingPageImageFolder),
-
       shortLink: UtilsService.getString(db.ShortLink),
+      templateShortLink: UtilsService.getString(db.TemplateShortLink),
+
       status: UtilsService.getString(db.Status),
       templateId: UtilsService.getString(db.TemplateId),
       tags: UtilsService.getJson(db.Tags),

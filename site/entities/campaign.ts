@@ -196,6 +196,7 @@ export interface CampaignOrder {
   landingPageUrl: string; // kaydoh/price hubble url
   landingPageImageFolder: string; // {property-hash}-{timestamp}
   shortLink: string;
+  templateShortLink: string;
   templateId: string;
   status: string;
   tags: string;
