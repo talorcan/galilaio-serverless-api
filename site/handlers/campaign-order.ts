@@ -150,6 +150,8 @@ export const createCampaignOrder = (event, context, callback) => {
       'PaidReceipt': { S: data.paidReceipt || 'null' },
       'PaidDate': { N: data.paidDate ? data.paidDate.toString() : '0' },
       'CreatedByUserId': { S: data.createdByUserId || 'null' },
+      'AutomationStatus': { S: data.propertyUrl ? 'running' : 'null' },
+      'AutomationDate': { N: '0' },
       'UpdatedDate': { N: new Date().getTime().toString() },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
@@ -158,7 +160,24 @@ export const createCampaignOrder = (event, context, callback) => {
     if (error) {
       callback(error, null);
     } else {
-      callback(null, { id: newId });
+      if (data.propertyUrl) {
+
+        axios.post('https://galilaio.app.n8n.cloud/webhook/galilaio/kaydoh/create', {
+          orderId: newId,
+          propertyUrl: data.propertyUrl
+        }).then(() => {
+          callback(null, { 
+            id: newId,
+            automation: true
+          });  
+        }).catch((c) => {
+          console.log('Automation error', error);
+          callback(error, null);  
+        })
+
+      } else {
+        callback(null, { id: newId, automation: false });
+      }
       // const messageDataBody = {
       //     toPhoneNumber: '+17609852619',
       //     fromPhoneNumber: '+18332119883',
@@ -218,8 +237,6 @@ export const orderWebhook = (event, context, callback) => {
       Promise.all(postRequests)
       .then((resShortlinks) => {
 
-        console.log('shortlinks res', resShortlinks);
-
         const shortLink = resShortlinks[0].data.shortLink || 'null';
         const templateShortLink = resShortlinks[1].data.shortLink || 'null';
 
@@ -231,12 +248,22 @@ export const orderWebhook = (event, context, callback) => {
           Key: {
             "Id": { S: data.orderId }
           },
-          UpdateExpression: "set LandingPageUrl = :lpu, LandingPageImageFolder = :lpif, UpdatedDate = :ud, ShortLink = :sl, TemplateShortLink = :tsl",
+          UpdateExpression: `set 
+            LandingPageUrl = :lpu, 
+            LandingPageImageFolder = :lpif, 
+            TemplateShortLink = :tsl,
+            ShortLink = :sl,
+            AutomationStatus = :as,
+            AutomationDate = :ad,
+            UpdatedDate = :ud
+          `,
           ExpressionAttributeValues: {
             ":lpu": { S: data.url },
             ":lpif": { S: data.imageFolderId },
             ":sl": { S: shortLink },
             ":tsl": { S: templateShortLink },
+            ":as": { S: "done" },
+            ":ad": { N: new Date().getTime().toString() },
             ":ud": { N: new Date().getTime().toString() },
           },
           ReturnValues: "UPDATED_NEW"
@@ -386,7 +413,7 @@ export const updateCampaignOrder = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set #Status = :s, ParentId = :pi, TemplateId = :ti, Tags = :t, LandingPageUrl = :lpu, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
+    UpdateExpression: "set #Status = :s, ParentId = :pi, TemplateId = :ti, LandingPageUrl = :lpu, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
     ExpressionAttributeNames: {
       "#Status": "Status"
     },
@@ -394,7 +421,6 @@ export const updateCampaignOrder = (event, context, callback) => {
       ":s": { S: data.status },
       ":pi": { S: data.parentId || 'null' },
       ":ti": { S: data.templateId || 'null' },
-      ":t": { S: data.tags ? JSON.stringify(data.tags) : 'null' },
       ":lpu": { S: data.landingPageUrl || 'null' },
       ":sl": { S: data.shortLink || 'null' },
       ":pr": { S: data.paidReceipt || 'null' },

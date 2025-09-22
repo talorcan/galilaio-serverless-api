@@ -40,8 +40,12 @@ export default class CampaignOrderService {
       userId: UtilsService.getString(db.UserId), // campaign owner
       parentId: UtilsService.getString(db.ParentId), // account manager
       paidReceipt: UtilsService.getString(db.PaidReceipt),
-      paidDate: UtilsService.getString(db.PaidDate),
+      paidDate: UtilsService.getNumber(db.PaidDate),
       createdByUserId: UtilsService.getString(db.CreatedByUserId),
+
+      automationStatus: UtilsService.getString(db.AutomationStatus),
+      automationDate: UtilsService.getNumber(db.AutomationDate), 
+
       updatedDate: UtilsService.getNumber(db.UpdatedDate),
       createdDate: UtilsService.getNumber(db.CreatedDate),
     }

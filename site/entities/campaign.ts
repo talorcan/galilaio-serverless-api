@@ -204,8 +204,10 @@ export interface CampaignOrder {
   userId: string; // owner of campaigns
   parentId?: string; // account manager
   paidReceipt: string;
-  paidDate: string;
+  paidDate: number;
   createdByUserId: string;
+  automationStatus: string; // running || done || error
+  automationDate: number; // finish date
   updatedDate: number;
   createdDate: number;
 }
