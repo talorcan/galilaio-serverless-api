@@ -166,10 +166,16 @@ export const createCampaignOrder = (event, context, callback) => {
           orderId: newId,
           propertyUrl: data.propertyUrl
         }).then(() => {
-          callback(null, {
-            id: newId,
-            automation: true
+
+          axios.post(process.env.SLACK_WEBHOOK_ALERTS, UtilsService.getSlackMessageBody(newId, data.propertyUrl)).then(() => {
+            callback(null, {
+              id: newId,
+              automation: true
+            });
+          }).catch((error) => {
+            callback(error, null);
           });
+
         }).catch((c) => {
           console.log('Automation error', error);
           callback(error, null);
@@ -225,7 +231,17 @@ export const orderRunCron = (event, context, callback) => {
     }
     dynamoDB.updateItem(paramsUpdateCampaignOrder, (error, updateRes) => {
       if (error) {
-        callback(error, null);
+        
+        axios.post(process.env.SLACK_WEBHOOK_ALERTS, UtilsService.getSlackMessageBody(data.orderId, data.propertyUrl)).then(() => {
+          callback(null, {
+            "message": "Automation started",
+            "id": data.orderId,
+            "status": "started"
+          });
+        }).catch((error) => {
+          callback(error, null);
+        });
+
       } else {
         callback(null, {
           id: data.orderId,
@@ -414,7 +430,7 @@ export const orderWebhook = (event, context, callback) => {
                         "blocks": msgBodyBlocks
                       };
 
-                      axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
+                      axios.post(process.env.SLACK_WEBHOOK_ALERTS, msgTempBody).then(() => {
                         callback(null, {
                           "message": "Templates and landing page created successfully",
                           "id": data.orderId,
@@ -431,7 +447,7 @@ export const orderWebhook = (event, context, callback) => {
                       "blocks": msgBodyBlocks
                     };
 
-                    axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
+                    axios.post(process.env.SLACK_WEBHOOK_ALERTS, msgTempBody).then(() => {
                       callback(null, {
                         "message": "Landing anding page created successfully",
                         "id": data.orderId,
@@ -479,7 +495,7 @@ export const updateCampaignOrder = (event, context, callback) => {
     Key: {
       "Id": { S: id }
     },
-    UpdateExpression: "set #Status = :s, ParentId = :pi, TemplateId = :ti, LandingPageUrl = :lpu, ShortLink = :sl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
+    UpdateExpression: "set #Status = :s, ParentId = :pi, TemplateId = :ti, PropertyUrl = :pu, LandingPageUrl = :lpu, ShortLink = :sl, TemplateShortLink = :tsl, PaidReceipt = :pr, PaidDate = :pd, UpdatedDate = :ud",
     ExpressionAttributeNames: {
       "#Status": "Status"
     },
@@ -487,8 +503,10 @@ export const updateCampaignOrder = (event, context, callback) => {
       ":s": { S: data.status },
       ":pi": { S: data.parentId || 'null' },
       ":ti": { S: data.templateId || 'null' },
+      ":pu": { S: data.propertyUrl || 'null' },
       ":lpu": { S: data.landingPageUrl || 'null' },
       ":sl": { S: data.shortLink || 'null' },
+      ":tsl": { S: data.templateShortLink || 'null' },
       ":pr": { S: data.paidReceipt || 'null' },
       ":pd": { N: data.paidDate ? data.paidDate.toString() : '0' },
       ":ud": { N: new Date().getTime().toString() },

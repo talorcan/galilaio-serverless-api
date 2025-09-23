@@ -141,4 +141,32 @@ export default class UtilsService {
     return address;
   }
 
+  static getSlackMessageBody = (orderId: string, propertyUrl: string) => {
+    return {
+      "blocks": [
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "Automation - started!"
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": `*OrderId:*\n${orderId}`
+          }
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": `*PropertyUrl:*\n${propertyUrl}`
+          }
+        },
+      ]
+    }
+  }
+
 }

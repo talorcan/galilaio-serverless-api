@@ -22,6 +22,7 @@ provider:
     API_CORE: ${env:API_CORE}
     ES_USERNAME: ${env:ES_USERNAME}
     ES_PASSWORD: ${env:ES_PASSWORD}
+    SLACK_WEBHOOK_ALERTS: ${env:SLACK_WEBHOOK_ALERTS}
 
 plugins:
   - serverless-webpack
