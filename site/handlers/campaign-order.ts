@@ -192,6 +192,56 @@ export const createCampaignOrder = (event, context, callback) => {
   })
 }
 
+export const orderRunCron = (event, context, callback) => {
+
+  const data = event.body;
+
+  if (!data.orderId) {
+    callback('OrderId required', null);
+  }
+  if (!data.propertyUrl) {
+    callback('PropertyUrl required', null);
+  }
+
+  axios.post('https://galilaio.app.n8n.cloud/webhook/galilaio/kaydoh/create', {
+    orderId: data.orderId,
+    propertyUrl: data.propertyUrl
+  }).then((res) => {
+
+    const paramsUpdateCampaignOrder = {
+      TableName: UtilsService.getDBName(DBNames.GalilaioOrder),
+      Key: {
+        "Id": { S: data.orderId }
+      },
+      UpdateExpression: `set 
+        AutomationDate = :ad,
+        UpdatedDate = :ud
+      `,
+      ExpressionAttributeValues: {
+        ":as": { S: "running" },
+        ":ud": { N: new Date().getTime().toString() },
+      },
+      ReturnValues: "UPDATED_NEW"
+    }
+    dynamoDB.updateItem(paramsUpdateCampaignOrder, (error, updateRes) => {
+      if (error) {
+        callback(error, null);
+      } else {
+        callback(null, {
+          id: data.orderId,
+          automation: true,
+          result: res
+        });
+      }
+    });
+    
+  }).catch((error) => {
+    console.log('Automation error', error);
+    callback(error, null);
+  })
+
+}
+
 export const orderWebhook = (event, context, callback) => {
 
   const data = event.body;

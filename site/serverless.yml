@@ -546,6 +546,14 @@ functions:
           method: POST
           cors: true
           integration: lambda
+  orderRunCron:
+    handler: handler.orderRunCron
+    events:
+      - http:
+          path: order/cron/run
+          method: POST
+          cors: true
+          integration: lambda
   orderWebhook:
     handler: handler.orderWebhook
     events:
