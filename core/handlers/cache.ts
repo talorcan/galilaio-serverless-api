@@ -1,5 +1,4 @@
 import * as AWS from 'aws-sdk';
-import { isEmpty } from 'lodash';
 
 const tableName = 'GalilaioCache';
 
@@ -21,7 +20,7 @@ export const getCache = (event, context, callback) => {
   };
   
   dynamoDB.getItem(params, (error, res) => {  
-    if (!error && !isEmpty(res)) {
+    if (!error && res.Item) {
       const parsed = {
         id: res.Item.Id.S,    
         body: res.Item.Body.S, 

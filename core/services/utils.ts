@@ -9,24 +9,6 @@ const cloudWatchLogs = new AWS.CloudWatchLogs({
 
 export default class UtilsService {
 
-  // static getCounties = (): County[] => {
-  //   return [
-  //     { name: 'Sacramento', meta: 'sacramento', queryType: 1 },
-  //     { name: 'Placer', meta: 'placer', queryType: 1 },
-  //     { name: 'El Dorado', meta: 'el-dorado', queryType: 1 },
-  //     { name: 'Yolo', meta: 'yolo', queryType: 1 },
-  //     { name: 'San Joaquin', meta: 'san-joaquin', queryType: 1 },
-  //     { name: 'Fresno', meta: 'fresno', queryType: 2 },
-  //     { name: 'Solano', meta: 'solano', queryType: 2 },
-  //     { name: 'Marin', meta: 'marin', queryType: 2 },
-  //     { name: 'Mendocino', meta: 'mendocino', queryType: 2 },
-  //     { name: 'Napa', meta: 'napa', queryType: 2 },
-  //     { name: 'Contra Costa', meta: 'contra-costa', queryType: 2 },
-  //     { name: 'Alameda', meta: 'alameda', queryType: 2 },
-  //     { name: 'Santa Clara', meta: 'santa-clara', queryType: 2 }
-  //   ];
-  // }
-
   static getCounties = (): County[] => {
     return [
       { name: 'Sacramento', meta: 'sacramento', queryType: 1 },

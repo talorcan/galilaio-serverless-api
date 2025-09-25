@@ -1,18 +1,11 @@
 import * as nodemailer from 'nodemailer';
 import * as smtpTransport from 'nodemailer-smtp-transport';
 import * as AWS from 'aws-sdk';
-import { v1 as uuid } from 'uuid';
-import axios from 'axios';
-import { isEmpty } from 'lodash';
 import LogService from '../services/log';
 import { Log } from '../entities/log';
 
 
-// services
-// import TokenService from '../services/token';
-
 const tableName = 'GalilaioLog';
-const tableNameCache = 'GalilaioCache';
 
 const dynamoDB = new AWS.DynamoDB({
   accessKeyId: process.env.M_AWS_KEY,
@@ -195,107 +188,13 @@ export const sendEmailSMTP = (event, context, callback) => {
 
 };
 
-export const getLogs = (event, context, callback) => {
-
-  const params = {
-    TableName: tableName
-  };
-
-  dynamoDB.scan(params, (error, res) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      let logs: Log[] = [];
-      res.Items.forEach((log) => {
-        logs.push(LogService.convertToEntity(log));
-      });
-      callback(null, logs);
-    }
-  });
-
-}
-
-export const getLogsByTypeId = (event, context, callback) => {
-
-  const id = event.path.id;
-  if (!id) {
-    callback('Type ID required', null);
-  }
-
-  const paramsImages = {
-    TableName: tableName,
-    IndexName: 'TypeId-index',
-    ExpressionAttributeValues: { ":t": { S: id } },
-    KeyConditionExpression: "TypeId = :t"
-  };
-  dynamoDB.query(paramsImages, (error: any, result: AWS.DynamoDB.QueryOutput) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      let logs: Log[] = [];
-      result.Items.forEach((log) => {
-        logs.push(LogService.convertToEntity(log));
-      });
-      callback(null, logs);
-    }
-  });
-
-}
-
-
-
-
-export const setLog = (event, context, callback) => {
-
-  const id = uuid();
-  const params: any = {
-    TableName: tableName,
-    Item: {
-      'Id': { S: id },
-      'Type': { S: event.body.type },
-      'TypeId': { S: event.body.typeId },
-      'CreatedDate': { N: new Date().getTime().toString() },
-      'Body': { S: JSON.stringify(event.body.data) }
-    }
-  };
-
-  dynamoDB.putItem(params, (error, res) => {
-    if (error) {
-      callback(error, null);
-    } else {
-      callback(null, { id });
-    }
-  });
-
-}
-
-export const getToken = (event, context, callback) => {
-
-  // const type = event.path.id;
-
-  // console.log('type', type);
-
-  // if (type === 'message') {
-
-  //   TokenService.getMessageToken().then((res) => {
-  //     callback(null, res);
-  //   }).catch((error) => {
-  //     callback(error, null);
-  //   });
-
-  // }
-
-}
-
-export const refreshToken = (event, context, callback) => {
-
-}
-
 export const archiveCampaigns = (event, context, callback) => {
   // get all active campaigns
   // loop until re have retreived all
   // post into SQS queue
   // queue will process one-by-one
+
+  const id = event.query.id;
 
   const paramsImages = {
     TableName: tableName,

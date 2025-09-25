@@ -1,4 +1,3 @@
-import axios from 'axios';
 import * as moment from 'moment';
 import UtilsService from '../services/utils';
 import MessageService from '../services/message';

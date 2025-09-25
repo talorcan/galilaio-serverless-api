@@ -1,35 +1,41 @@
 
 service: galilaioCore
+useDotenv: true
 
+build:
+  esbuild: false
+  
 provider:
   name: aws
-  runtime: nodejs12.x
+  runtime: nodejs16.x
   profile: micazza
   region: ${env:M_AWS_REGION}
-  stage: ${env:STAGE}
+  stage: dev
+  environment:
+    STAGE: ${env:STAGE}
+    ENVIRONMENT: ${env:ENVIRONMENT}
+    M_AWS_REGION: ${env:M_AWS_REGION}
+    M_AWS_KEY: ${env:M_AWS_KEY}
+    M_AWS_SECRET: ${env:M_AWS_SECRET}
+    M_CLOUDFRONT: ${env:M_CLOUDFRONT}
+    M_SQS_URL: ${env:M_SQS_URL}
+    ZILLOW_ID: ${env:ZILLOW_ID}
+    RETS_API: ${env:RETS_API}
 
 plugins:
   - serverless-webpack
   - serverless-offline
-  - serverless-dotenv-plugin
+  - serverless-offline-sqs 
 
 custom:
   webpackIncludeModules: true
   serverless-offline:
     lambdaPort: 5000
     httpPort: 4000
-  dotenv:
-    path: .env
-    include:
-      - STAGE
-      - M_AWS_REGION
-      - M_AWS_KEY
-      - M_AWS_SECRET
-      - M_CLOUDFRONT
-      - M_SQS_URL
-      - USER_TABLE
-      - ZILLOW_ID
-      - RETS_API
+  serverless-offline-sqs:
+    region: ${env:M_AWS_REGION}
+    accessKeyId: ${env:M_AWS_KEY}
+    secretAccessKey: ${env:M_AWS_SECRET}
 
 functions:
   auth:
@@ -65,38 +71,6 @@ functions:
       - http:
           path: sendemail/smtp
           method: POST
-          cors: true
-          integration: lambda
-  getLogs:
-    handler: handler.getLogs
-    events:
-      - http:
-          path: core/logs
-          method: GET
-          cors: true
-          integration: lambda
-  getLogsByTypeId:
-    handler: handler.getLogsByTypeId
-    events:
-      - http:
-          path: core/logs/{id}
-          method: GET
-          cors: true
-          integration: lambda
-  setLog:
-    handler: handler.setLog
-    events:
-      - http:
-          path: core/log
-          method: POST
-          cors: true
-          integration: lambda
-  getToken:
-    handler: handler.getToken
-    events:
-      - http:
-          path: core/token/{id}
-          method: GET
           cors: true
           integration: lambda
   getReportsByTypeId:
@@ -164,5 +138,14 @@ functions:
       - http:
           path: rates/import
           method: GET
+          cors: true
+          integration: lambda
+  # errors
+  createError:
+    handler: handler.createError
+    events:
+      - http:
+          path: error
+          method: POST
           cors: true
           integration: lambda
