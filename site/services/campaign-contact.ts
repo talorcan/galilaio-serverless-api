@@ -51,6 +51,8 @@ export default class CampaignContactService {
       favoriteId: CampaignContactService.getString(db.FavoriteId),
       shortLink: CampaignContactService.getString(db.ShortLink),
       disposition: CampaignContactService.getString(db.Disposition),
+      landingPageUrl: CampaignContactService.getString(db.LandingPageUrl),
+      leadId: CampaignContactService.getString(db.LeadId),
       updatedDate: CampaignContactService.getNumber(db.UpdatedDate),
       createdDate: CampaignContactService.getNumber(db.CreatedDate)
     }

@@ -71,7 +71,7 @@ export interface CampaignContact {
   campaignId: string;
   campaignName: string;
   fubId: number;
-  refId: string;
+  refId: string; // external id for lookups (e.g. microsite id)
   firstName: string; 
   middleName: string; 
   lastName: string;
@@ -92,6 +92,8 @@ export interface CampaignContact {
   favoriteId?: string;
   shortLink?: string;
   disposition?: string;
+  landingPageUrl?: string; // optional landingpage/microsite
+  leadId?: string; // optional external lead id 
   updatedDate: number;
   createdDate: number;
 }

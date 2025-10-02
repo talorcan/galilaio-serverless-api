@@ -69,6 +69,8 @@ export const queueCampaignContact = (event, context, callback) => {
                 'Status': { S: (row.status ? row.status : CampaignContactStatus[CampaignContactStatus.new]) },
                 'SentDate': { S: (row.sentDate ? row.sentDate : 'null') },
                 'ShortLink': { S: (row.shortLink ? row.shortLink : 'null') },
+                'LandingPageUrl': { S: (row.landingPageUrl ? row.landingPageUrl : 'null') },
+                'LeadId': { S: (row.leadId ? row.leadId : 'null') },
                 'UpdatedDate': { N: new Date().getTime().toString() },
                 'CreatedDate': { N: new Date().getTime().toString() }
               }
