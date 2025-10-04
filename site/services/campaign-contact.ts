@@ -440,6 +440,7 @@ export default class CampaignContactService {
     return new Promise((resolve, reject) => {
       // base
       let message = messageTemplate.description;
+      let redirectUrl = campaign.redirectUrl;
 
       // look for replacement values
       if (contact && contact.firstName) {
@@ -464,8 +465,8 @@ export default class CampaignContactService {
         message = message.replace('%agent_first_name%', campaign.contactName);
       }
 
-      if (!campaign.redirectUrl) {
-        return resolve(message);
+      if (contact.landingPageUrl) {
+        redirectUrl = contact.landingPageUrl;
       }
 
       // create short link
