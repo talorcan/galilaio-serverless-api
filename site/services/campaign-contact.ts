@@ -473,7 +473,7 @@ export default class CampaignContactService {
       const notificationApiUrl = `${process.env.API_NOTIFICATION}/${process.env.STAGE}`;
       axios.post(`${notificationApiUrl}/shortlink`, {
         domain: CampaignContactService.getDomain(campaign),
-        redirect: campaign.redirectUrl,
+        redirect: redirectUrl,
         title: campaign.name,
         typeId: campaign.id,
         type: 'campaign',
