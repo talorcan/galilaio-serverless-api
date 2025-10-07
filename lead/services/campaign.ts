@@ -55,7 +55,7 @@ export default class CampaignService {
     return {
       id: UtilsService.getString(db.Id),
       campaignId: UtilsService.getString(db.CampaignId),
-      campaignName: UtilsService.getString(db.campaignName),
+      campaignName: UtilsService.getString(db.CampaignName),
       fubId: UtilsService.getNumber(db.FubId),
       refId: UtilsService.getString(db.RefId),
       firstName: UtilsService.getString(db.FirstName),

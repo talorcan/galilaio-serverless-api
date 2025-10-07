@@ -27,14 +27,17 @@ export default class LeadService {
   static getLeadEntity = (db: any): Lead => {
     return {
       id: UtilsService.getString(db.Id),
+      client: UtilsService.getString(db.Client),
       type: UtilsService.getString(db.Type),
       refId: UtilsService.getString(db.RefId),
+      value: UtilsService.getNumber(db.Value),
       campaignId: UtilsService.getString(db.CampaignId),
       campaignName: UtilsService.getString(db.CampaignName),
       contactId: UtilsService.getString(db.ContactId),
       name: UtilsService.getString(db.Name),
       phoneNumber: UtilsService.getString(db.PhoneNumber),
       email: UtilsService.getString(db.Email),
+      landingPageUrl: UtilsService.getString(db.LandingPageUrl),
       shortLink: UtilsService.getString(db.ShortLink),
       disposition: UtilsService.getString(db.Disposition),
       newTouch: UtilsService.getBool(db.NewMessage),

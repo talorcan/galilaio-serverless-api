@@ -6,6 +6,7 @@ import { Lead } from '../entities/lead';
 import LeadService from '../services/lead';
 import UtilsService, { SQSNames, DBNames } from '../services/utils';
 import { map as AsyncMap } from 'async';
+import CommonUtilsService from '../../common/utils';
 
 const dynamoDB = new DynamoDB({ 
   credentials: { 
@@ -357,22 +358,59 @@ export const createLead = (event, context, callback) => {
     callback('Phone required', null);
   }
 
+  /*
+  export interface Lead {
+    id: string;
+    client: string; // galilaio | pricehubble
+    refId?: string; // optional external id
+    type?: string; // click | message | contactRequest | cashOfferRequested | temptMePriceDefined | otherValuationRequested
+    value?: number; // house value | price change value 
+    campaignId: string; // index
+    campaignName: string;
+    contactId: string; // index
+    name: string;
+    phoneNumber: string;
+    email: string;
+    landingPageUrl: string // kaydoh | price hubble url
+    shortLink: string; // link to the proofs page
+    disposition: string; // lead action
+    newTouch: boolean; // updated by the cron
+    newMessage: boolean; // updated when a new message is posted
+    nextAction: string; // followUp | followedUp index
+    nextActionType: string; // text | call
+    status: string;
+    touches: number; // any action on the frontend will bump this number // index
+    parentId: string; // get all leads by the manager ids // index
+    userId?: string; // the user id set on the campaign
+    updatedDate: number;
+    createdDate: number;
+  }
+  */
+
   const newId = uuid();
   const params = {
     TableName: UtilsService.getDBName(DBNames.GalilaioLead),
     Item: {
       'Id': { S: uuid() },
-      'RefId': { S: data.refId ? data.refId : '' },
+      'RefId': { S: data.refId || 'null' },
+      'Client': { S: data.client || 'galilaio' },
+      'Type': { S: data.type || 'null' },
+      'Value': { N: data.value ?? '0' },
+      'LandingPageUrl': { S: data.landingPageUrl || 'null' },
       'CampaignId': { S: data.campaignId },
       'CampaignName': { S: data.campaignName },
       'ContactId': { S: data.contactId },
       'Name': { S: data.name },
       'PhoneNumber': { S: data.phoneNumber },
-      'Email': { S: (data.email ? data.email : 'null') },
-      'ShortLink': { S: (data.shortLink ? data.shortLink : 'null') },
-      'Disposition': { S: (data.disposition ? data.disposition : 'null') },
-      'NewMessage': { BOOL: (data.NewMessage ? data.NewMessage : false) },
+      'Email': { S: data.email || 'null' },
+      'ShortLink': { S: data.shortLink || 'null' },
+      'Disposition': { S: data.disposition || 'null' },
+      'NewMessage': { BOOL: data.newMessage ?? false },
+      'NextAction': { S: data.nextAction || 'followUp' },
+      'NextActionType': { S: data.disposition || 'text' },
       'Touches': { N: '0'},
+      'Status': { S: 'active' },
+      'ParentId': { S: data.parentId || CommonUtilsService.getLeadParentId() },
       'UpdatedDate': { N: new Date().getTime().toString() },
       'CreatedDate': { N: new Date().getTime().toString() }
     }
