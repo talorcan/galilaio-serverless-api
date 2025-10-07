@@ -28,7 +28,7 @@ export default class CampaignContactService {
     return {
       id: CampaignContactService.getString(db.Id),
       campaignId: CampaignContactService.getString(db.CampaignId),
-      campaignName: CampaignContactService.getString(db.campaignName),
+      campaignName: CampaignContactService.getString(db.CampaignName),
       fubId: CampaignContactService.getNumber(db.FubId),
       refId: CampaignContactService.getString(db.RefId),
       firstName: CampaignContactService.getString(db.FirstName),
