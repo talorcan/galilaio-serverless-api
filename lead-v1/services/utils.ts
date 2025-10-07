@@ -1,5 +1,6 @@
 export enum DBNames {
   GalilaioLead = "GalilaioLead",
+  GalilaioCampaignContact = "GalilaioCampaignContact",
 }
 
 export default class UtilsService {

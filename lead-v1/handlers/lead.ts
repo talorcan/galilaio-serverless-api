@@ -7,6 +7,7 @@ import { Lead } from '../entities/lead';
 import LeadService from '../services/lead';
 import UtilsService, { DBNames } from '../services/utils';
 import CommonUtilsService from '../../common/utils';
+import { CampaignContact } from '../entities/site';
 
 const dynamoDB = new DynamoDB({
   credentials: {
@@ -119,144 +120,280 @@ export const createLead = (event, context, callback) => {
 
   const refId = data?.dossier.dossierId;
   const landingPageUrl = data?.dossier.micrositeLink;
-  
+
   if (!refId) {
     callback('Dossier ID required', null);
   }
-  
+
   if (!landingPageUrl) {
     callback('Microsite Link required', null);
   }
 
-  if (refId && checkForCampaign) {
+  const params: any = {
+    TableName: UtilsService.getDBName(DBNames.GalilaioCampaignContact),
+    IndexName: 'RefId-index',
+    ExpressionAttributeValues: { ":ri": { S: refId } },
+    KeyConditionExpression: "RefId = :ri"
+  };
 
-    // get campaign by data.dossierId
-    // ref id on campaign
-    // create new lead
+  dynamoDB.query(params, (error, result) => {
+    if (error) {
+      callback(error, null);
+    } else {
+      let contacts: CampaignContact[] = [];
+      result.Items.forEach((c) => {
+        contacts.push(LeadService.getCampaignContactEntity(c))
+      })
+      // in this case there should only be one refid to contact
+      const leadContact = contacts[0];
 
-  } else {
+      console.log('leadContact', leadContact);
 
-    axios.post(`https://yihr62ec2d.execute-api.us-west-2.amazonaws.com/dev/shortlink`, {
-      domain: 'galilaio.com',
-      redirect: landingPageUrl,
-      title: refId,
-      typeId: refId,
-      type: 'redirect',
-      contactId: refId
-    }).then((shortLinkRes) => {
+      // try to use contact data
+      const name = leadContact.firstName
+        ? `${leadContact.firstName} ${leadContact.lastName}`
+        : `${data?.contact.firstName} ${data?.contact.lastName}`;
+      const phone = leadContact.phoneNumber || data?.contact.phone;
+      const email = leadContact.email || data?.contact.email;
 
-      const newId = uuid();
-      const params = {
-        TableName: UtilsService.getDBName(DBNames.GalilaioLead),
-        Item: {
-          'Id': { S: newId },
-          'RefId': { S: refId || 'null' }, // optional extra id of site e.g. dossierId
-          'Client': { S: data.client || 'pricehubble' },
-          'Type': { S: data?.contact.type || 'null' },
-          'Value': { N: data?.contact.value || '0' },
-          'LandingPageUrl': { S: landingPageUrl || 'null' },
-          'CampaignId': { S: data.campaignId || 'null' },
-          'CampaignName': { S: data.campaignName || 'null' },
-          'ContactId': { S: data?.contact.leadId || 'null' },
-          'Name': { S: `${data?.contact.firstName} ${data?.contact.lastName}` },
-          'PhoneNumber': { S: data?.contact.phone || 'null' },
-          'Email': { S: data?.contact.email || 'null' },
-          'ShortLink': { S: shortLinkRes.data.shortLink || 'null' },
-          'Disposition': { S: data.disposition || 'null' },
-          'NewMessage': { BOOL: true },
-          'NextAction': { S: data.nextAction || 'followUp' },
-          'NextActionType': { S: data.nextActionType || 'text' },
-          'Touches': { N: '0' },
-          'Status': { S: 'active' },
-          'ParentId': { S: data.parentId || CommonUtilsService.getLeadParentId() },
-          'UpdatedDate': { N: new Date().getTime().toString() },
-          'CreatedDate': { N: new Date().getTime().toString() }
-        }
-      };
-      console.log('params', params);
-      dynamoDB.putItem(params, (error, res) => {
-        if (error) {
-          callback(error, null);
-        } else {
+      // if no contact, create generic lead
+      if (!leadContact) {
 
-          const msgTempBody: any = {
-            "blocks": [
-              {
-                "type": "section",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": "External Lead Alert!"
-                }
-              },
-              {
-                "type": "section",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": `*Client:*\n${data.client || 'Pricehubble'}`
-                }
-              },
-              {
-                "type": "section",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": `*Lead Id:*\n${newId}`
-                }
-              },
-              {
-                "type": "section",
-                "text": {
-                  "type": "mrkdwn",
-                  "text": `*External Lead Id:*\n${data?.dossier.dossierId}`
-                }
-              },
-              {
-                "type": "section",
-                "fields": [
-                  {
-                    "type": "mrkdwn",
-                    "text": `*Landing Page*\n${data?.dossier.micrositeLink || 'n/a'}`
-                  },
-                  {
-                    "type": "mrkdwn",
-                    "text": `*Shortlink*\n${shortLinkRes.data.shortLink || 'n/a'}`
-                  },
-                  {
-                    "type": "mrkdwn",
-                    "text": `*Type*\n${data?.contact.type || 'n/a'}`
-                  },
-                  {
-                    "type": "mrkdwn",
-                    "text": `*Name*\n${data?.contact.firstName} ${data?.contact.lastName}`
-                  },
-                  {
-                    "type": "mrkdwn",
-                    "text": `*Phone*\n${data?.contact.phone}`
-                  },
-                  {
-                    "type": "mrkdwn",
-                    "text": `*Email*\n${data?.contact.email}`
-                  },
-                ]
-              }
-            ]
+        axios.post(`https://yihr62ec2d.execute-api.us-west-2.amazonaws.com/dev/shortlink`, {
+          domain: 'galilaio.com',
+          redirect: landingPageUrl,
+          title: refId,
+          typeId: refId,
+          type: 'redirect',
+          contactId: refId
+        }).then((shortLinkRes) => {
+
+          const newId = uuid();
+          const params = {
+            TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+            Item: {
+              'Id': { S: newId },
+              'RefId': { S: refId || 'null' }, // optional extra id of site e.g. dossierId
+              'Client': { S: data.client || 'pricehubble' },
+              'Type': { S: data?.contact.type || 'null' },
+              'Value': { N: data?.contact.value || '0' },
+              'LandingPageUrl': { S: landingPageUrl || 'null' },
+              'CampaignId': { S: data.campaignId || 'null' },
+              'CampaignName': { S: data.campaignName || 'null' },
+              'ContactId': { S: data?.contact.leadId || 'null' },
+              'Name': { S: `${data?.contact.firstName} ${data?.contact.lastName}` },
+              'PhoneNumber': { S: data?.contact.phone || 'null' },
+              'Email': { S: data?.contact.email || 'null' },
+              'ShortLink': { S: shortLinkRes.data.shortLink || 'null' },
+              'Disposition': { S: data.disposition || 'null' },
+              'NewMessage': { BOOL: true },
+              'NextAction': { S: data.nextAction || 'followUp' },
+              'NextActionType': { S: data.nextActionType || 'text' },
+              'Touches': { N: '0' },
+              'Status': { S: 'active' },
+              'ParentId': { S: data.parentId || CommonUtilsService.getLeadParentId() },
+              'UpdatedDate': { N: new Date().getTime().toString() },
+              'CreatedDate': { N: new Date().getTime().toString() }
+            }
           };
-          axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
-            callback(null, {
-              "message": "Lead created successfully",
-              "id": newId,
-              "status": "created"
-            });
-          }).catch((error) => {
-            callback(error, null);
+          dynamoDB.putItem(params, (error, res) => {
+            if (error) {
+              callback(error, null);
+            } else {
+
+              const msgTempBody: any = {
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "External Lead Alert!"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": `*Client:*\n${data.client || 'Pricehubble'}`
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": `*Lead Id:*\n${newId}`
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": `*External Lead Id:*\n${refId}`
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "fields": [
+                      {
+                        "type": "mrkdwn",
+                        "text": `*Landing Page*\n${landingPageUrl}`
+                      },
+                      {
+                        "type": "mrkdwn",
+                        "text": `*Shortlink*\n${shortLinkRes.data.shortLink || 'n/a'}`
+                      },
+                      {
+                        "type": "mrkdwn",
+                        "text": `*Type*\n${data?.contact.type || 'n/a'}`
+                      },
+                      {
+                        "type": "mrkdwn",
+                        "text": `*Name*\n${data?.contact.firstName} ${data?.contact.lastName}`
+                      },
+                      {
+                        "type": "mrkdwn",
+                        "text": `*Phone*\n${data?.contact.phone}`
+                      },
+                      {
+                        "type": "mrkdwn",
+                        "text": `*Email*\n${data?.contact.email}`
+                      },
+                    ]
+                  }
+                ]
+              };
+              axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
+                callback(null, {
+                  "message": "Lead created successfully",
+                  "id": newId,
+                  "status": "created"
+                });
+              }).catch((error) => {
+                callback(error, null);
+              });
+
+            }
           });
 
-        }
-      });
+        }).catch((error) => {
+          callback(error, null);
+        });
 
-    }).catch((error) => {
-      callback(error, null);
-    });
+      } else {
+        // create lead
+        const newId = uuid();
+        const params = {
+          TableName: UtilsService.getDBName(DBNames.GalilaioLead),
+          Item: {
+            'Id': { S: newId },
+            'RefId': { S: refId || 'null' }, // optional extra id of site e.g. dossierId
+            'Client': { S: data.client || 'pricehubble' },
+            'Type': { S: data?.contact.type || 'null' },
+            'Value': { N: data?.contact.value || '0' },
+            'LandingPageUrl': { S: landingPageUrl || 'null' },
+            'CampaignId': { S: leadContact.campaignId || 'null' },
+            'CampaignName': { S: leadContact.campaignName || 'null' },
+            'ContactId': { S: leadContact.id || 'null' },
+            'Name': { S: name },
+            'PhoneNumber': { S: phone || 'null' },
+            'Email': { S: email || 'null' },
+            'ShortLink': { S: leadContact.shortLink || 'null' },
+            'Disposition': { S: data.disposition || 'null' },
+            'NewMessage': { BOOL: true },
+            'NextAction': { S: data.nextAction || 'followUp' },
+            'NextActionType': { S: data.nextActionType || 'text' },
+            'Touches': { N: '0' },
+            'Status': { S: 'active' },
+            'ParentId': { S: data.parentId || CommonUtilsService.getLeadParentId() },
+            'UpdatedDate': { N: new Date().getTime().toString() },
+            'CreatedDate': { N: new Date().getTime().toString() }
+          }
+        };
+        dynamoDB.putItem(params, (error, res) => {
 
-  }
+          if (error) {
+            callback(error, null);
+          } else {
+
+            const msgTempBody: any = {
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "External Lead Alert!"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": `*Client:*\n${data.client || 'Pricehubble'}`
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": `*Lead Id:*\n${newId}`
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": `*External Lead Id:*\n${refId}`
+                  }
+                },
+                {
+                  "type": "section",
+                  "fields": [
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Landing Page*\n${landingPageUrl}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Shortlink*\n${leadContact.shortLink || 'n/a'}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Type*\n${data?.contact.type || 'n/a'}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Name*\n${name}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Phone*\n${phone}`
+                    },
+                    {
+                      "type": "mrkdwn",
+                      "text": `*Email*\n${email}`
+                    },
+                  ]
+                }
+              ]
+            };
+            axios.post('SLACK_WEBHOOK_URL_REDACTED', msgTempBody).then(() => {
+              callback(null, {
+                "message": "Lead created successfully",
+                "id": newId,
+                "status": "created"
+              });
+            }).catch((error) => {
+              callback(error, null);
+            });
+
+          }
+
+        });
+
+      }
+
+    }
+
+  });
 
 }
