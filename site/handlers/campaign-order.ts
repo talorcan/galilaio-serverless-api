@@ -161,10 +161,10 @@ export const createCampaignOrder = (event, context, callback) => {
       callback(error, null);
     } else {
       if (data.propertyUrl) {
-
         axios.post('https://galilaio.app.n8n.cloud/webhook/galilaio/kaydoh/create', {
           orderId: newId,
-          propertyUrl: data.propertyUrl
+          propertyUrl: data.propertyUrl,
+          type: UtilsService.camelToSnake(data.campaignType)
         }).then(() => {
 
           axios.post(process.env.SLACK_WEBHOOK_ALERTS, UtilsService.getSlackMessageBody(newId, data.propertyUrl)).then(() => {
